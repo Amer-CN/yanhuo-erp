@@ -11,6 +11,8 @@ import argparse
 import asyncio
 import json
 import os
+from pathlib import Path
+import re
 import sys
 from urllib.parse import urlparse
 
@@ -370,7 +372,70 @@ async def reconnect_stale(browser):
     await reconnect(browser, stale=True)
 
 
-CASES = {"undo": undo, "undo-no-download": undo_without_download, "clear-busy": clear_busy,
+async def migration_exports(browser):
+    """时钟回拨后，迁移失败提示和设置页都必须能真正导出本次迁移前的账。"""
+    cloud = FakeCloud()
+    context = await browser.new_context(locale="zh-CN", service_workers="block")
+    try:
+        await context.route("**/*", cloud.route)
+        await context.add_init_script("localStorage.setItem('yh-sync-disabled','1')")
+        page = await context.new_page()
+        await page.goto(BASE)
+        await page.get_by_role("button", name="记一笔").last.wait_for()
+        original = data_fixture("migration")
+        await page.evaluate(SEED, original)
+        seed_manual = """dates => new Promise((resolve, reject) => {
+          const r = indexedDB.open('yanhuo-erp-backup', 10);
+          r.onupgradeneeded = () => {
+            const s = r.result.createObjectStore('snapshots', {keyPath:'id', autoIncrement:true});
+            s.createIndex('at','at'); s.createIndex('reason','reason');
+          };
+          r.onerror = () => reject(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction('snapshots','readwrite');
+            for (const date of dates) {
+              const at = `${date}T00:00:00Z`;
+              tx.objectStore('snapshots').add({at,reason:'manual',schemaVersion:8,deviceId:'fixture',
+                file:{app:'yanhuo-erp',version:2,exportedAt:at,deviceId:'fixture',data:{
+                  products:[],batches:[],orders:[],lines:[],adjustments:[],sessions:[],settings:[]}}});
+            }
+            tx.oncomplete=()=>{r.result.close();resolve()}; tx.onabort=()=>reject(tx.error);
+          };
+        })"""
+        await page.evaluate(seed_manual, ['2099-01-01', '2099-01-02', '2099-01-03'])
+        await page.add_init_script("""const put = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function(...args) {
+            if (this.transaction.db.name==='yanhuo-erp' && this.name==='sessions') {
+              throw new DOMException('fixture: session write failed','InvalidStateError');
+            }
+            return put.apply(this,args);
+          };""")
+        await page.reload()
+        await page.get_by_role("button", name="重试迁移").wait_for()
+        # 模拟另一标签页晚于本次错误保存的快照；按日期或按最新 id 盲选都会导出错误内容。
+        await page.evaluate(seed_manual, ['2099-01-04'])
+
+        async def exported(button):
+            async with page.expect_download() as event:
+                await button.click()
+            download = await event.value
+            return json.loads(Path(await download.path()).read_text(encoding="utf-8"))["data"]
+
+        banner = await exported(page.get_by_role("button", name="导出最近备份", exact=True))
+        await page.get_by_role("button", name="更多", exact=True).click()
+        await page.locator(".list-item", has_text="设置与同步").click()
+        await page.get_by_text("2099-01-03", exact=False).wait_for()
+        saved = page.locator('div.stack-sm', has=page.locator('> p.tiny-text', has_text=re.compile(r'迁移前.*1 单')))
+        settings = await exported(saved.get_by_role('button', name='导出', exact=True)) if await saved.count() else None
+        for name, data in [('错误提示', banner), ('设置列表', settings)]:
+            assert data and data['orders'] == original['orders'] and data['lines'] == original['lines'], (
+                name, '未导出本次迁移前的订单和明细', banner['orders'], settings and settings['orders'])
+        assert not cloud.leaked and not cloud.writes, (cloud.leaked, cloud.writes)
+    finally:
+        await context.close()
+
+
+CASES = {"migration-exports": migration_exports, "undo": undo, "undo-no-download": undo_without_download, "clear-busy": clear_busy,
          "clear-failure": clear_failure, "clear-retry": clear_retry,
          "reconnect": reconnect, "reconnect-stale": reconnect_stale}
 

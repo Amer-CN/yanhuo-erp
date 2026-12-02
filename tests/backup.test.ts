@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   backupDb,
   abandonSnapshot,
@@ -9,7 +9,8 @@ import {
   markSnapshotCommitted,
   pruneSnapshots,
   restoreSnapshot,
-  snapshotBeforeOpen
+  snapshotBeforeOpen,
+  snapshotForMigrationExport
 } from '../src/db/backup';
 import { db } from '../src/db/db';
 import { migrateSessions } from '../src/db/repo';
@@ -366,6 +367,49 @@ describe('本地备份', () => {
     expect(before.snapshotId).toBeTypeOf('number');
     const saved = await backupDb.snapshots.get(before.snapshotId!);
     expect(saved?.file.data.orders).toEqual([original]);
+  });
+
+  it('本次快照编号失效不冒用其他备份；无编号才回退到最近保存的非预留备份', async () => {
+    const missingId = 999;
+    const last = await createSnapshot('manual', emptyFile(), false);
+    await createSnapshot('pre-merge', emptyFile(), false); // 正在其他标签页预留，不能导出为保护点
+    expect(await snapshotForMigrationExport(missingId)).toBeUndefined();
+    expect((await snapshotForMigrationExport())?.id).toBe(last.id);
+  });
+
+  it('另一连接在读取主单时提交整单，迁移前快照不会混入它的孤立明细', async () => {
+    const original = order('old', 350);
+    await db.orders.put(original);
+    const writer = db.backendDB();
+    const incoming = { ...order('new', 725), sessionId: 'already-grouped' };
+    const line = makeLine('new-line', incoming.id, 'p1', 1, 725);
+    let committed: Promise<void> | undefined;
+    const getAll = IDBObjectStore.prototype.getAll;
+    const instrument = vi.spyOn(IDBObjectStore.prototype, 'getAll').mockImplementation(function (this: IDBObjectStore, ...args) {
+      const request = getAll.apply(this, args);
+      if (!committed && this.transaction.db.name === db.name && this.name === 'orders') {
+        const write = writer.transaction(['orders', 'lines'], 'readwrite');
+        write.objectStore('orders').put(incoming);
+        write.objectStore('lines').put(line);
+        committed = new Promise<void>((resolve, reject) => {
+          write.oncomplete = () => resolve();
+          write.onabort = () => reject(write.error);
+        });
+      }
+      return request;
+    });
+    try {
+      const { snapshotId } = await snapshotBeforeOpen();
+      expect(committed).toBeDefined();
+      await committed;
+      expect(await db.orders.get(incoming.id)).toEqual(incoming);
+      expect(await db.lines.get(line.id)).toEqual(line);
+      const saved = await backupDb.snapshots.get(snapshotId!);
+      expect(saved?.file.data.orders).toEqual([original]);
+      expect(saved?.file.data.lines).toEqual([]);
+    } finally {
+      instrument.mockRestore();
+    }
   });
 
   it('当前 v8 的迁移标记和完整场次订单走快路径，不重复保存快照', async () => {
