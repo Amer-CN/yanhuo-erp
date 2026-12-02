@@ -69,15 +69,15 @@
 - `syncPending()`、`getSession()`、`enqueueAllLocal()` 保持现状。
 - 删除只限无现役消费者的 `markAllDirty`、`afterMerge`、`localSummary`、`getLastSession` 和上述历史文件。
 
-- [ ] **Step 1: 核对活跃消费者与副本边界**
+- [x] **Step 1: 核对活跃消费者与副本边界**
   Run: `git grep -nE 'afterMerge|markAllDirty|localSummary|getLastSession|loadSell|saveSell|attachDroplets' -- src tests scripts .github`。
   Expected: 除定义/历史注释/设计报告外无应用调用；确认 `enqueueAllLocal` 的专测仍保留；确认两个历史源码副本分别与 `e7e0cc7` 对应源码 blob 相同。
-- [ ] **Step 2: 删除包装层与旧副本**
+- [x] **Step 2: 删除包装层与旧副本**
   删除旧导出/`loadAll` 无用 import/孤立函数；同步删除 `sync.ts` 中关于 `getLastSession` 的旧解释注释；删明确范围内四个文件，不碰 `record.css` 备份、CSS 支付选择器或旧 Supabase 探针。
-- [ ] **Step 3: 做静态与 targeted 验证**
+- [x] **Step 3: 做静态与 targeted 验证**
   Run: `pnpm exec tsc --noEmit && pnpm exec vitest run tests/outbox.test.ts tests/repo.test.ts tests/data-recovery.test.ts --maxWorkers=2`
   Expected: 无未使用符号或消费者缺失；整库重入队的既有测试仍通过。
-- [ ] **Step 4: 运行本任务全量测试并提交**
+- [x] **Step 4: 运行本任务全量测试并提交**
   Run: `pnpm test:cov --maxWorkers=2`
   Expected: 全部原测试通过，不新增 skip。
   Commit: `chore: remove retired cashier and sync wrappers`
@@ -88,19 +88,22 @@
 - Modify: `README.md`
 - Modify: `docs/02-使用说明.md`
 - Modify: `docs/03-云同步设置.md`
+- 关联入口：`AGENTS.md`、`docs/08-运维手册.md` 只引用 README 的已发布构建，不改历史验收记录或生产操作权限。
 
-- [ ] **Step 1: 更新一键 PWA 更新说明**
+- [x] **Step 1: 更新一键 PWA 更新说明**
   在 FAQ 描述“点过稍后”时从设置进入应用更新，按一次“检查并更新”；有新版本会安装并自动重开，没有新版本显示最新；不再指导两次点击。
-- [ ] **Step 2: 区分 Pages 与生产同步状态**
+- [x] **Step 2: 区分 Pages 与生产同步状态**
   README 与云同步文档使用绝对核验日期，记录当前 GitHub main/Pages 成功运行（2026-11-27 `eac272f`），并明确该证据不证明生产 Supabase prepare/finalize、真实账本或目标设备验收。将“云端主账”改成 local-first/outbox 的云端副本与协议协调措辞；不回写历史 ADR/当日记录。
-- [ ] **Step 3: 运行文档/质量检查并提交**
+- [x] **Step 3: 运行文档/质量检查并提交**
   Run: `git diff --check && pnpm lint`
   Expected: diff 无空白错误，lint 无 error、无新增 warning。
-  Commit: `docs: align release and update guidance with verified state`
+  Commit: `docs: distinguish the published frontend from production ledger acceptance`
 
 ### Task 4: 整体验证与独立审查
 
-- [ ] Run full: `pnpm test:cov --maxWorkers=2`, `python -B -m unittest discover -s tests -p 'test*.py'`, `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `git diff --check`。
-- [ ] 核对构建/门禁输出、工作树差异及无外部/生产操作。
-- [ ] 对整个 worktree diff 做一轮只读独立代码审查；Critical/Important 如发现，先补 RED 测试再修；不做计划外的 B 类清理。
-- [ ] 不 push、不部署、不合并；提交仅保留在本地分支。
+审查补充：冷启动的迁移快照按一个跨表只读事务取数；时钟回拨时仍保留并能在设置中找到迁移前快照。迁移失败提示优先按本次编号导出，不冒用其他账本快照。并发写入单测与 Chromium 的实际下载（订单头和明细）均先复现失败再转绿。
+
+- [x] Run full: `pnpm test:cov --maxWorkers=2`, `python -B -m unittest discover -s tests -p 'test*.py'`, `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm build`, `git diff --check`。
+- [x] 核对构建/门禁输出、工作树差异及无外部/生产操作。
+- [x] 对整个 worktree diff 做一轮只读独立代码审查；两项重要发现均已补能失败的回归并修复；不做计划外的 B 类清理。
+- [x] 不 push、不部署、不合并；提交仅保留在本地分支。
