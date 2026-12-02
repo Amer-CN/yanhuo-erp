@@ -8,15 +8,10 @@ import { restoreLocalBackup } from './dataRecovery';
 import { ensureDeviceId } from './repo';
 import { uuid } from './util';
 import {
+  EMPTY_DATA,
   SETTING_KEYS,
   SESSIONS_MIGRATED_VALUE,
-  type Adjustment,
   type AppData,
-  type Batch,
-  type Product,
-  type SaleLine,
-  type SalesOrder,
-  type Session,
   type Setting
 } from './types';
 
@@ -96,8 +91,13 @@ export async function listSnapshots(): Promise<SnapshotRow[]> {
   return backupDb.snapshots.orderBy('at').reverse().toArray();
 }
 
-export async function latestSnapshot(): Promise<SnapshotRow | undefined> {
-  return (await listSnapshots())[0];
+export async function snapshotForMigrationExport(id?: number): Promise<SnapshotRow | undefined> {
+  if (id !== undefined) {
+    const row = await backupDb.snapshots.get(id);
+    return row?.reason === 'pre-migrate' && !row.pending ? row : undefined;
+  }
+  // 本次未拍到时仍可导出最近保存的普通备份，但不能把它标为本次迁移快照。
+  return backupDb.snapshots.orderBy('id').reverse().filter(row => !row.pending).first();
 }
 
 /** 保留最近 3 个不同日期的快照 + 最近 1 份 pre-migrate，其余删除；返回删除条数 */
@@ -200,6 +200,22 @@ function needsSessionMigration(data: AppData): boolean {
   return data.orders.some((o) => !o.sessionId);
 }
 
+/** 跨表只读事务让快照中的主单、明细等来自同一时刻；旧库缺少的表保持为空。 */
+function readMigrationData(idb: IDBDatabase): Promise<AppData> {
+  const data: AppData = { ...EMPTY_DATA };
+  const stores = (Object.keys(data) as (keyof AppData)[]).filter(name => idb.objectStoreNames.contains(name));
+  if (!stores.length) return Promise.resolve(data);
+  return new Promise((resolve, reject) => {
+    const tx = idb.transaction(stores, 'readonly');
+    tx.oncomplete = () => resolve(data);
+    tx.onabort = () => reject(tx.error ?? new Error('读取迁移前账本被中止'));
+    for (const name of stores) {
+      const request = tx.objectStore(name).getAll();
+      request.onsuccess = () => { data[name] = request.result; };
+    }
+  });
+}
+
 /**
  * 只读 settings（小表）判断场次迁移是否已经做过。
  * 启动快路径靠它避开「为了判断要不要迁移而把整库读进 JS」。
@@ -274,15 +290,7 @@ export async function snapshotBeforeOpen(): Promise<SnapshotBeforeOpenResult> {
       if (!(await hasOrdersWithoutSession(idb))) return { created, version };
     }
 
-    const data: AppData = {
-      products: await readStore<Product>(idb, 'products'),
-      batches: await readStore<Batch>(idb, 'batches'),
-      orders: await readStore<SalesOrder>(idb, 'orders'),
-      lines: await readStore<SaleLine>(idb, 'lines'),
-      adjustments: await readStore<Adjustment>(idb, 'adjustments'),
-      sessions: await readStore<Session>(idb, 'sessions'),
-      settings: await readStore<Setting>(idb, 'settings')
-    };
+    const data = await readMigrationData(idb);
 
     if (version >= DEXIE_NATIVE_SCHEMA_VERSION && !needsSessionMigration(data)) {
       return { created, version };

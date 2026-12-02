@@ -424,6 +424,7 @@ function SnapshotSection({
   };
 
   const restoreStats = restoreTarget ? snapshotStats(restoreTarget) : null;
+  const committedSnapshots = snapshots.filter(row => !row.pending);
 
   /** 打开冲突列表：先显示加载态，再替换成列表或空态 */
   const openConflicts = async () => {
@@ -458,7 +459,7 @@ function SnapshotSection({
       <Card>
         <h2 className="section-title">本地备份</h2>
         <p className="muted-text" style={{ marginTop: 8 }}>
-          收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。
+          保留最近 3 个日期的备份，以及迁移、合并或恢复前的保护快照。清缓存或换机前，先导出一份。
         </p>
         <Btn
           block
@@ -471,13 +472,13 @@ function SnapshotSection({
             <Save size={18} aria-hidden="true" /> 立即备份
           </span>
         </Btn>
-        {snapshots.length === 0 ? (
+        {committedSnapshots.length === 0 ? (
           <p className="tiny-text" style={{ marginBottom: 0 }}>
             还没有本地备份。
           </p>
         ) : (
           <div className="stack-sm" style={{ marginTop: 12 }}>
-            {snapshots.slice(0, 3).map((row) => {
+            {committedSnapshots.map((row) => {
               const stats = snapshotStats(row);
               return (
                 <div key={row.id ?? row.at} className="stack-sm">
