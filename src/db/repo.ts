@@ -404,12 +404,6 @@ export async function getSession(id: string): Promise<Session | undefined> {
   return db.sessions.get(id);
 }
 
-/** 本机最近一场（含已结账） */
-export async function getLastSession(deviceId: string): Promise<Session | undefined> {
-  const rows = await db.sessions.where('deviceId').equals(deviceId).toArray();
-  return rows.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))[0];
-}
-
 interface LedgerTables {
   orders: SalesOrder[];
   lines: SaleLine[];
