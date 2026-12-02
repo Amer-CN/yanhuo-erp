@@ -45,6 +45,6 @@ React 18 + TypeScript + Vite；Dexie（IndexedDB）；GlassKit 1.40 + lucide-rea
 
 ## 当前状态
 
-**本地整合与独立真实协议验收通过，生产与目标真机待人工执行。** 既有线上版本与本轮候选分开；候选未部署，真实 loopback PostgreSQL/PostgREST HTTP 与多连接已验收，生产迁移/云环境与目标真机仍未执行。任务索引、最终测试凭证与发布边界只在[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)维护，其他文档不固定测试数。文档收尾断点见[收尾进度](docs/stability-closeout/PROGRESS.md)，续办前同时读其[阻塞事项](docs/stability-closeout/BLOCKED.md)；该进度文件不是第二任务索引。
+Pages 已发布的静态构建见 [README 发布状态](README.md#状态)，本地改动不自动等于已发布。2026-11-15 当批任务及独立 loopback PostgreSQL/PostgREST HTTP、多连接凭证仅以[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)为索引，其他文档不固定测试数。续办历史收尾时同时读[进度](docs/stability-closeout/PROGRESS.md)与[阻塞事项](docs/stability-closeout/BLOCKED.md)。
 
-本地代码与验收记录已在 `stability-repair` 分支，当前 `stability-closeout` 可按明确白名单整合文档/规则、验收脚本及必要工具链定点修补，并可在隔离 loopback 环境验收 PostgreSQL/PostgREST；原 `main` 只读。真实 loopback HTTP 与多连接结果是本轮有效验收，但不能推导生产迁移、生产云或目标真机已通过。生产迁移、push、deploy、真实账本和两台目标手机演练不在本轮授权内，逐项保持人工 pending。
+原 `main` 工作树只读，修复在独立 worktree 交付本地候选。生产迁移、push、deploy、真实账本和两台目标手机演练不在本轮授权内；不得从静态前端发布或本机验收推断这些事项已完成。
