@@ -11,9 +11,9 @@
 
 ## 状态
 
-**当前工作分支交付状态：本地整合、门禁与独立真实协议验收通过，生产/目标真机待人工执行。** 修复交付从 `0953a9e` 基线完成编辑目标、同步队列、订单完整性、恢复/重连、事务清云与 PWA 更新；本轮从 `b738634` 安全整合旧资料与工具链补丁。候选尚未部署，既有线上地址不代表已包含这些修复。
+**静态前端已发布；生产数据库和两台手机仍需单独核验。** 截至 2026-12-03 核对，GitHub Pages 已于 2026-11-27 成功部署 `main` 的 `eac272f`（[部署记录](https://github.com/Amer-CN/yanhuo-erp/actions/runs/46012241558)）。这不代表生产 Supabase 已执行 prepare/finalize，也不代表两台已安装的 PWA 都在运行该构建。此后的本地改动不在这份发布凭证内。
 
-最终测试数量、覆盖率、E2E 结果和未完成项统一记录在[稳定性修复总方案的最终验收记录](docs/superpowers/plans/2026-11-13-stability-repair.md#最终验收记录2026-11-15)。本机真实 PostgreSQL/PostgREST HTTP、多连接验收已分别留证；mock/fake-indexeddb/WASM 各有自己的验证范围，均不能代替生产或两台目标真机。本轮不 push、不部署、不操作生产账本；将来执行顺序见[人工发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)。
+2026-11-15 的[稳定性验收记录](docs/superpowers/plans/2026-11-13-stability-repair.md#最终验收记录2026-11-15)是当次候选的快照，包含独立 loopback PostgreSQL/PostgREST HTTP 与多连接结果。生产迁移、设备构建、营业日对账及恢复演练的证据按[人工发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)逐项核对。
 
 以下是原有功能与历史里程碑，不能作为候选发布凭证：
 
@@ -27,8 +27,8 @@
 - [x] PWA 离线（E2E 已验证断网刷新 + 断网开单）
 - [x] 设计评审（Nielsen 22/40）并完成 P0×2 / P1×3 / P2 十余项修复
 - [x] 无障碍回归（标签关联 / 弹层焦点 / Esc / 键盘行 / 44px / 减动效）
-- [x] 云同步：Supabase 主账 + 本地发件箱，离线开单、联网自动推拉；内置配置默认开启。恢复后需预览差异再重连，账本切换和清云依赖远端协议能力（见[云同步设置](docs/03-云同步设置.md)）
-- [x] 既有版本上线与历史验证（GitHub Pages HTTPS、PWA 安装及历史双设备同步；本轮候选未部署、未做真机复验）
+- [x] 云同步：业务记录和待上传变更先写本机，联网后与 Supabase 副本同步；默认开启。恢复后需预览差异再重连，账本切换和清云依赖远端能力（见[云同步设置](docs/03-云同步设置.md)）
+- [x] 既有版本上线与历史验证（GitHub Pages HTTPS、PWA 安装及历史双设备同步；不代替本次真机复验）
 - [ ] 真机摊位上跑一遍（等你俩春节前实际使用）
 
 ## 开发
@@ -78,7 +78,7 @@ PR 与 main 部署共用 [E2E action](.github/actions/e2e/action.yml)：保留 b
 
 - 设计系统：[GlassKit](https://github.com/JUNGHERZ/GlassKit) v1.40（iOS 26 Liquid Glass，纯 CSS，MIT）
 - 图标：[lucide-react](https://github.com/lucide-icons/lucide)
-- 深色极光背景 + 半透明玻璃卡片 + 悬浮胶囊 Tab Bar（液滴选中动画）
+- 深色背景、半透明玻璃卡片和胶囊底栏；底栏占独立网格行，不挡住滚动内容。
 - 右上角 🌙/☀️ 一键切换深色 / 浅色
 
 ## 红线
