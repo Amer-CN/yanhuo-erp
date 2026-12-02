@@ -2,11 +2,10 @@
 // 后端：Supabase（PostgREST）。配置只存 localStorage，不写进会被同步的设置表。
 
 import { db } from './db';
-import { loadAll, refreshClosedSessionSummaryAfterRemoteUndo } from './repo';
+import { refreshClosedSessionSummaryAfterRemoteUndo } from './repo';
 import {
   SKIP_SETTINGS,
   UNKNOWN_KINDS_KEY,
-  enqueueAllLocal,
   enqueueInTx,
   pendingCount,
   syncWanted
@@ -1589,8 +1588,8 @@ function planRemoteChanges(
   for (const row of knownRows) {
     if (row.deleted) {
       // 设备级设置永不同步删除：远端墓碑（旧版本 bug / 控制台误操作 / 持码者写入）
-      // 删掉本机 deviceId 会让 ensureDeviceId 重新生成 UUID，正在进行中的场次立刻「找不到」，
-      // getLastSession 也看不到原场次；deviceName / sync-unknown-kinds 同理只属于本机。
+      // 删掉本机 deviceId 会让 ensureDeviceId 重新生成 UUID，正在进行中的场次立刻「找不到」。
+      // deviceName / sync-unknown-kinds 同理只属于本机。
       if (row.kind === 'setting' && SKIP_SETTINGS.has(row.record_id)) continue;
       // H3：先取本地旧值再删 —— 只有「本地原本有」才算「对方删掉了我的数据」
       const prev = current.get(`${row.kind}:${row.record_id}`);
@@ -2806,24 +2805,4 @@ export function clearCloudAndLocal(cfg: SyncConfig): Promise<ClearReceipt> {
 
 export async function syncPending(): Promise<number> {
   return pendingCount();
-}
-
-export async function markAllDirty(): Promise<void> {
-  await enqueueAllLocal();
-  syncWanted();
-}
-
-/** 合并/导入之后，把本地整库标记为待推送 */
-export async function afterMerge(): Promise<void> {
-  await markAllDirty();
-}
-
-/** 给设置页展示的本地概况 */
-export async function localSummary(): Promise<{ products: number; orders: number; pending: number }> {
-  const all = await loadAll();
-  return {
-    products: all.products.length,
-    orders: all.orders.length,
-    pending: await pendingCount()
-  };
 }
