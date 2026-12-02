@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   backupDb,
   abandonSnapshot,
@@ -13,6 +13,7 @@ import {
 } from '../src/db/backup';
 import { db } from '../src/db/db';
 import { migrateSessions } from '../src/db/repo';
+import { makeLine, makeSession } from './helpers';
 import type { BackupFile } from '../src/db/merge';
 import {
   EMPTY_DATA,
@@ -92,6 +93,7 @@ function createV2Database(): Promise<void> {
 }
 
 beforeEach(async () => {
+  await db.open();
   await Promise.all([
     db.products.clear(),
     db.batches.clear(),
@@ -103,10 +105,6 @@ beforeEach(async () => {
     db.outbox.clear()
   ]);
   await backupDb.snapshots.clear();
-});
-
-afterEach(async () => {
-  if (!db.isOpen()) await db.open();
 });
 
 describe('本地备份', () => {
@@ -307,32 +305,40 @@ describe('本地备份', () => {
       sessions: 'id, status, startedAt, closedAt, deviceId',
       conflicts: '++id, at, kind, recordId, [kind+recordId]'
     });
+    const original = { ...order('o-v5', 700), sessionId: 's-v5' };
+    const line = makeLine('l-v5', original.id, 'p-v5', 2, 700);
     await old.open();
-    expect(old.backendDB().version).toBe(50);
-    await old.table('settings').put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
-    await old.table('sessions').put({
-      id: 's-v5', deviceId: 'dev-v5', startedAt: T, status: 'closed',
-      openedBy: '我', closedAt: T, closedBy: '我', patchedCount: 0, updatedAt: T
-    });
-    await old.table('orders').put({ ...order('o-v5', 700), sessionId: 's-v5' });
-    old.close();
+    try {
+      expect(old.backendDB().version).toBe(50);
+      await old.table('settings').put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
+      await old.table('products').put(product('p-v5', '旧商品'));
+      await old.table('sessions').put(makeSession('s-v5', { deviceId: original.deviceId }));
+      await old.table('orders').put(original);
+      await old.table('lines').put(line);
+    } finally {
+      old.close();
+    }
 
     const before = await snapshotBeforeOpen();
     expect(before.version).toBe(50);
     expect(before.snapshotId).toBeTypeOf('number');
     const snapshot = await backupDb.snapshots.get(before.snapshotId!);
     expect(snapshot?.reason).toBe('pre-migrate');
-    expect(snapshot?.file.data.orders).toContainEqual(expect.objectContaining({ id: 'o-v5', totalFen: 700 }));
+    expect(snapshot?.file.data.orders).toEqual([original]);
+    expect(snapshot?.file.data.lines).toEqual([line]);
 
     await db.open();
     expect(db.verno).toBe(8);
     expect(db.backendDB().version).toBe(80);
     expect((await db.orders.get('o-v5'))?.totalFen).toBe(700);
+    expect(await db.lines.get('l-v5')).toEqual(line);
   });
 
-  it('迁移标记不遮蔽重新出现的无场次订单：先快照，再实际迁移', async () => {
+  it.each([undefined, ''])('迁移标记不遮蔽旧订单的空场次 %j：先快照，再实际迁移', async (sessionId) => {
     await db.settings.put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
-    await db.orders.put(order('o-reappeared', 525));
+    const original = order('o-reappeared', 525);
+    if (sessionId !== undefined) original.sessionId = sessionId;
+    await db.orders.put(original);
     await db.close();
 
     const before = await snapshotBeforeOpen();
@@ -343,15 +349,28 @@ describe('本地备份', () => {
     expect(await migrateSessions()).toBe(1);
     expect((await db.orders.get('o-reappeared'))?.sessionId).toBeTypeOf('string');
     expect(before.snapshotId, 'the sessionless order was migrated without a pre-migrate snapshot').toBeTypeOf('number');
-    expect(snapshot?.file.data.orders).toContainEqual(expect.objectContaining({ id: 'o-reappeared', totalFen: 525 }));
+    expect(snapshot?.file.data.orders).toEqual([original]);
+  });
+
+  it('设备时钟回拨不会把刚落盘的迁移前快照裁掉', async () => {
+    for (const [day, reason] of [
+      ['2099-02-01', 'pre-migrate'], ['2099-02-02', 'manual'], ['2099-02-03', 'manual']
+    ] as const) {
+      await backupDb.snapshots.add({ at: `${day}T00:00:00Z`, reason,
+        schemaVersion: db.verno, deviceId: 'dev-test', file: emptyFile() });
+    }
+    const original = order('o-before-clock-change', 375);
+    await db.orders.put(original);
+    db.close();
+    const before = await snapshotBeforeOpen();
+    expect(before.snapshotId).toBeTypeOf('number');
+    const saved = await backupDb.snapshots.get(before.snapshotId!);
+    expect(saved?.file.data.orders).toEqual([original]);
   });
 
   it('当前 v8 的迁移标记和完整场次订单走快路径，不重复保存快照', async () => {
     await db.settings.put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
-    await db.sessions.put({
-      id: 's-current', deviceId: 'dev-test', startedAt: T, status: 'open',
-      openedBy: '我', patchedCount: 0, updatedAt: T
-    });
+    await db.sessions.put(makeSession('s-current'));
     await db.orders.put({ ...order('o-current', 700), sessionId: 's-current' });
 
     const before = await snapshotBeforeOpen();
@@ -378,7 +397,7 @@ describe('本地备份', () => {
     expect(pre?.file.data.products).toHaveLength(1);
     expect(pre?.file.data.sessions).toEqual([]);
 
-    // 恢复成 Dexie v3，避免影响后续清理
+    // 恢复成当前 Dexie 版本，避免影响后续用例。
     await db.open();
   });
 });

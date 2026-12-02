@@ -111,7 +111,7 @@ export async function pruneSnapshots(): Promise<number> {
     if (mainOpen && Number.isSafeInteger(pointedId) && pointedId > 0) keep.add(pointedId);
     const now = Date.now();
     const dates = new Set<string>();
-    let latestPreMigrate: SnapshotRow | undefined;
+    let latestPreMigrateId = 0;
 
     for (const row of all) {
       if (row.pending) {
@@ -121,14 +121,15 @@ export async function pruneSnapshots(): Promise<number> {
         }
         continue;
       }
-      if (!latestPreMigrate && row.reason === 'pre-migrate') latestPreMigrate = row;
+      // 设备时钟可能回拨，迁移前保护点按实际保存顺序保留。
+      if (row.reason === 'pre-migrate' && row.id != null) latestPreMigrateId = Math.max(latestPreMigrateId, row.id);
       if (dates.size >= 3) continue;
       const date = row.at.slice(0, 10);
       if (dates.has(date)) continue;
       dates.add(date);
       if (row.id != null) keep.add(row.id);
     }
-    if (latestPreMigrate?.id != null) keep.add(latestPreMigrate.id);
+    if (latestPreMigrateId) keep.add(latestPreMigrateId);
     // 自增 id 表示真实保存顺序，设备时间回拨也不会误删最新恢复/合并安全快照。
     const latestRecovery = all.filter((row) => row.reason === 'pre-recovery' && !row.pending)
       .reduce<SnapshotRow | undefined>((latest, row) => !latest || (row.id ?? 0) > (latest.id ?? 0) ? row : latest, undefined);
@@ -166,8 +167,7 @@ export async function restoreSnapshot(id: number): Promise<SnapshotRow> {
 /* --------------------------------- 迁移前快照 --------------------------------- */
 
 const MAIN_DB_NAME = 'yanhuo-erp';
-// Dexie stores logical versions as native IDB version * 10 (e.g. v8 -> 80).
-// This raw IndexedDB reader must compare in native-version units.
+// Dexie 将逻辑版本放大十倍作为原生版本（如 v8 → 80）；此处读的是原生 IDBDatabase。
 const DEXIE_NATIVE_SCHEMA_VERSION = Math.round(SCHEMA_VERSION * 10);
 
 /** 以「当前版本」打开主库：不传 version，因此不会触发 Dexie 升级 */
@@ -213,9 +213,8 @@ async function hasSessionMigrationMark(idb: IDBDatabase): Promise<boolean> {
 
 /**
  * 用 count 判断订单里是否还有缺 sessionId 的记录。
- * `sessionId` 是 v3 起的索引，没有值的记录不进索引，因此
- * `索引 count < 总 count` 等价于「存在待迁移订单」，但不需要把订单正文
- * 结构化克隆到 JS —— 这正是启动链上最贵的那一步。
+ * 与 migrateSessions 的 where('sessionId').above('') 相同：缺键和空字符串都要迁移，
+ * 正常启动只数非空索引键，不把订单正文读进 JS。
  */
 function hasOrdersWithoutSession(idb: IDBDatabase): Promise<boolean> {
   if (!idb.objectStoreNames.contains('orders')) return Promise.resolve(false);
@@ -238,7 +237,7 @@ function hasOrdersWithoutSession(idb: IDBDatabase): Promise<boolean> {
       done();
     };
     totalReq.onerror = () => reject(totalReq.error ?? new Error('统计订单失败'));
-    const sessionReq = store.index('sessionId').count();
+    const sessionReq = store.index('sessionId').count(IDBKeyRange.lowerBound('', true));
     sessionReq.onsuccess = () => {
       withSession = sessionReq.result;
       done();
