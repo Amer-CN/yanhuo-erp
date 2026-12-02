@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import Dexie from 'dexie';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   backupDb,
   abandonSnapshot,
@@ -11,8 +12,15 @@ import {
   snapshotBeforeOpen
 } from '../src/db/backup';
 import { db } from '../src/db/db';
+import { migrateSessions } from '../src/db/repo';
 import type { BackupFile } from '../src/db/merge';
-import { EMPTY_DATA, type Product, type SalesOrder } from '../src/db/types';
+import {
+  EMPTY_DATA,
+  SESSIONS_MIGRATED_VALUE,
+  SETTING_KEYS,
+  type Product,
+  type SalesOrder
+} from '../src/db/types';
 
 const T = '2026-11-08T10:00:00.000Z';
 
@@ -95,6 +103,10 @@ beforeEach(async () => {
     db.outbox.clear()
   ]);
   await backupDb.snapshots.clear();
+});
+
+afterEach(async () => {
+  if (!db.isOpen()) await db.open();
 });
 
 describe('本地备份', () => {
@@ -276,6 +288,75 @@ describe('本地备份', () => {
     await db.settings.put({ key: 'mergeUndoSnapshotId', value: '100' });
     await restoreSnapshot(snapshot.id as number);
     expect(await db.settings.get('mergeUndoSnapshotId')).toBeUndefined();
+  });
+
+  it('Dexie v5 库即使已有迁移标记也会在升级到 v8 前保留整单快照', async () => {
+    await db.close();
+    await db.delete();
+    await backupDb.snapshots.clear();
+
+    const old = new Dexie('yanhuo-erp');
+    old.version(5).stores({
+      products: 'id, category, name, archived, sortOrder',
+      batches: 'id, productId, receivedAt, expiryDate',
+      orders: 'id, createdAt, deviceId, payMethod, voided, sessionId',
+      lines: 'id, orderId, productId',
+      adjustments: 'id, productId, createdAt',
+      settings: 'key',
+      outbox: 'id, queuedAt',
+      sessions: 'id, status, startedAt, closedAt, deviceId',
+      conflicts: '++id, at, kind, recordId, [kind+recordId]'
+    });
+    await old.open();
+    expect(old.backendDB().version).toBe(50);
+    await old.table('settings').put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
+    await old.table('sessions').put({
+      id: 's-v5', deviceId: 'dev-v5', startedAt: T, status: 'closed',
+      openedBy: '我', closedAt: T, closedBy: '我', patchedCount: 0, updatedAt: T
+    });
+    await old.table('orders').put({ ...order('o-v5', 700), sessionId: 's-v5' });
+    old.close();
+
+    const before = await snapshotBeforeOpen();
+    expect(before.version).toBe(50);
+    expect(before.snapshotId).toBeTypeOf('number');
+    const snapshot = await backupDb.snapshots.get(before.snapshotId!);
+    expect(snapshot?.reason).toBe('pre-migrate');
+    expect(snapshot?.file.data.orders).toContainEqual(expect.objectContaining({ id: 'o-v5', totalFen: 700 }));
+
+    await db.open();
+    expect(db.verno).toBe(8);
+    expect(db.backendDB().version).toBe(80);
+    expect((await db.orders.get('o-v5'))?.totalFen).toBe(700);
+  });
+
+  it('迁移标记不遮蔽重新出现的无场次订单：先快照，再实际迁移', async () => {
+    await db.settings.put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
+    await db.orders.put(order('o-reappeared', 525));
+    await db.close();
+
+    const before = await snapshotBeforeOpen();
+    const snapshot = before.snapshotId === undefined
+      ? undefined
+      : await backupDb.snapshots.get(before.snapshotId);
+    await db.open();
+    expect(await migrateSessions()).toBe(1);
+    expect((await db.orders.get('o-reappeared'))?.sessionId).toBeTypeOf('string');
+    expect(before.snapshotId, 'the sessionless order was migrated without a pre-migrate snapshot').toBeTypeOf('number');
+    expect(snapshot?.file.data.orders).toContainEqual(expect.objectContaining({ id: 'o-reappeared', totalFen: 525 }));
+  });
+
+  it('当前 v8 的迁移标记和完整场次订单走快路径，不重复保存快照', async () => {
+    await db.settings.put({ key: SETTING_KEYS.sessionsMigrated, value: SESSIONS_MIGRATED_VALUE });
+    await db.sessions.put({
+      id: 's-current', deviceId: 'dev-test', startedAt: T, status: 'open',
+      openedBy: '我', patchedCount: 0, updatedAt: T
+    });
+    await db.orders.put({ ...order('o-current', 700), sessionId: 's-current' });
+
+    const before = await snapshotBeforeOpen();
+    expect(before.snapshotId).toBeUndefined();
+    expect(await backupDb.snapshots.count()).toBe(0);
   });
 
   it('v2 数据（无 sessions）：首次打开前生成 pre-migrate 快照', async () => {

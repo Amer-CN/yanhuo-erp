@@ -166,6 +166,9 @@ export async function restoreSnapshot(id: number): Promise<SnapshotRow> {
 /* --------------------------------- 迁移前快照 --------------------------------- */
 
 const MAIN_DB_NAME = 'yanhuo-erp';
+// Dexie stores logical versions as native IDB version * 10 (e.g. v8 -> 80).
+// This raw IndexedDB reader must compare in native-version units.
+const DEXIE_NATIVE_SCHEMA_VERSION = Math.round(SCHEMA_VERSION * 10);
 
 /** 以「当前版本」打开主库：不传 version，因此不会触发 Dexie 升级 */
 function openMainRaw(): Promise<{ idb: IDBDatabase; created: boolean }> {
@@ -192,12 +195,8 @@ function readStore<T>(idb: IDBDatabase, name: string): Promise<T[]> {
   });
 }
 
-/** 迁移逻辑与 repo.migrateSessions 的前置条件保持一致 */
+/** 与 repo.migrateSessions 同判据：过期完成标记不能遮住仍待修复的订单。 */
 function needsSessionMigration(data: AppData): boolean {
-  const migrated = data.settings.some(
-    (s) => s.key === SETTING_KEYS.sessionsMigrated && s.value === SESSIONS_MIGRATED_VALUE
-  );
-  if (migrated) return false;
   return data.orders.some((o) => !o.sessionId);
 }
 
@@ -257,7 +256,7 @@ export interface SnapshotBeforeOpenResult {
 /**
  * 在 Dexie 首次打开主库之前落一份 pre-migrate 快照。
  * - 首次启动（库不存在）：原生 open 会创建空库，标记 created 并直接返回，不生成快照；
- * - 仅当 oldVersion < SCHEMA_VERSION，或 migrateSessions 即将执行时生成；
+ * - 仅当原生数据库版本低于当前 Dexie 版本，或 migrateSessions 即将执行时生成；
  * - 失败由调用方静默处理，不阻断启动。
  */
 export async function snapshotBeforeOpen(): Promise<SnapshotBeforeOpenResult> {
@@ -272,7 +271,7 @@ export async function snapshotBeforeOpen(): Promise<SnapshotBeforeOpenResult> {
      * 旧实现无条件把 7 张表读进 JS，只为做上面这两个判断；订单/流水是最大的两张表，
      * 数据攒到几千单后，这段纯判断会占掉首屏几百毫秒。
      */
-    if (version >= SCHEMA_VERSION && (await hasSessionMigrationMark(idb))) {
+    if (version >= DEXIE_NATIVE_SCHEMA_VERSION && (await hasSessionMigrationMark(idb))) {
       if (!(await hasOrdersWithoutSession(idb))) return { created, version };
     }
 
@@ -286,7 +285,7 @@ export async function snapshotBeforeOpen(): Promise<SnapshotBeforeOpenResult> {
       settings: await readStore<Setting>(idb, 'settings')
     };
 
-    if (version >= SCHEMA_VERSION && !needsSessionMigration(data)) {
+    if (version >= DEXIE_NATIVE_SCHEMA_VERSION && !needsSessionMigration(data)) {
       return { created, version };
     }
 
