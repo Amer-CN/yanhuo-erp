@@ -409,7 +409,7 @@ export default function App() {
         }}
         migrateError={boot.migrateError}
         onRetryMigrate={boot.retryMigrate}
-        onExportBackup={boot.exportLatestBackup}
+        onExportBackup={boot.exportMigrationSnapshot}
         hasSample={hasSample}
         sampleNoticeDismissed={sampleNoticeDismissed}
         showToast={toastCtl.showToast}

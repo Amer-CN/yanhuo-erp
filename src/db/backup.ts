@@ -91,13 +91,10 @@ export async function listSnapshots(): Promise<SnapshotRow[]> {
   return backupDb.snapshots.orderBy('at').reverse().toArray();
 }
 
-export async function snapshotForMigrationExport(id?: number): Promise<SnapshotRow | undefined> {
-  if (id !== undefined) {
-    const row = await backupDb.snapshots.get(id);
-    return row?.reason === 'pre-migrate' && !row.pending ? row : undefined;
-  }
-  // 本次未拍到时仍可导出最近保存的普通备份，但不能把它标为本次迁移快照。
-  return backupDb.snapshots.orderBy('id').reverse().filter(row => !row.pending).first();
+export async function snapshotForMigrationExport(id: number | undefined): Promise<SnapshotRow | undefined> {
+  if (id === undefined) return undefined;
+  const row = await backupDb.snapshots.get(id);
+  return row?.reason === 'pre-migrate' && !row.pending ? row : undefined;
 }
 
 /** 保留最近 3 个不同日期的快照 + 最近 1 份 pre-migrate，其余删除；返回删除条数 */

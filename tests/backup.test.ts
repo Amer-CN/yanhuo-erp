@@ -369,12 +369,17 @@ describe('本地备份', () => {
     expect(saved?.file.data.orders).toEqual([original]);
   });
 
-  it('本次快照编号失效不冒用其他备份；无编号才回退到最近保存的非预留备份', async () => {
-    const missingId = 999;
-    const last = await createSnapshot('manual', emptyFile(), false);
-    await createSnapshot('pre-merge', emptyFile(), false); // 正在其他标签页预留，不能导出为保护点
-    expect(await snapshotForMigrationExport(missingId)).toBeUndefined();
-    expect((await snapshotForMigrationExport())?.id).toBe(last.id);
+  it('本次迁移快照写入失败时不会把之前的手动备份当作错误恢复点', async () => {
+    const older = await createSnapshot('manual', emptyFile(), false);
+    await createSnapshot('pre-merge', emptyFile(), false); // 另一标签页的预留点同样不能替代本次迁移保护
+    expect(await snapshotForMigrationExport(undefined)).toBeUndefined();
+    expect(await snapshotForMigrationExport(older.id)).toBeUndefined();
+    expect(await backupDb.snapshots.get(older.id!)).toMatchObject({ reason: 'manual' });
+  });
+
+  it('迁移快照编号失效时仍不冒用其他备份', async () => {
+    await createSnapshot('manual', emptyFile(), false);
+    expect(await snapshotForMigrationExport(999)).toBeUndefined();
   });
 
   it('另一连接在读取主单时提交整单，迁移前快照不会混入它的孤立明细', async () => {

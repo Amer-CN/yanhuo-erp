@@ -372,8 +372,8 @@ async def reconnect_stale(browser):
     await reconnect(browser, stale=True)
 
 
-async def migration_exports(browser):
-    """时钟回拨后，迁移失败提示和设置页都必须能真正导出本次迁移前的账。"""
+async def check_migration_export(browser, *, fail_capture):
+    """迁移写入失败时，错误横幅只能导出本次保护点，普通备份只能从设置中选择。"""
     cloud = FakeCloud()
     context = await browser.new_context(locale="zh-CN", service_workers="block")
     try:
@@ -402,7 +402,19 @@ async def migration_exports(browser):
             tx.oncomplete=()=>{r.result.close();resolve()}; tx.onabort=()=>reject(tx.error);
           };
         })"""
-        await page.evaluate(seed_manual, ['2099-01-01', '2099-01-02', '2099-01-03'])
+        await page.evaluate(seed_manual, ['2026-01-01'] if fail_capture else ['2099-01-01', '2099-01-02', '2099-01-03'])
+        downloads = []
+        page.on('download', lambda item: downloads.append(item.suggested_filename))
+        if fail_capture:
+            await page.add_init_script("""const add = IDBObjectStore.prototype.add;
+              window.__fixtureCaptureFailures = 0;
+              IDBObjectStore.prototype.add = function(value, ...args) {
+                if (this.transaction.db.name==='yanhuo-erp-backup' && this.name==='snapshots' && value?.reason==='pre-migrate') {
+                  window.__fixtureCaptureFailures++;
+                  throw new DOMException('fixture: cannot save pre-migrate snapshot', 'QuotaExceededError');
+                }
+                return add.call(this, value, ...args);
+              };""")
         await page.add_init_script("""const put = IDBObjectStore.prototype.put;
           IDBObjectStore.prototype.put = function(...args) {
             if (this.transaction.db.name==='yanhuo-erp' && this.name==='sessions') {
@@ -411,31 +423,53 @@ async def migration_exports(browser):
             return put.apply(this,args);
           };""")
         await page.reload()
-        await page.get_by_role("button", name="重试迁移").wait_for()
-        # 模拟另一标签页晚于本次错误保存的快照；按日期或按最新 id 盲选都会导出错误内容。
-        await page.evaluate(seed_manual, ['2099-01-04'])
+        warning = page.locator('.glass-status').filter(has_text='fixture: session write failed')
+        await expect(warning.get_by_role('button', name='重试迁移')).to_be_visible()
 
         async def exported(button):
             async with page.expect_download() as event:
                 await button.click()
             download = await event.value
-            return json.loads(Path(await download.path()).read_text(encoding="utf-8"))["data"]
+            return json.loads(Path(await download.path()).read_text(encoding="utf-8"))
 
-        banner = await exported(page.get_by_role("button", name="导出最近备份", exact=True))
+        if fail_capture:
+            assert await page.evaluate('window.__fixtureCaptureFailures > 0'), '未命中快照保存失败夹具'
+            await expect(warning.get_by_role('button', name=re.compile('导出'))).to_have_count(0)
+            await expect(warning).to_contain_text('没有可导出的本次迁移前快照')
+            await expect(warning).to_contain_text('设置与同步')
+            assert not downloads, '没有本次快照却下载了其他备份'
+        else:
+            # 另一标签页晚于本次迁移保存的普通快照不能冒充本次保护点。
+            await page.evaluate(seed_manual, ['2099-01-04'])
+            banner = await exported(warning.get_by_role('button', name='导出本次迁移前快照', exact=True))
+            for table in ('orders', 'lines'):
+                assert banner['data'][table] == original[table], f'错误横幅导出了错误的 {table}'
         await page.get_by_role("button", name="更多", exact=True).click()
         await page.locator(".list-item", has_text="设置与同步").click()
-        await page.get_by_text("2099-01-03", exact=False).wait_for()
-        saved = page.locator('div.stack-sm', has=page.locator('> p.tiny-text', has_text=re.compile(r'迁移前.*1 单')))
-        settings = await exported(saved.get_by_role('button', name='导出', exact=True)) if await saved.count() else None
-        for name, data in [('错误提示', banner), ('设置列表', settings)]:
-            assert data and data['orders'] == original['orders'] and data['lines'] == original['lines'], (
-                name, '未导出本次迁移前的订单和明细', banner['orders'], settings and settings['orders'])
+        label = r'2026-01-01.*手动.*0 单' if fail_capture else r'迁移前.*1 单'
+        row = page.locator('div.stack-sm', has=page.locator('> p.tiny-text', has_text=re.compile(label)))
+        await expect(row).to_have_count(1)
+        settings = await exported(row.get_by_role('button', name='导出', exact=True))
+        if fail_capture:
+            assert settings['exportedAt'] == '2026-01-01T00:00:00Z'
+            assert settings['data']['orders'] == [] and len(downloads) == 1
+        else:
+            for table in ('orders', 'lines'):
+                assert settings['data'][table] == original[table], f'设置列表导出了错误的 {table}'
         assert not cloud.leaked and not cloud.writes, (cloud.leaked, cloud.writes)
     finally:
         await context.close()
 
 
-CASES = {"migration-exports": migration_exports, "undo": undo, "undo-no-download": undo_without_download, "clear-busy": clear_busy,
+async def migration_exports(browser):
+    await check_migration_export(browser, fail_capture=False)
+
+
+async def migration_snapshot_failure(browser):
+    await check_migration_export(browser, fail_capture=True)
+
+
+CASES = {"migration-snapshot-failure": migration_snapshot_failure, "migration-exports": migration_exports, "undo": undo, "undo-no-download": undo_without_download, "clear-busy": clear_busy,
          "clear-failure": clear_failure, "clear-retry": clear_retry,
          "reconnect": reconnect, "reconnect-stale": reconnect_stale}
 
