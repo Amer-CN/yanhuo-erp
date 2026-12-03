@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ensureBootstrapSettings, ensureDeviceId, migrateSessions } from '../db/repo';
 import { seedIfEmpty } from '../db/seed';
 import { snapshotBeforeOpen, snapshotForMigrationExport } from '../db/backup';
@@ -26,19 +26,21 @@ export function useBoot(showToast: Done) {
   const [ready, setReady] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const [migrateError, setMigrateError] = useState<string | null>(null);
-  const migrationSnapshotId = useRef<number>();
+  const [migrationSnapshotId, setMigrationSnapshotId] = useState<number>();
 
   useEffect(() => {
     let alive = true;
     void (async () => {
       try {
         // 必须在 Dexie 打开主库之前：升级/迁移前先留一份可导出的快照
+        let snapshotId: number | undefined;
         try {
-          const { snapshotId } = await snapshotBeforeOpen();
-          if (snapshotId !== undefined) migrationSnapshotId.current = snapshotId;
+          snapshotId = (await snapshotBeforeOpen()).snapshotId;
         } catch {
           // 快照失败不阻断启动；不写 console，避免打扰摊主
         }
+        if (!alive) return;
+        setMigrationSnapshotId(snapshotId);
         await completeRecoveryCleanup();
         await ensureDeviceId();
         await ensureBootstrapSettings({
@@ -73,26 +75,26 @@ export function useBoot(showToast: Done) {
     }
   };
 
-  const exportLatestBackup = async () => {
+  const exportMigrationSnapshot = migrationSnapshotId === undefined ? undefined : async () => {
     try {
-      const id = migrationSnapshotId.current;
-      const snap = await snapshotForMigrationExport(id);
+      const snap = await snapshotForMigrationExport(migrationSnapshotId);
       if (!snap) {
-        showToast(id === undefined ? '还没有可导出的备份' : '本次迁移前快照已不存在，请到设置中核对其他备份', 'warning');
+        setMigrationSnapshotId(undefined);
+        showToast('本次迁移前安全快照已不存在，请到设置中核对可用快照', 'warning');
         return;
       }
       const blob = new Blob([JSON.stringify(snap.file)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `烟花账-${id === undefined ? '本地备份' : '迁移前备份'}-${snap.at.slice(0, 10)}.json`;
+      a.download = `烟花账-迁移前备份-${snap.at.slice(0, 10)}.json`;
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 3000);
-      showToast(id === undefined ? '已导出最近保存的本地备份' : '已导出本次迁移前备份');
+      showToast('已导出本次迁移前备份');
     } catch (e) {
       showToast(`导出备份失败：${msgOf(e)}`, 'error');
     }
   };
 
-  return { ready, bootError, migrateError, retryMigrate, exportLatestBackup };
+  return { ready, bootError, migrateError, retryMigrate, exportMigrationSnapshot };
 }

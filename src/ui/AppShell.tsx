@@ -904,7 +904,7 @@ export interface AppShellProps {
   onSelectTab: (t: Tab) => void;
   migrateError: string | null;
   onRetryMigrate: () => void;
-  onExportBackup: () => void;
+  onExportBackup?: () => Promise<void>;
   hasSample: boolean;
   sampleNoticeDismissed: boolean;
   showToast: Done;
@@ -1103,9 +1103,13 @@ export function AppShell({
               <Btn block={false} size="sm" variant="secondary" onClick={onRetryMigrate}>
                 重试迁移
               </Btn>
-              <Btn block={false} size="sm" variant="secondary" onClick={onExportBackup}>
-                导出最近备份
-              </Btn>
+              {onExportBackup ? (
+                <Btn block={false} size="sm" variant="secondary" onClick={() => void onExportBackup()}>
+                  导出本次迁移前快照
+                </Btn>
+              ) : (
+                <p>没有可导出的本次迁移前快照。其他备份请到「更多 → 设置与同步 → 本地备份」核对。</p>
+              )}
             </div>
           ) : null}
 
