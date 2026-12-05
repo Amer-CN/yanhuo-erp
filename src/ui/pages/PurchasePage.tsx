@@ -3,11 +3,7 @@ import { Plus, Trash2, PackagePlus } from 'lucide-react';
 import type { Batch, Product } from '../../db/types';
 import { createBatch, createProduct, deleteBatch, RecordError } from '../../db/repo';
 import { DELETED_PRODUCT, fenToStr, localDate, qtyToStr, strToFen } from '../../db/util';
-import {
-  normalizeQtyText,
-  QTY_HINT_DECIMAL,
-  QTY_HINT_TOO_LONG
-} from '../quantityInput';
+import { normalizeQtyText, QTY_HINT_DECIMAL, QTY_HINT_TOO_LONG } from '../quantityInput';
 import { Btn, Card, ConfirmSheet, Empty, Field, ProductFormModal, Sheet, rowProps, type Done } from '../kit';
 import ProductPicker from '../ProductPicker';
 import { ActionBar } from '../actionSlot';
@@ -99,13 +95,13 @@ export default function PurchasePage({
   const today = localDate();
   // 统计走全量（原来直接拿截断后的 length 当总数，第 31 条起永远显示 30）
   const todayCount = useMemo(
-    () => batches.filter((b) => b.receivedAt === today).length,
+    () => batches.filter((b) => b.receivedAt === today && b.origin !== 'opening').length,
     [batches, today]
   );
   const todayBatches = useMemo(
     () =>
       batches
-        .filter((b) => b.receivedAt === today)
+        .filter((b) => b.receivedAt === today && b.origin !== 'opening')
         .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
         .slice(0, TODAY_LIST_LIMIT),
     [batches, today]
@@ -275,7 +271,7 @@ export default function PurchasePage({
 
           <div className="form-row">
             <Field
-              label={`数量（${unit === 'box' ? '箱' : product?.unitBase ?? '个'}）`}
+              label={`数量（${unit === 'box' ? '箱' : (product?.unitBase ?? '个')}）`}
               /* 即时提示优先于提交校验：打字当下就要说清，别等点保存才知道 */
               error={qtyHint || errors.qty}
             >
@@ -303,7 +299,7 @@ export default function PurchasePage({
                 }}
               />
             </Field>
-            <Field label={`进价（元 / ${unit === 'box' ? '箱' : product?.unitBase ?? '个'}）`} error={errors.cost}>
+            <Field label={`进价（元 / ${unit === 'box' ? '箱' : (product?.unitBase ?? '个')}）`} error={errors.cost}>
               <input
                 className="glass-input"
                 inputMode="decimal"
@@ -438,9 +434,8 @@ export default function PurchasePage({
                       <div className="grow">
                         <div className="cart-line__name">{pname(b.productId)}</div>
                         <div className="cart-line__meta">
-                          {qtyToStr(b.qtyBase, p?.boxQty ?? 0, p?.unitBase ?? '个')} · 进价 ¥
-                          {fenToStr(b.unitCostFen)}/{p?.unitBase ?? '个'} · 合计 ¥
-                          {fenToStr(b.qtyBase * b.unitCostFen)}
+                          {qtyToStr(b.qtyBase, p?.boxQty ?? 0, p?.unitBase ?? '个')} · 进价 ¥{fenToStr(b.unitCostFen)}/
+                          {p?.unitBase ?? '个'} · 合计 ¥{fenToStr(b.qtyBase * b.unitCostFen)}
                         </div>
                         {b.batchNo || b.expiryDate ? (
                           <div className="cart-line__meta">
@@ -465,11 +460,7 @@ export default function PurchasePage({
                     </div>
                     {/* 删除失败原因就地显示在这一条下面：Sheet 是带遮罩的模态，提示放到页面主体会被挡住 */}
                     {delError?.batchId === b.id ? (
-                      <p
-                        className="glass-hint glass-hint--error"
-                        role="alert"
-                        style={{ margin: '6px 0 0' }}
-                      >
+                      <p className="glass-hint glass-hint--error" role="alert" style={{ margin: '6px 0 0' }}>
                         {delError.message}
                       </p>
                     ) : null}
