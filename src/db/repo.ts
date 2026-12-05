@@ -276,11 +276,18 @@ export async function createOpeningStock(
   deviceId: string
 ): Promise<Batch> {
   // 只接收商品与数量，忽略运行时额外传入的成本、日期与来源。
-  return writeBatch(
+  const b = await writeBatch(
     { productId: input.productId, qtyBase: input.qtyBase, unitCostFen: 0 },
     deviceId,
     'opening'
   );
+  // 结转库存是后补的历史批次：只重算含有「生效后销售」的已结账场次，
+  // 开账前的快照必须逐字节保留（summary / updatedAt / 发件箱都不动）。
+  // 与进货一样放进 best-effort：批次已落库入队，不能因为补偿重算失败把「已结转」报成失败。
+  await bestEffortSnapshot(`结转库存后重算场次快照（商品 ${b.productId}）`, () =>
+    refreshClosedSummariesAfterOpeningStock(b)
+  );
+  return b;
 }
 
 export async function createBatch(input: BatchInput, deviceId: string): Promise<Batch> {
@@ -882,6 +889,27 @@ async function refreshClosedSummariesAfterBatchChange(
   const sessionIds = new Set<string>();
   for (const o of orders) {
     if (o.sessionId && active.has(o.id)) sessionIds.add(o.sessionId);
+  }
+  return writeClosedSummaries([...sessionIds]);
+}
+
+/**
+ * 结转库存创建后的快照重算入口：只重算至少含一笔「生效后销售」的已结账场次。
+ *
+ * opening 的零成本只对 `createdAt` 之后的销售可见（与 calc.fifoAllocate 同一门槛），
+ * 所以开账前的场次既不扣它、兜底均价也把它排除在外，summary 一个字都不会变；
+ * 重写它们只会制造无谓的 updatedAt 抖动与发件箱行。这里按场次筛选后统一交给
+ * writeClosedSummaries（一次全量重放），普通进货/删批次仍走原入口。
+ */
+async function refreshClosedSummariesAfterOpeningStock(batch: Batch): Promise<number> {
+  const { orders } = await loadProductLedger(batch.productId);
+  const active = activeOrderIds(orders);
+  const sessionIds = new Set<string>();
+  for (const o of orders) {
+    if (!o.sessionId || !active.has(o.id)) continue;
+    // 门槛必须与 calc.isBatchEffectiveAt 逐字节一致：严格晚于 createdAt 才算生效。
+    // 恰好同一毫秒的销售扣不到 opening（快照不可能变），重写它只会白造 updatedAt 抖动与发件箱行。
+    if (o.createdAt > batch.createdAt) sessionIds.add(o.sessionId);
   }
   return writeClosedSummaries([...sessionIds]);
 }

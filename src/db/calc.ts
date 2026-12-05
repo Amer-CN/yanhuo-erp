@@ -47,13 +47,28 @@ export interface FifoResult {
 }
 
 /**
+ * 批次在某笔订单发生时是否已经生效。
+ *
+ * 普通进货（含缺少 origin 的老数据）维持既有口径：始终参与 FIFO 与兜底均价。
+ * 结转库存（opening）以 `createdAt` 为生效时点：只有订单时间**严格晚于**它才可见，
+ * 开账前的历史销售永远不能扣到、也不能被它的零成本摊薄兜底均价。
+ */
+function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolean {
+  return batch.origin !== 'opening' || orderCreatedAt > batch.createdAt;
+}
+
+/**
  * 各商品加权平均进价（分/基本单位）。用于成本缺失时的兜底估算，
  * 以及记账页给赠品显示"约 ¥X 成本"。
+ *
+ * 传入 `orderCreatedAt` 时只统计该订单发生时已生效的批次（供 FIFO 兜底估算用）：
+ * 结转库存是后补的历史数据，不能让它在开账前就已结账的明细里"穿越"成兜底成本。
  */
-export function productAvgCostFen(batches: Batch[]): Map<string, number> {
+export function productAvgCostFen(batches: Batch[], orderCreatedAt?: string): Map<string, number> {
   const qty = new Map<string, number>();
   const cost = new Map<string, number>();
   for (const b of batches) {
+    if (orderCreatedAt !== undefined && !isBatchEffectiveAt(b, orderCreatedAt)) continue;
     qty.set(b.productId, (qty.get(b.productId) ?? 0) + b.qtyBase);
     cost.set(b.productId, (cost.get(b.productId) ?? 0) + b.qtyBase * b.unitCostFen);
   }
@@ -76,11 +91,20 @@ export function batchOrderKey(b: Batch): string {
   return `${b.receivedAt}|${b.createdAt}|${b.id}`;
 }
 
-/** 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新队列下标 */
+/**
+ * 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新队列下标。
+ *
+ * 关键约束：尚未生效的 opening 批次只能在本笔明细里跳过，**不能**推进共享游标，
+ * 否则同一商品后续（opening 生效后）的明细会从更后面开始扣，永远漏掉它；
+ * 反过来也不能因为它不可用就中止扫描，否则它后面的普通进货也扣不到。
+ * 因此新游标单独取「从 startIdx 起第一个仍有剩余的批次」——未生效批次库存还在，
+ * 游标就停在它身上，等生效后的订单来扣。
+ */
 function takeFromBatches(
   arr: Batch[],
   startIdx: number,
   need: number,
+  orderCreatedAt: string,
   batchRemaining: Map<string, number>
 ): { cost: number; left: number; idx: number } {
   let idx = startIdx;
@@ -89,7 +113,7 @@ function takeFromBatches(
   while (left > 0 && idx < arr.length) {
     const b = arr[idx];
     const remain = batchRemaining.get(b.id) ?? 0;
-    if (remain <= 0) {
+    if (remain <= 0 || !isBatchEffectiveAt(b, orderCreatedAt)) {
       idx++;
       continue;
     }
@@ -99,12 +123,17 @@ function takeFromBatches(
     left -= take;
     if (remain - take === 0) idx++;
   }
-  return { cost, left, idx };
+  let cursor = startIdx;
+  while (cursor < arr.length && (batchRemaining.get(arr[cursor].id) ?? 0) <= 0) cursor++;
+  return { cost, left, idx: cursor };
 }
 
 /**
  * FIFO 成本重放：进货批次按到货时间先进先出，销售明细按时间顺序扣批。
  * 两台设备的数据合并后按时间重排，结果就是合并后的真实成本。
+ *
+ * 结转库存（opening）额外受生效时点约束：只能被 `createdAt` 之后（严格晚于）
+ * 的订单消耗；开账前的销售既不扣它，兜底均价也不把它的数量/零成本算进去。
  */
 export function fifoAllocate(
   batches: Batch[],
@@ -133,9 +162,6 @@ export function fifoAllocate(
   const batchRemaining = new Map<string, number>();
   for (const b of batches) batchRemaining.set(b.id, b.qtyBase);
 
-  // 商品兜底均价（分/基本单位）
-  const avgCost = productAvgCostFen(batches);
-
   // 销售明细按订单时间排序
   const sorted = [...lines]
     .filter((l) => orderTime.has(l.orderId))
@@ -152,18 +178,22 @@ export function fifoAllocate(
   let uncoveredCostFen = 0;
 
   for (const line of sorted) {
+    const orderCreatedAt = orderTime.get(line.orderId)!;
     const arr = byProduct.get(line.productId) ?? [];
     const taken = takeFromBatches(
       arr,
       queueIdx.get(line.productId) ?? 0,
       line.qtyBase,
+      orderCreatedAt,
       batchRemaining
     );
     const need = taken.left;
     let got = taken.cost;
 
     if (need > 0) {
-      const unit = avgCost.get(line.productId) ?? 0;
+      // 兜底均价按「本笔订单发生时已生效的批次」现算：后补的零成本结转库存
+      // 不得改写开账前明细的估算成本与 uncoveredQtyByLine。
+      const unit = productAvgCostFen(arr, orderCreatedAt).get(line.productId) ?? 0;
       got += need * unit;
       uncoveredQty += need;
       uncoveredCostFen += need * unit;

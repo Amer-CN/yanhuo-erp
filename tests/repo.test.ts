@@ -362,16 +362,126 @@ describe('createOpeningStock / 结转库存', () => {
   it('createOpeningStock 不重写结转生效前已结账的超卖快照', async () => {
     await db.products.put(makeProduct('p1'));
     await db.batches.put(makeBatch('legacy', 'p1', 4, 100));
-    const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
-    const sessionId = order.sessionId as string;
-    const closed = await closeSession(sessionId, '我');
-    expect(closed.summary?.costFen).toBe(600);
-    await db.outbox.clear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 开账前：这一场卖超，快照成本是兜底均价估出来的 600
+      vi.setSystemTime(new Date(2026, 11, 2, 9, 0, 0, 0));
+      const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
+      const sessionId = order.sessionId as string;
+      const closed = await closeSession(sessionId, '我');
+      expect(closed.summary?.costFen).toBe(600);
+      expect(await db.outbox.get(`session:${sessionId}`)).toBeTruthy();
+      await db.outbox.clear();
 
-    const batch = await createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE);
+      // 开账发生在所有销售之后：该场必须逐字节保留
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 0, 0, 0));
+      const batch = await createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE);
 
-    expect(await db.sessions.get(sessionId)).toEqual(closed);
-    expect((await db.outbox.toArray()).map((row) => row.id)).toEqual([`batch:${batch.id}`]);
+      const after = await db.sessions.get(sessionId);
+      expect(after).toEqual(closed);
+      expect(after?.summary).toEqual(closed.summary);
+      expect(after?.updatedAt).toBe(closed.updatedAt);
+      // 没有重写快照的入队行；发件箱里只有新增的 opening 批次
+      expect(await db.outbox.get(`session:${sessionId}`)).toBeUndefined();
+      expect((await db.outbox.toArray()).map((row) => row.id)).toEqual([`batch:${batch.id}`]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('createOpeningStock 不重写与生效时刻同毫秒销售的历史场次', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('legacy', 'p1', 4, 100));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 销售与结转录入落在同一毫秒。fifo 的生效门槛是严格晚于（order.createdAt > batch.createdAt），
+      // 所以这笔销售扣不到 opening、快照不可能变；重写它只会白造 updatedAt 抖动与发件箱行。
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 0, 0, 0));
+      const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
+      const sessionId = order.sessionId as string;
+      const closed = await closeSession(sessionId, '我');
+      expect(closed.summary?.costFen).toBe(600);
+      await db.outbox.clear();
+
+      const batch = await createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE);
+      // 先证实边界成立：两者确实同一时刻，且该销售确实没消耗 opening
+      expect(batch.createdAt).toBe(order.createdAt);
+      const replay = await db.batches.toArray();
+      const fifo = fifoAllocate(
+        replay,
+        await db.orders.toArray(),
+        await db.lines.toArray()
+      );
+      expect(fifo.batchRemaining.get(batch.id)).toBe(8);
+
+      const after = await db.sessions.get(sessionId);
+      expect(after).toEqual(closed);
+      expect(after?.summary).toEqual(closed.summary);
+      expect(after?.updatedAt).toBe(closed.updatedAt);
+      expect(await db.outbox.get(`session:${sessionId}`)).toBeUndefined();
+      expect((await db.outbox.toArray()).map((row) => row.id)).toEqual([`batch:${batch.id}`]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('createOpeningStock 重算含生效后销售的已结账场次：opening 覆盖后成本归零', async () => {
+    await db.products.put(makeProduct('p1'));
+    // 普通进货到货日晚于结转录入日 → opening 排在它前面，销售应由零成本 opening 覆盖
+    await db.batches.put(makeBatch('later-purchase', 'p1', 4, 100, '2026-12-06'));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 5, 9, 0, 0, 0));
+      const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
+      const sessionId = order.sessionId as string;
+      // 把销售挪到结转录入之后（模拟两台设备时钟偏差：本机结转的 createdAt 早于已结账销售），
+      // 直接改库是为了绕开 saveRecord 的「当前时刻」；这笔销售已在本场结账范围内。
+      await db.orders.put({ ...order, createdAt: '2026-12-05T12:00:00.000Z' });
+      const closed = await closeSession(sessionId, '我');
+      // 录入 opening 前只有 4 件进货：4×100 + 2×100 兜底 = 600
+      expect(closed.summary?.costFen).toBe(600);
+      await db.outbox.clear();
+
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 0, 0, 0));
+      await createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE);
+
+      const after = await db.sessions.get(sessionId);
+      expect(after?.summary?.costFen).toBe(0);
+      expect(after?.summary?.grossFen).toBe(6000);
+      expect(after?.summary).not.toEqual(closed.summary);
+      expect(after?.updatedAt).not.toBe(closed.updatedAt);
+      expect(await db.outbox.get(`session:${sessionId}`)).toMatchObject({
+        kind: 'session',
+        recordId: sessionId,
+        op: 'upsert'
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗', async () => {
+    await db.products.put(makeProduct('p1'));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 开账前先卖 1 件（当时没有批次，走兜底估算）
+      vi.setSystemTime(new Date(2026, 11, 5, 9, 0, 0, 0));
+      await saveRecord(input([line(300, { productId: 'p1', qtyBase: 1 })]));
+
+      // 结转录入后：开账前的销售没有消耗它 → 5 件全在，可以删
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 0, 0, 0));
+      const untouched = await createOpeningStock({ productId: 'p1', qtyBase: 5 }, DEVICE);
+      await deleteBatch(untouched.id);
+      expect(await db.batches.get(untouched.id)).toBeUndefined();
+
+      // 新建结转并在生效后卖掉 2 件 → 真实剩余 3，必须拒绝删除
+      const consumed = await createOpeningStock({ productId: 'p1', qtyBase: 5 }, DEVICE);
+      vi.setSystemTime(new Date(2026, 11, 5, 12, 0, 0, 0));
+      await saveRecord(input([line(600, { productId: 'p1', qtyBase: 2 })]));
+      await expect(deleteBatch(consumed.id)).rejects.toMatchObject({ code: 'BATCH_IN_USE' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -237,3 +237,134 @@ describe('报表', () => {
     expect(warns[0].daysLeft).toBe(30);
   });
 });
+
+describe('结转库存（opening）的生效时点', () => {
+  function opening(id: string, qty: number, createdAt: string, receivedAt = '2026-12-01'): Batch {
+    return {
+      id,
+      productId: 'p1',
+      origin: 'opening',
+      qtyBase: qty,
+      unitCostFen: 0,
+      receivedAt,
+      deviceId: 'd1',
+      createdAt,
+      updatedAt: createdAt
+    };
+  }
+
+  it('录入前的订单只扣普通进货；游标不会跳过未生效 opening，也不会被它挡住', () => {
+    // opening 的 receivedAt 更早，在 FIFO 队列里排在普通进货之前：
+    // 若实现「遇到不可用批次就推进游标」，录入后的订单会永远看不到它；
+    // 若实现「遇到不可用批次就停止扫描」，录入前的订单又扣不到后面的普通进货。
+    const batches = [
+      opening('b-open', 5, '2026-12-05T10:00:00.000Z'),
+      batch('b-buy', 10, 100, '2026-12-02')
+    ];
+    const orders = [
+      order('o-before', '2026-12-05T09:00:00.000Z', 'cash', 600),
+      order('o-after', '2026-12-05T11:00:00.000Z', 'cash', 900)
+    ];
+    const lines = [
+      line('l-before', 'o-before', 2, 300, 300),
+      line('l-after', 'o-after', 3, 300, 300)
+    ];
+
+    const fifo = fifoAllocate(batches, orders, lines);
+
+    // 录入前：opening 尚未生效，只能扣普通进货 2×100
+    expect(fifo.lineCost.get('l-before')).toBe(200);
+    // 录入后：先扣 opening 3×0，证明游标没有把它永久跳过
+    expect(fifo.lineCost.get('l-after')).toBe(0);
+    expect(fifo.batchRemaining.get('b-open')).toBe(2);
+    expect(fifo.batchRemaining.get('b-buy')).toBe(8);
+    expect(fifo.uncoveredQty).toBe(0);
+    expect([...fifo.uncoveredQtyByLine.keys()]).toEqual([]);
+  });
+
+  it('录入前的超卖兜底均价只算当时可用批次：后补零成本 opening 不改旧行成本与缺失量', () => {
+    const purchase = batch('b1', 2, 100, '2026-01-01');
+    const early = order('o-before', '2026-12-05T09:00:00.000Z', 'cash', 400);
+    const earlyLine = line('l-before', 'o-before', 4, 100, 100);
+    const later = order('o-after', '2026-12-05T11:00:00.000Z', 'cash', 900);
+    const laterLine = line('l-after', 'o-after', 3, 300, 300);
+    const openingBatch = opening('b-open', 5, '2026-12-05T10:00:00.000Z');
+
+    // 没有 opening 时：2×100 批次 + 2×100 兜底 = 400，缺 2 件
+    const withoutOpening = fifoAllocate([purchase], [early], [earlyLine]);
+    expect(withoutOpening.lineCost.get('l-before')).toBe(400);
+    expect(withoutOpening.uncoveredQtyByLine.get('l-before')).toBe(2);
+    expect(withoutOpening.uncoveredCostFen).toBe(200);
+
+    // 新增零成本 opening 后：旧行成本、uncoveredQtyByLine、uncoveredCostFen 一个字都不能变
+    // （若兜底均价把 5 件零成本批次也算进去，均价会从 100 掉到 29，旧行成本变成 258）
+    const withOpening = fifoAllocate([openingBatch, purchase], [early], [earlyLine]);
+    expect(withOpening.lineCost.get('l-before')).toBe(400);
+    expect(withOpening.uncoveredQtyByLine.get('l-before')).toBe(2);
+    expect(withOpening.uncoveredQty).toBe(2);
+    expect(withOpening.uncoveredCostFen).toBe(200);
+    expect(withOpening.batchRemaining.get('b-open')).toBe(5);
+
+    // 录入后的订单才由 opening 零成本覆盖
+    const both = fifoAllocate([openingBatch, purchase], [early, later], [earlyLine, laterLine]);
+    expect(both.lineCost.get('l-before')).toBe(400);
+    expect(both.uncoveredQtyByLine.get('l-before')).toBe(2);
+    expect(both.lineCost.get('l-after')).toBe(0);
+    expect(both.uncoveredQtyByLine.get('l-after')).toBeUndefined();
+    expect(both.batchRemaining.get('b-open')).toBe(2);
+  });
+
+  it('录入后先扣 opening 再扣之后的普通进货；跨批总成本精确，opening 覆盖的场次毛利=收入', () => {
+    const batches = [
+      opening('b-open', 5, '2026-12-05T10:00:00.000Z', '2026-12-05'),
+      batch('b-buy', 10, 200, '2026-12-06')
+    ];
+    const orders = [
+      { ...order('o1', '2026-12-05T11:00:00.000Z', 'cash', 900), sessionId: 's1' },
+      { ...order('o2', '2026-12-06T01:00:00.000Z', 'cash', 1250), sessionId: 's2' }
+    ];
+    const lines = [line('l1', 'o1', 3, 300, 300), line('l2', 'o2', 5, 250, 250)];
+
+    const fifo = fifoAllocate(batches, orders, lines);
+
+    // l1 全部由 opening 覆盖；l2 = opening 剩 2 件×0 + 普通进货 3 件×200
+    expect(fifo.lineCost.get('l1')).toBe(0);
+    expect(fifo.lineCost.get('l2')).toBe(600);
+    expect(fifo.batchRemaining.get('b-open')).toBe(0);
+    expect(fifo.batchRemaining.get('b-buy')).toBe(7);
+    expect(fifo.uncoveredQty).toBe(0);
+
+    const s1 = sessionReport('s1', orders, lines, fifo);
+    expect(s1.revenueFen).toBe(900);
+    expect(s1.costFen).toBe(0);
+    // 毛利 = 收入 900 − 0 成本，用手算字面值钉死（不提 revenueFen 自身）
+    expect(s1.grossFen).toBe(900);
+
+    const s2 = sessionReport('s2', orders, lines, fifo);
+    expect(s2.costFen).toBe(600);
+    expect(s2.grossFen).toBe(650);
+  });
+
+  it('缺少 origin 的老批次与显式 purchase 的 FIFO 结果完全一致', () => {
+    const legacy = [
+      batch('b1', 3, 100, '2026-01-01'),
+      { ...batch('b2', 4, 250, '2026-01-02'), origin: 'purchase' as const }
+    ];
+    const tagged = legacy.map((b) => ({ ...b, origin: 'purchase' as const }));
+    const orders = [order('o1', '2026-01-03T00:00:00.000Z', 'cash', 5000)];
+    const lines = [line('l1', 'o1', 5, 1000, 1000)];
+
+    const before = fifoAllocate(legacy, orders, lines);
+    const after = fifoAllocate(tagged, orders, lines);
+
+    // 3×100 + 2×250，普通 FIFO 口径不变
+    expect(before.lineCost.get('l1')).toBe(800);
+    expect(before.batchRemaining.get('b1')).toBe(0);
+    expect(before.batchRemaining.get('b2')).toBe(2);
+    expect(before.uncoveredQty).toBe(0);
+    expect(Object.fromEntries(after.lineCost)).toEqual(Object.fromEntries(before.lineCost));
+    expect(Object.fromEntries(after.batchRemaining)).toEqual(Object.fromEntries(before.batchRemaining));
+    expect(after.uncoveredQty).toBe(before.uncoveredQty);
+    expect(after.uncoveredCostFen).toBe(before.uncoveredCostFen);
+  });
+});
