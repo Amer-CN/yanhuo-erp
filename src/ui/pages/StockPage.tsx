@@ -58,6 +58,7 @@ export default function StockPage({
   const [openingQty, setOpeningQty] = useState('');
   const [openingUnit, setOpeningUnit] = useState<'base' | 'box'>('base');
   const [openingError, setOpeningError] = useState('');
+  const [openingInputInvalid, setOpeningInputInvalid] = useState(false);
   const hintTimer = useRef<number | undefined>(undefined);
   const flashAdjustHint = (text: string) => {
     setAdjustHint(text);
@@ -85,6 +86,7 @@ export default function StockPage({
     setOpeningQty('');
     setOpeningUnit('base');
     setOpeningError('');
+    setOpeningInputInvalid(false);
   };
   const openOpeningEntry = () => {
     if (submitting.current) return;
@@ -200,6 +202,7 @@ export default function StockPage({
 
   const submitOpeningStock = async () => {
     if (!open || submitting.current) return;
+    if (openingInputInvalid) return;
     const qty = Number(openingQty);
     if (!Number.isSafeInteger(qty) || qty <= 0) {
       setOpeningError('数量要大于 0，填正整数');
@@ -435,9 +438,11 @@ export default function StockPage({
                   onChange={(e) => {
                     const parsed = normalizeQtyText(e.target.value);
                     if (!parsed) {
+                      setOpeningInputInvalid(true);
                       setOpeningError(QTY_HINT_DECIMAL);
                       return;
                     }
+                    setOpeningInputInvalid(parsed.tooLong);
                     setOpeningError(parsed.tooLong ? QTY_HINT_TOO_LONG : '');
                     setOpeningQty(parsed.text);
                   }}

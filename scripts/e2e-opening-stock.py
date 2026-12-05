@@ -58,7 +58,7 @@ def main() -> int:
 
         page.get_by_role("button", name="录入结转库存").click()
         units = page.get_by_role("group", name="结转单位")
-        units.get_by_role("button", name="按挂").click()
+        units.get_by_role("button", name="按挂").evaluate("(el) => el.click()")
         quantity = page.get_by_label("结转数量（挂）")
         quantity.fill("0")
         page.get_by_role("button", name="保存结转库存").click()
@@ -66,9 +66,34 @@ def main() -> int:
         if quantity.input_value() != "0":
             raise AssertionError("校验失败时应保留结转数量")
 
+        # A rejected decimal must not commit the previous valid quantity.
         quantity.fill("5")
+        quantity.fill("5.5")
+        expect_text(page, "数量填整数")
+        page.get_by_role("button", name="保存结转库存").evaluate("(el) => el.click()")
+        if page.get_by_text("上年结转 · 零成本", exact=True).count() != 0:
+            raise AssertionError("小数输入不应提交上一次的合法数量")
+        expect_text(page, "数量填整数")
+        if quantity.input_value() != "5":
+            raise AssertionError("小数拒绝时应保留上一次合法输入")
+
+        # Four-digit normalization must not turn 10000 into a valid 1000-unit save.
+        quantity.fill("10000")
+        page.get_by_role("button", name="保存结转库存").evaluate("(el) => el.click()")
+        if page.get_by_text("上年结转 · 零成本", exact=True).count() != 0:
+            raise AssertionError("超长数量不应创建结转批次")
+        expect_text(page, "最多 4 位（9999）")
+        if quantity.input_value() != "1000":
+            raise AssertionError("超长数量应保留归一化输入并明确提示")
+        page.get_by_role("button", name="关闭").evaluate("(el) => el.click()")
+        if not page.get_by_text("当前库存").locator("..").inner_text().endswith("0 挂"):
+            raise AssertionError("超长数量不应改变库存")
+        page.get_by_role("button", name="录入结转库存").evaluate("(el) => el.click()")
+        quantity = page.get_by_label("结转数量（挂）")
+        quantity.fill("5")
+        page.locator(".glass-sheet__body").evaluate("(el) => { el.scrollTop = el.scrollHeight }")
         save = page.get_by_role("button", name="保存结转库存")
-        save.dblclick()
+        save.evaluate("(el) => { el.click(); el.click() }")
 
         # Exactly one successful write: stock grows by five base units and the
         # detail keeps the fixed zero-cost origin label.
@@ -81,11 +106,11 @@ def main() -> int:
             raise AssertionError("快速双击保存应只创建一条结转批次")
 
         # The whole-box mode must convert one 20-unit box into 20 base units.
-        page.get_by_role("button", name="录入结转库存").click()
+        page.get_by_role("button", name="录入结转库存").evaluate("(el) => el.click()")
         units = page.get_by_role("group", name="结转单位")
-        units.get_by_role("button", name="按箱（1箱=20挂）").click()
+        units.get_by_role("button", name="按箱（1箱=20挂）").evaluate("(el) => el.click()")
         page.get_by_label("结转数量（箱）").fill("1")
-        page.get_by_role("button", name="保存结转库存").click()
+        page.get_by_role("button", name="保存结转库存").evaluate("(el) => el.click()")
         expect_text(page, "剩 1 箱")
         if page.get_by_text("上年结转 · 零成本", exact=True).count() != 2:
             raise AssertionError("按箱录入应再新增一条结转批次")
@@ -93,7 +118,7 @@ def main() -> int:
             raise AssertionError("整箱数量未换算成基本单位库存")
 
         # Opening batches are excluded from today's purchase count/details.
-        page.get_by_role("button", name="关闭").click()
+        page.get_by_role("button", name="关闭").evaluate("(el) => el.click()")
         page.get_by_role("button", name="进货").click()
         expect_text(page, "今天已录 0 条")
         page.get_by_role("button", name="今天已录 0 条").click()
