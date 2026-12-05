@@ -193,6 +193,25 @@ describe('replaceAll / exportBackup / parseBackup', () => {
     expect(await db.sessions.count()).toBe(1);
   });
 
+  it('opening batch 备份导出与 JSON 回读保留来源、数量、零成本和生效时间', async () => {
+    await db.batches.put({
+      ...makeBatch('opening-backup', 'p1', 37, 0, '2026-12-05'),
+      origin: 'opening', createdAt: '2026-12-05T10:00:00.000Z'
+    });
+
+    const file = await exportBackup(DEVICE);
+    const parsed = parseBackup(JSON.stringify(file));
+
+    for (const batches of [file.data.batches, parsed.data.batches]) {
+      expect(batches).toHaveLength(1);
+      expect(batches[0]).toMatchObject({
+        id: 'opening-backup', origin: 'opening', qtyBase: 37, unitCostFen: 0,
+        createdAt: '2026-12-05T10:00:00.000Z'
+      });
+    }
+    expect(file.version).toBe(2);
+  });
+
   it('exportBackup 导出当前库；parseBackup 可回读且拒绝非法文件', async () => {
     await db.products.put(makeProduct('p1'));
     await db.orders.put(makeOrder('o1', 1000));

@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/db';
 import { enqueue, enqueueMany, pendingCount } from '../src/db/outbox';
 import { parseRemoteRecord, syncNow } from '../src/db/sync';
-import { makeLine, makeOrder, resetDb, T0 } from './helpers';
+import { makeBatch, makeLine, makeOrder, makeSession, resetDb, T0 } from './helpers';
 import { fifoAllocate, sessionReport } from '../src/db/calc';
+import type { Batch, SessionSummary } from '../src/db/types';
 
 const CFG = { url: 'https://example.supabase.co', anonKey: 'anon-key', ledgerKey: 'led-1' };
 
@@ -538,6 +539,211 @@ describe('孤儿明细（M-4）', () => {
     expect(await db.lines.get('l9')).toBeUndefined();
     expect(await db.remotePendingLines.get('l9')).toMatchObject({ orderId: 'gone' });
     expect(store.get('yh-sync-warn') ?? '').toContain('明细等待主单同步');
+  });
+});
+
+describe('opening batch 入站校验与投影', () => {
+  const minimal = { productId: 'p1', qtyBase: 8, unitCostFen: 100 };
+  const opening = { ...minimal, origin: 'opening', unitCostFen: 0, createdAt: T0 };
+
+  it('opening batch 兼容缺省 origin/createdAt 的旧采购与显式 purchase', () => {
+    expect(parseRemoteRecord('batch', minimal)).toEqual(minimal);
+    expect(parseRemoteRecord('batch', { ...minimal, origin: 'purchase' })).toMatchObject({
+      origin: 'purchase', unitCostFen: 100
+    });
+  });
+
+  it.each([T0, '2026-11-01T18:00:00+08:00'])(
+    'opening batch 接受零成本与可解析 ISO createdAt：%s', (createdAt) => {
+      expect(parseRemoteRecord('batch', { ...opening, createdAt })).toMatchObject({
+        origin: 'opening', unitCostFen: 0, createdAt
+      });
+    }
+  );
+
+  it.each(['future-origin', '', null, 1])('opening batch 拒绝非法 origin：%s', (origin) => {
+    expect(parseRemoteRecord('batch', { ...minimal, origin })).toBeNull();
+  });
+
+  it.each([
+    { unitCostFen: 1 },
+    { createdAt: undefined },
+    { createdAt: null },
+    { createdAt: '' },
+    { createdAt: 'not-a-date' },
+    { createdAt: '2026-13-01T10:00:00.000Z' },
+    { createdAt: '11/01/2026 10:00:00' },
+    { createdAt: '2026-11-01' }
+  ])('opening batch 拒绝非零成本或缺失/非法生效时间：%j', (invalid) => {
+    expect(parseRemoteRecord('batch', { ...opening, ...invalid })).toBeNull();
+  });
+
+  it('opening batch 落库投影保留 origin、数量、零成本与 createdAt，丢弃未声明字段', async () => {
+    pages = [[{
+      id: 'batch:opening-projection', record_id: 'opening-projection', kind: 'batch',
+      data: { ...opening, receivedAt: '2026-11-01', deviceId: 'dev-other', extraCloudField: 'drop' },
+      updated_at: 1000, deleted: false
+    }]];
+
+    await syncNow(CFG);
+
+    const saved = await db.batches.get('opening-projection');
+    expect(saved).toMatchObject({
+      id: 'opening-projection', origin: 'opening', qtyBase: 8, unitCostFen: 0, createdAt: T0
+    });
+    expect(saved).not.toHaveProperty('extraCloudField');
+    expect(await db.outbox.count()).toBe(0);
+  });
+});
+
+describe('opening batch 远端变更后的已结账快照', () => {
+  const AT = '2026-12-05T10:00:00.000Z';
+  const LATER = '2026-12-05T11:00:00.000Z';
+  const opening: Batch = {
+    ...makeBatch('remote-opening', 'p1', 20, 0, '2026-12-05'),
+    origin: 'opening', createdAt: AT, updatedAt: AT
+  };
+  const summary = (costFen: number): SessionSummary => ({
+    orderCount: 1, lineCount: 1, revenueFen: 1000, cashFen: 1000, wechatFen: 0, alipayFen: 0,
+    costFen, grossFen: 1000 - costFen, discountFen: 0, giftCostFen: 0, giftQty: 0
+  });
+  const row = (batch: Batch, deleted = false) => ({
+    id: `batch:${batch.id}`, record_id: batch.id, kind: 'batch', data: deleted ? {} : batch,
+    updated_at: 1000, record_updated_at: Date.parse(batch.updatedAt ?? batch.createdAt), deleted
+  });
+
+  // 手工成本：每笔售出 2 件；p1 采购单价 100，p2 单价 300。opening 排在采购前。
+  async function seed(existing?: Batch, afterCost = 200) {
+    await db.batches.bulkPut([
+      makeBatch('p1-purchase', 'p1', 20, 100, '2026-12-06'),
+      makeBatch('p2-purchase', 'p2', 20, 300, '2026-12-06'),
+      ...(existing ? [existing] : [])
+    ]);
+    const sales = [
+      { id: 'before', at: '2026-12-05T09:59:59.999Z', productId: 'p1', cost: 200 },
+      { id: 'equal', at: AT, productId: 'p1', cost: 200 },
+      { id: 'after', at: '2026-12-05T10:00:00.001Z', productId: 'p1', cost: afterCost },
+      { id: 'unrelated', at: '2026-12-05T10:00:00.001Z', productId: 'p2', cost: 600 }
+    ];
+    for (const sale of sales) {
+      await db.sessions.put(makeSession(sale.id, { status: 'closed', summary: summary(sale.cost) }));
+      await db.orders.put(makeOrder(`order-${sale.id}`, 1000, sale.id, { createdAt: sale.at }));
+      await db.lines.put(makeLine(`line-${sale.id}`, `order-${sale.id}`, sale.productId, 2, 1000));
+    }
+    await db.sessions.put(makeSession('open'));
+    await db.orders.put(makeOrder('order-open', 1000, 'open', { createdAt: LATER }));
+    await db.lines.put(makeLine('line-open', 'order-open', 'p1', 2, 1000));
+    await db.sessions.put(makeSession('voided', { status: 'closed' }));
+    await db.orders.put(makeOrder('order-voided', 1000, 'voided', { createdAt: LATER, voided: true }));
+    await db.lines.put(makeLine('line-voided', 'order-voided', 'p1', 2, 1000));
+    return db.sessions.toArray();
+  }
+
+  it('opening 新增后仅生效后场次成本归零，生效前/同毫秒/open/作废/无关场次逐字保留', async () => {
+    const before = await seed();
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary).toMatchObject({ costFen: 0, grossFen: 1000 });
+    expect((await db.sessions.get('after'))?.updatedAt).not.toBe(T0);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 删除用旧批次生效时间筛选，恢复生效后成本，不改早期 summary/updatedAt/outbox', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row(opening, true)]];
+
+    await syncNow(CFG);
+
+    expect(await db.batches.get(opening.id)).toBeUndefined();
+    expect((await db.sessions.get('after'))?.summary).toMatchObject({ costFen: 200, grossFen: 800 });
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it.each([
+    { name: '后移仍按旧值选中', oldAt: AT, nextAt: LATER, oldCost: 0, wantCost: 200 },
+    { name: '前移按新值选中', oldAt: LATER, nextAt: AT, oldCost: 200, wantCost: 0 }
+  ])('opening 更新生效时点取新旧并集：$name', async ({ oldAt, nextAt, oldCost, wantCost }) => {
+    const before = await seed({ ...opening, createdAt: oldAt }, oldCost);
+    pages = [[row({ ...opening, createdAt: nextAt, updatedAt: '2026-12-06T00:00:00.000Z' })]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(wantCost);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 更新商品同时刷新旧商品与新商品的生效后场次', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row({ ...opening, productId: 'p2', updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(200);
+    expect((await db.sessions.get('unrelated'))?.summary?.costFen).toBe(0);
+    for (const session of before.filter((s) => !['after', 'unrelated'].includes(s.id))) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(['session:after', 'session:unrelated']);
+  });
+
+  it('opening 改回 purchase 仍用旧 opening 选中已结账场次', async () => {
+    await seed(opening, 0);
+    pages = [[row({ ...opening, origin: 'purchase', unitCostFen: 250, updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(500);
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败', async () => {
+    const before = await seed();
+    pages = [[row(opening)]];
+    const failSummary = () => { throw new Error('remote opening summary storage failed'); };
+    db.sessions.hook('updating').subscribe(failSummary);
+    try {
+      await expect(syncNow(CFG)).resolves.toMatchObject({ pushed: 0, pulled: 1 });
+    } finally {
+      db.sessions.hook('updating').unsubscribe(failSummary);
+    }
+
+    expect(await db.batches.get(opening.id)).toEqual(opening);
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+    expect(store.get('yh-sync-last-sync')).toBeDefined();
+  });
+
+  it('opening 同内容重放不重写快照、不制造 session outbox', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('opening 有本地 pending 时不应用远端删除，也不重算快照', async () => {
+    const before = await seed(opening, 0);
+    onPull = async () => { await enqueue('batch', opening.id); };
+    pages = [[row(opening, true)]];
+
+    await syncNow(CFG);
+
+    expect(await db.batches.get(opening.id)).toEqual(opening);
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual([`batch:${opening.id}`]);
   });
 });
 

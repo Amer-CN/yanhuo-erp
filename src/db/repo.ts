@@ -284,9 +284,7 @@ export async function createOpeningStock(
   // 结转库存是后补的历史批次：只重算含有「生效后销售」的已结账场次，
   // 开账前的快照必须逐字节保留（summary / updatedAt / 发件箱都不动）。
   // 与进货一样放进 best-effort：批次已落库入队，不能因为补偿重算失败把「已结转」报成失败。
-  await bestEffortSnapshot(`结转库存后重算场次快照（商品 ${b.productId}）`, () =>
-    refreshClosedSummariesAfterOpeningStock(b)
-  );
+  await refreshClosedSummariesAfterOpeningStock([b]);
   return b;
 }
 
@@ -904,27 +902,35 @@ async function refreshClosedSummariesAfterBatchChange(
 }
 
 /**
- * 结转库存创建后的快照重算入口：只重算至少含一笔「生效后销售」的已结账场次。
+ * 结转库存变更后的快照重算入口：只重算至少含一笔「生效后销售」的已结账场次。
  *
  * opening 的零成本只对 `createdAt` 之后的销售可见（与 calc.fifoAllocate 同一门槛），
  * 所以开账前的场次既不扣它、兜底均价也把它排除在外，summary 一个字都不会变；
- * 重写它们只会制造无谓的 updatedAt 抖动与发件箱行。这里按场次筛选后统一交给
- * writeClosedSummaries（一次全量重放），普通进货/删批次仍走原入口。
+ * 重写它们只会制造无谓的 updatedAt 抖动与发件箱行。同步在入站事务提交后传入实际
+ * 变更的新旧 opening 值：删除、改时间、改商品都按两者并集筛选，再一次全量重放。
+ * 普通进货/删批次仍走原入口。
  */
-async function refreshClosedSummariesAfterOpeningStock(batch: Batch): Promise<number> {
-  const { orders } = await loadProductLedger(batch.productId);
-  const active = activeOrderIds(orders);
-  const sessionIds = new Set<string>();
-  for (const o of orders) {
-    if (!o.sessionId || !active.has(o.id)) continue;
-    // 生效门槛与 calc.fifoAllocate 单源（isBatchEffectiveAt），避免两处判断漂移。
-    if (isBatchEffectiveAt(batch, o.createdAt)) sessionIds.add(o.sessionId);
-  }
-  return writeClosedSummaries([...sessionIds]);
+export async function refreshClosedSummariesAfterOpeningStock(batches: readonly Batch[]): Promise<void> {
+  // 本地与远端的批次此时都已提交；补偿快照失败只能诊断，不能伪报批次未生效。
+  await bestEffortSnapshot('结转库存变更后重算场次快照', async () => {
+    const openings = batches.filter((b) => b.origin === 'opening');
+    const sessionIds = new Set<string>();
+    for (const productId of new Set(openings.map((b) => b.productId))) {
+      const affected = openings.filter((b) => b.productId === productId);
+      const { orders } = await loadProductLedger(productId);
+      const active = activeOrderIds(orders);
+      for (const o of orders) {
+        if (!o.sessionId || !active.has(o.id)) continue;
+        // 生效门槛与 calc.fifoAllocate 单源（isBatchEffectiveAt），避免两处判断漂移。
+        if (affected.some((b) => isBatchEffectiveAt(b, o.createdAt))) sessionIds.add(o.sessionId);
+      }
+    }
+    await writeClosedSummaries([...sessionIds]);
+  });
 }
 
 /**
- * 快照重算的 best-effort 包装：此时主记录已经落库并入队，重算失败只影响报表数字的即时性，
+ * 快照重算的 best-effort 包装：此时主记录已经落库（本地写入已入队），失败只影响报表数字的即时性，
  * 绝不能把「已经生效的写入」报成失败（页面会以为没生效而反复点击、重录）。
  * 失败留一条本机诊断，等下次结账 / 重算时自然对齐。
  */

@@ -2,7 +2,7 @@
 // 后端：Supabase（PostgREST）。配置只存 localStorage，不写进会被同步的设置表。
 
 import { db } from './db';
-import { loadAll, refreshClosedSessionSummaryAfterRemoteUndo } from './repo';
+import { loadAll, refreshClosedSessionSummaryAfterRemoteUndo, refreshClosedSummariesAfterOpeningStock } from './repo';
 import {
   SKIP_SETTINGS,
   UNKNOWN_KINDS_KEY,
@@ -23,7 +23,7 @@ import type { SyncLease } from './syncTypes';
 import { fenToStr, isoToLocalDate, isoToTime, localDate } from './util';
 import type { OutboxRow, RemotePendingLine, SyncConflictRow } from './db';
 import type { Table } from 'dexie';
-import type { SaleLine, SalesOrder, Session } from './types';
+import type { Batch, SaleLine, SalesOrder, Session } from './types';
 import {
   compareLineSetAndTotal,
   nextUndoUpdatedAt,
@@ -813,6 +813,7 @@ const REMOTE_SCHEMAS: Record<Kind, KindSchema> = {
   batch: {
     required: { productId: 'str', qtyBase: 'num', unitCostFen: 'num' },
     optional: {
+      origin: 'str',
       batchNo: 'str',
       produceDate: 'str',
       expiryDate: 'str',
@@ -901,7 +902,12 @@ function withinBounds(kind: Kind, obj: Record<string, unknown>): boolean {
     case 'order':
       return num('totalFen') >= 0;
     case 'batch':
-      return num('qtyBase') >= 0 && num('unitCostFen') >= 0;
+      if (num('qtyBase') < 0 || num('unitCostFen') < 0) return false;
+      if (obj.origin !== 'opening') return true;
+      // opening 的来源决定 FIFO 生效语义，必须是零成本且有明确、可解析的 ISO 时点。
+      return num('unitCostFen') === 0 && typeof obj.createdAt === 'string' &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(obj.createdAt) &&
+        Number.isFinite(Date.parse(obj.createdAt));
     case 'product':
       return num('priceList') >= 0 && (obj.boxQty === undefined || num('boxQty') >= 0);
     default:
@@ -918,7 +924,8 @@ function withinBounds(kind: Kind, obj: Record<string, unknown>): boolean {
  * - 必填字段缺失或类型不符 → 非法；选填字段存在但类型不符 → 非法；
  * - 数值字段必须 `typeof === 'number' && Number.isFinite`，字符串必须是 `string`；
  * - 枚举字段只校验**类型**：值域外的字符串会保留（新版本可能新增取值，见
- *   `warnUnknownEnumRemote`），只有非字符串才判非法。
+ *   `warnUnknownEnumRemote`），只有非字符串才判非法；batch.origin 影响成本生效语义，
+ *   仅接受缺省 / purchase / opening，不沿用其它枚举的未知值兼容。
  *
  * 墓碑（`deleted=true`）不走这里：墓碑只有 id 语义，没有 data。
  */
@@ -946,6 +953,8 @@ export function parseRemoteRecord(kind: Kind, data: unknown): Record<string, unk
     }
   }
 
+  if (kind === 'batch' && data.origin !== undefined &&
+    data.origin !== 'purchase' && data.origin !== 'opening') return null;
   if (!withinBounds(kind, data)) return null;
   if (kind !== 'line') return data;
 
@@ -1835,7 +1844,7 @@ async function applyRemoteBatch(
 
   // H3：先取「本机见过的 id」快照，用来区分「对方新记的单」和「我删掉又被对方复活的单」
   const knownIds = loadKnownIds();
-  const { plan, applied, newOrders, knownRows, pending } = await db.transaction(
+  const { plan, applied, newOrders, knownRows, pending, openingBatches } = await db.transaction(
     'rw',
     [...RECORD_TABLES, db.conflicts, db.outbox, db.remotePendingLines, db.remoteOrderUndo, db.syncMeta],
     async () => {
@@ -1855,7 +1864,7 @@ async function applyRemoteBatch(
         else if (parseRemoteRecord('order', row.data)) parentTombstones.delete(row.record_id);
       }
       if (active.length === 0 && !opts.drainAll) {
-        return { plan: null, applied: 0, newOrders: 0, knownRows, pending };
+        return { plan: null, applied: 0, newOrders: 0, knownRows, pending, openingBatches: [] };
       }
       const unknownIds = active
         .filter((r) => !KNOWN_KINDS.has(r.kind))
@@ -1886,6 +1895,19 @@ async function applyRemoteBatch(
       }
       const original = new Map(current);
       const planned = planRemoteChanges(knownRows, current, knownIds);
+      // 只收最终实际改变的批次；删除与更新必须保留旧 opening 的生效时点/商品。
+      const openingBatches: Batch[] = [];
+      const batchIds = new Set([
+        ...(planned.puts.get('batch')?.keys() ?? []),
+        ...(planned.deletes.get('batch') ?? [])
+      ]);
+      for (const id of batchIds) {
+        const before = original.get(`batch:${id}`) as Batch | undefined;
+        const after = planned.puts.get('batch')?.get(id) as Batch | undefined;
+        if (canonicalJson(before) === canonicalJson(after)) continue;
+        if (before?.origin === 'opening') openingBatches.push(before);
+        if (after?.origin === 'opening') openingBatches.push(after);
+      }
       const changedOrders = new Set<string>();
       for (const [id, value] of planned.puts.get('order') ?? []) {
         if (canonicalJson(original.get(`order:${id}`)) !== canonicalJson(value)) changedOrders.add(id);
@@ -1929,10 +1951,15 @@ async function applyRemoteBatch(
       for (const id of planned.puts.get('order')?.keys() ?? []) {
         if (!knownIds.has(`order:${id}`)) added += 1;
       }
-      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending };
+      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending, openingBatches };
     }
   );
   if (!plan) return { ...empty(), pending };
+  if (openingBatches.length > 0) {
+    // 主事务提交后才读完整账本重放，不能在入站事务里嵌套仓库的快照/outbox 事务。
+    await assertLease(opts.lease);
+    await refreshClosedSummariesAfterOpeningStock(openingBatches);
+  }
   if (opts.parentTombstones) {
     opts.parentTombstones.clear();
     parentTombstones.forEach((id) => opts.parentTombstones!.add(id));
