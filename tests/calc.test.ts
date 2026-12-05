@@ -253,6 +253,81 @@ describe('结转库存（opening）的生效时点', () => {
     };
   }
 
+  it.each([
+    { name: '+08 opening 之后的 UTC 销售', createdAt: '2026-12-05T18:00:00+08:00', orderAt: '2026-12-05T10:30:00.000Z', cost: 0, openingLeft: 2, missing: 0, missingCost: 0 },
+    { name: '-08 opening 之前的 UTC 销售', createdAt: '2026-12-05T02:00:00-08:00', orderAt: '2026-12-05T09:30:00.000Z', cost: 200, openingLeft: 4, missing: 1, missingCost: 100 },
+    { name: '-08 opening 与 UTC 销售同一时刻', createdAt: '2026-12-05T02:00:00-08:00', orderAt: '2026-12-05T10:00:00.000Z', cost: 200, openingLeft: 4, missing: 1, missingCost: 100 },
+    { name: 'UTC opening 之前的 +08 销售', createdAt: '2026-12-05T10:00:00.000Z', orderAt: '2026-12-05T17:30:00+08:00', cost: 200, openingLeft: 4, missing: 1, missingCost: 100 },
+    { name: 'UTC opening 与 +08 销售同一时刻', createdAt: '2026-12-05T10:00:00.000Z', orderAt: '2026-12-05T18:00:00+08:00', cost: 200, openingLeft: 4, missing: 1, missingCost: 100 },
+    { name: 'UTC opening 之后的 -08 销售', createdAt: '2026-12-05T10:00:00.000Z', orderAt: '2026-12-05T02:30:00-08:00', cost: 0, openingLeft: 2, missing: 0, missingCost: 0 }
+  ])('opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：$name', ({ createdAt, orderAt, cost, openingLeft, missing, missingCost }) => {
+    const fifo = fifoAllocate(
+      [opening('b-open', 4, createdAt), batch('b-buy', 1, 100, '2026-12-02')],
+      [order('offset-sale', orderAt, 'cash', 600)],
+      [line('offset-line', 'offset-sale', 2, 300, 300)]
+    );
+
+    expect(fifo.lineCost.get('offset-line')).toBe(cost);
+    expect(fifo.batchRemaining.get('b-open')).toBe(openingLeft);
+    expect(fifo.uncoveredQty).toBe(missing);
+    expect(fifo.uncoveredCostFen).toBe(missingCost);
+  });
+
+  it.each([
+    { createdAt: '2026-12-05T10:00:00.000Z', orderAt: 'malformed-legacy-order' },
+    { createdAt: '!malformed-legacy-opening', orderAt: '2026-12-05T11:00:00.000Z' }
+  ])('opening 生效时间无法证明时不穿越旧数据：%j', ({ createdAt, orderAt }) => {
+    const fifo = fifoAllocate(
+      [opening('b-open', 4, createdAt), batch('b-buy', 1, 100, '2026-12-02')],
+      [order('legacy-sale', orderAt, 'cash', 600)],
+      [line('legacy-line', 'legacy-sale', 2, 300, 300)]
+    );
+
+    expect(fifo.lineCost.get('legacy-line')).toBe(200);
+    expect(fifo.batchRemaining.get('b-open')).toBe(4);
+    expect(fifo.uncoveredQty).toBe(1);
+    expect(fifo.uncoveredCostFen).toBe(100);
+  });
+
+  it('opening ISO offset 销售明细按真实先后分配同一份有限结转库存', () => {
+    const fifo = fifoAllocate(
+      [opening('b-open', 2, '2026-12-05T10:00:00.000Z', '2026-12-05'), batch('b-buy', 10, 100, '2026-12-06')],
+      [order('later', '2026-12-05T10:30:00.000Z', 'cash', 600), order('earlier', '2026-12-05T18:15:00+08:00', 'cash', 600)],
+      [line('a-later', 'later', 2, 300, 300), line('z-earlier', 'earlier', 2, 300, 300)]
+    );
+
+    // 18:15+08 = 10:15Z，必须先于 10:30Z 扣完 2 件 opening，不能按字符串或 id 先后。
+    expect(fifo.lineCost.get('z-earlier')).toBe(0);
+    expect(fifo.lineCost.get('a-later')).toBe(200);
+    expect(fifo.batchRemaining.get('b-open')).toBe(0);
+    expect(fifo.batchRemaining.get('b-buy')).toBe(8);
+  });
+
+  it('opening ISO offset 销售同一时刻的不同写法仍按明细 id 稳定排队', () => {
+    const fifo = fifoAllocate(
+      [opening('b-open', 1, '2026-12-05T10:00:00.000Z', '2026-12-05'), batch('b-buy', 10, 100, '2026-12-06')],
+      [order('utc', '2026-12-05T11:00:00.000Z', 'cash', 300), order('offset', '2026-12-05T19:00:00+08:00', 'cash', 300)],
+      [line('z-utc', 'utc', 1, 300, 300), line('a-offset', 'offset', 1, 300, 300)]
+    );
+
+    expect(fifo.lineCost.get('a-offset')).toBe(0);
+    expect(fifo.lineCost.get('z-utc')).toBe(100);
+  });
+
+  it('opening ISO offset 同到货日批次的创建先后按实际时刻排队', () => {
+    const fifo = fifoAllocate(
+      [opening('b-open', 1, '2026-12-05T18:00:00+08:00', '2026-12-05'),
+        { ...batch('b-buy', 1, 100, '2026-12-05'), createdAt: '2026-12-05T10:30:00.000Z' }],
+      [order('sale', '2026-12-05T11:00:00.000Z', 'cash', 300)],
+      [line('sale-line', 'sale', 1, 300, 300)]
+    );
+
+    // 同到货日：opening 在 10:00Z 创建，比采购 10:30Z 早，应先扣零成本批次。
+    expect(fifo.lineCost.get('sale-line')).toBe(0);
+    expect(fifo.batchRemaining.get('b-open')).toBe(0);
+    expect(fifo.batchRemaining.get('b-buy')).toBe(1);
+  });
+
   it('录入前的订单只扣普通进货；游标不会跳过未生效 opening，也不会被它挡住', () => {
     // opening 的 receivedAt 更早，在 FIFO 队列里排在普通进货之前：
     // 若实现「遇到不可用批次就推进游标」，录入后的订单会永远看不到它；

@@ -639,6 +639,43 @@ describe('opening batch 远端变更后的已结账快照', () => {
     return db.sessions.toArray();
   }
 
+  it.each([
+    { name: '+08 批次新增', createdAt: '2026-12-05T18:00:00+08:00', deleted: false, initialCost: 200, wantCost: 0 },
+    { name: '-08 批次新增', createdAt: '2026-12-05T02:00:00-08:00', deleted: false, initialCost: 200, wantCost: 0 },
+    { name: '+08 批次删除', createdAt: '2026-12-05T18:00:00+08:00', deleted: true, initialCost: 0, wantCost: 200 },
+    { name: '-08 批次删除', createdAt: '2026-12-05T02:00:00-08:00', deleted: true, initialCost: 0, wantCost: 200 }
+  ])('opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：$name', async ({ createdAt, deleted, initialCost, wantCost }) => {
+    const offsetOpening = { ...opening, createdAt };
+    const before = await seed(deleted ? offsetOpening : undefined, initialCost);
+    pages = [[row(offsetOpening, deleted)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(wantCost);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening ISO offset 订单时间也按实际时刻筛选，不重写早期或等时场次', async () => {
+    const before = await seed();
+    await db.orders.bulkPut([
+      makeOrder('order-before', 1000, 'before', { createdAt: '2026-12-05T17:59:59.999+08:00' }),
+      makeOrder('order-equal', 1000, 'equal', { createdAt: '2026-12-05T18:00:00+08:00' }),
+      makeOrder('order-after', 1000, 'after', { createdAt: '2026-12-05T18:00:00.001+08:00' })
+    ]);
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(0);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
   it('opening 新增后仅生效后场次成本归零，生效前/同毫秒/open/作废/无关场次逐字保留', async () => {
     const before = await seed();
     pages = [[row(opening)]];
@@ -669,7 +706,9 @@ describe('opening batch 远端变更后的已结账快照', () => {
 
   it.each([
     { name: '后移仍按旧值选中', oldAt: AT, nextAt: LATER, oldCost: 0, wantCost: 200 },
-    { name: '前移按新值选中', oldAt: LATER, nextAt: AT, oldCost: 200, wantCost: 0 }
+    { name: '前移按新值选中', oldAt: LATER, nextAt: AT, oldCost: 200, wantCost: 0 },
+    { name: 'ISO offset 后移保留旧值范围', oldAt: '2026-12-05T18:00:00+08:00', nextAt: LATER, oldCost: 0, wantCost: 200 },
+    { name: 'ISO offset 前移使用新值范围', oldAt: LATER, nextAt: '2026-12-05T18:00:00+08:00', oldCost: 200, wantCost: 0 }
   ])('opening 更新生效时点取新旧并集：$name', async ({ oldAt, nextAt, oldCost, wantCost }) => {
     const before = await seed({ ...opening, createdAt: oldAt }, oldCost);
     pages = [[row({ ...opening, createdAt: nextAt, updatedAt: '2026-12-06T00:00:00.000Z' })]];

@@ -57,7 +57,10 @@ export interface FifoResult {
  * 任何一处单独重写比较都可能漂移成「快照重算漏掉/多算场次」的静默错误。
  */
 export function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolean {
-  return batch.origin !== 'opening' || orderCreatedAt > batch.createdAt;
+  if (batch.origin !== 'opening') return true;
+  // ISO 可以含不同时区偏移；比较实际毫秒时点，等时刻的不同写法仍不可消费 opening。
+  // 旧数据若任一时间无法解析，NaN 的比较返回 false，不能凭字符串顺序穿越零成本库存。
+  return Date.parse(orderCreatedAt) > Date.parse(batch.createdAt);
 }
 
 /**
@@ -91,7 +94,10 @@ export function productAvgCostFen(batches: Batch[], orderCreatedAt?: string): Ma
  * 在类型与写入路径上都必填，兜底会悄悄改变既有口径。
  */
 export function batchOrderKey(b: Batch): string {
-  return `${b.receivedAt}|${b.createdAt}|${b.id}`;
+  // 同到货日的创建时间也按实际时刻排序；与 repo.isFifoLast 继续共享这一条排序键。
+  const createdAt = Date.parse(b.createdAt);
+  const keyTime = Number.isFinite(createdAt) ? new Date(createdAt).toISOString() : b.createdAt;
+  return `${b.receivedAt}|${keyTime}|${b.id}`;
 }
 
 /**
@@ -170,7 +176,14 @@ export function fifoAllocate(
     .sort((a, b) => {
       const ta = orderTime.get(a.orderId)!;
       const tb = orderTime.get(b.orderId)!;
-      if (ta !== tb) return ta < tb ? -1 : 1;
+      const elapsed = Date.parse(ta) - Date.parse(tb);
+      if (Number.isFinite(elapsed)) {
+        // 时区写法不同但时点相同仍按明细 id 排队，有限 opening 先给真正更早的销售。
+        if (elapsed !== 0) return elapsed;
+      } else if (ta !== tb) {
+        // 旧数据的坏时间沿用原字符串排序；普通 canonical ISO 的排队结果不变。
+        return ta < tb ? -1 : 1;
+      }
       return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     });
 
