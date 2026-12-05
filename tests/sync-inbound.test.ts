@@ -5,8 +5,8 @@ import { db } from '../src/db/db';
 import { enqueue, enqueueMany, pendingCount } from '../src/db/outbox';
 import { parseRemoteRecord, syncNow } from '../src/db/sync';
 import { makeBatch, makeLine, makeOrder, makeSession, resetDb, T0 } from './helpers';
-import { fifoAllocate, sessionReport } from '../src/db/calc';
-import type { Batch, SessionSummary } from '../src/db/types';
+import { fifoAllocate, sessionReport, type SessionReport } from '../src/db/calc';
+import type { Batch } from '../src/db/types';
 
 const CFG = { url: 'https://example.supabase.co', anonKey: 'anon-key', ledgerKey: 'led-1' };
 
@@ -603,9 +603,10 @@ describe('opening batch 远端变更后的已结账快照', () => {
     ...makeBatch('remote-opening', 'p1', 20, 0, '2026-12-05'),
     origin: 'opening', createdAt: AT, updatedAt: AT
   };
-  const summary = (costFen: number): SessionSummary => ({
+  const summary = (costFen: number): SessionReport => ({
     orderCount: 1, lineCount: 1, revenueFen: 1000, cashFen: 1000, wechatFen: 0, alipayFen: 0,
-    costFen, grossFen: 1000 - costFen, discountFen: 0, giftCostFen: 0, giftQty: 0
+    costFen, grossFen: 1000 - costFen, discountFen: 0, giftCostFen: 0, giftQty: 0,
+    voidedCount: 0, voidedFen: 0, uncoveredQty: 0
   });
   const row = (batch: Batch, deleted = false) => ({
     id: `batch:${batch.id}`, record_id: batch.id, kind: 'batch', data: deleted ? {} : batch,
@@ -736,14 +737,79 @@ describe('opening batch 远端变更后的已结账快照', () => {
     expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(['session:after', 'session:unrelated']);
   });
 
-  it('opening 改回 purchase 仍用旧 opening 选中已结账场次', async () => {
-    await seed(opening, 0);
-    pages = [[row({ ...opening, origin: 'purchase', unitCostFen: 250, updatedAt: LATER })]];
+  it.each([
+    { unitCostFen: 250, wantCost: 500, changed: ['before', 'equal', 'after'] },
+    { unitCostFen: 0, wantCost: 0, changed: ['before', 'equal'] }
+  ])('opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：$unitCostFen', async ({ unitCostFen, wantCost, changed }) => {
+    const before = await seed(opening, 0);
+    pages = [[row({ ...opening, origin: 'purchase', unitCostFen, updatedAt: LATER })]];
 
     await syncNow(CFG);
 
-    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(500);
-    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+    // 普通采购不受 createdAt 限制，三笔各 2 件均由转换后的批次覆盖。
+    for (const id of ['before', 'equal', 'after']) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantCost));
+    }
+    for (const session of before) {
+      const saved = await db.sessions.get(session.id);
+      if (changed.includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+      else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(changed.map((id) => `session:${id}`).sort());
+  });
+
+  it.each(['purchase', undefined] as const)(
+    '%s -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次', async (origin) => {
+      const before = await seed({ ...opening, origin }, 0);
+      for (const id of ['before', 'equal']) {
+        await db.sessions.update(id, { summary: summary(0) });
+        before.find((s) => s.id === id)!.summary = summary(0);
+      }
+      pages = [[row({ ...opening, updatedAt: LATER })]];
+
+      await syncNow(CFG);
+
+      expect((await db.sessions.get('before'))?.summary).toEqual(summary(200));
+      expect((await db.sessions.get('equal'))?.summary).toEqual(summary(200));
+      expect((await db.sessions.get('after'))?.summary).toEqual(summary(0));
+      for (const session of before) {
+        const saved = await db.sessions.get(session.id);
+        if (['before', 'equal'].includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+        else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+      }
+      expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(['session:before', 'session:equal']);
+    }
+  );
+
+  it.each([
+    { name: 'opening -> purchase', fromOpening: true, oldCosts: [200, 200, 0], wantOldCosts: [200, 200, 200], wantNewCosts: [500, 500, 500], changed: ['after', 'p2-before', 'p2-equal', 'unrelated'] },
+    { name: 'purchase -> opening', fromOpening: false, oldCosts: [500, 500, 500], wantOldCosts: [200, 200, 200], wantNewCosts: [600, 600, 0], changed: ['before', 'equal', 'after', 'unrelated'] }
+  ])('$name 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次', async ({ fromOpening, oldCosts, wantOldCosts, wantNewCosts, changed }) => {
+    await seed({ ...opening, origin: fromOpening ? 'opening' : 'purchase', unitCostFen: fromOpening ? 0 : 250 }, oldCosts[2]);
+    await db.sessions.update('before', { summary: summary(oldCosts[0]) });
+    await db.sessions.update('equal', { summary: summary(oldCosts[1]) });
+    for (const [id, at] of [['p2-before', '2026-12-05T09:59:59.999Z'], ['p2-equal', AT]]) {
+      await db.sessions.put(makeSession(id, { status: 'closed', summary: summary(600) }));
+      await db.orders.put(makeOrder(`order-${id}`, 1000, id, { createdAt: at }));
+      await db.lines.put(makeLine(`line-${id}`, `order-${id}`, 'p2', 2, 1000));
+    }
+    const before = await db.sessions.toArray();
+    pages = [[row({ ...opening, productId: 'p2', origin: fromOpening ? 'purchase' : 'opening', unitCostFen: fromOpening ? 250 : 0, updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    for (const [index, id] of ['before', 'equal', 'after'].entries()) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantOldCosts[index]));
+    }
+    for (const [index, id] of ['p2-before', 'p2-equal', 'unrelated'].entries()) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantNewCosts[index]));
+    }
+    for (const session of before) {
+      const saved = await db.sessions.get(session.id);
+      if (changed.includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+      else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(changed.map((id) => `session:${id}`).sort());
   });
 
   it('opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败', async () => {

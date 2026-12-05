@@ -22,6 +22,7 @@ import { localDate, nowIso, uuid } from './util';
 import { enqueueInTx, syncWanted, type OutboxItem } from './outbox';
 import type { Table } from 'dexie';
 import { assertWritable } from './syncControl';
+import { canonicalJson } from './canonical';
 
 /* ------------------------------------------------- 写入 + 入队同事务（M-1） */
 
@@ -815,12 +816,14 @@ async function writeClosedSummaries(sessionIds: string[]): Promise<number> {
 
   const { orders, lines, batches } = await loadLedger();
   const fifo = fifoAllocate(batches, orders, lines);
+  // 先比较规范化后的完整汇总；只改键顺序不算变化。未变场次连 updatedAt / outbox 都不能碰。
+  const changed = targets.flatMap((session) => {
+    const summary = sessionReport(session.id, orders, lines, fifo);
+    return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
+  });
+  if (changed.length === 0) return 0;
   const at = nowIso();
-  const next: Session[] = targets.map((s) => ({
-    ...s,
-    summary: sessionReport(s.id, orders, lines, fifo),
-    updatedAt: at
-  }));
+  const next: Session[] = changed.map(({ session, summary }) => ({ ...session, summary, updatedAt: at }));
   await writeWithOutbox(
     [db.sessions],
     async () => {
@@ -864,7 +867,8 @@ export async function refreshClosedSessionSummaryAfterRemoteUndo(sessionId?: str
  *
  * 例外：商品存在 opening 批次时不能用上面的「进货量够卖」短路。opening 受生效时点限制，
  * 开账前的销售扣不到它，但它仍按全量计入 `stockedAfter`，会让本该靠兜底均价的场次被误判成
- * 已覆盖；而补录的普通尾采购不受时间门槛限制、仍能覆盖更早的销售，所以这类商品一律重算。
+ * 已覆盖；而补录的普通尾采购不受时间门槛限制、仍能覆盖更早的销售，所以这类商品需要重放比较。
+ * 写回入口只持久化汇总内容真正改变的场次，无成本影响的尾采购不会改动场次或其发件箱。
  *
  * 删批次时 fifoReordered 恒为 false：能删的批次一定没被扣过（remaining === qtyBase），
  * 正常数据下 ②③ 也不成立，所以这里几乎总是短路；保留校验是为了兜住脏数据
@@ -882,8 +886,8 @@ async function refreshClosedSummariesAfterBatchChange(
   if (!fifoReordered) {
     // opening 批次受生效时点限制，但按全量计入 `stockedAfter`：开账前的超卖场次
     // 明明靠兜底均价估算，却会被「进货量够卖」误判成无需重算。而普通采购不受时间
-    // 门槛限制（补录的尾采购仍能覆盖更早的销售），所以存在 opening 时快照必须重算。
-    // 商品没有任何 opening 时维持原有短路，避免无谓重写与同步抖动。
+    // 门槛限制（补录的尾采购仍能覆盖更早的销售），所以存在 opening 时必须重放比较。
+    // 商品没有任何 opening 时维持原有短路；有 opening 时也只写内容改变的场次。
     if (!batches.some((b) => b.origin === 'opening')) {
       const soldQty = lines
         .filter((l) => active.has(l.orderId))
@@ -908,21 +912,29 @@ async function refreshClosedSummariesAfterBatchChange(
  * 所以开账前的场次既不扣它、兜底均价也把它排除在外，summary 一个字都不会变；
  * 重写它们只会制造无谓的 updatedAt 抖动与发件箱行。同步在入站事务提交后传入实际
  * 变更的新旧 opening 值：删除、改时间、改商品都按两者并集筛选，再一次全量重放。
+ * opening ↔ purchase 的来源转换会改变早期销售的覆盖范围，需额外传入新旧商品，
+ * 对它们不设时间门槛；写回时仍只处理汇总内容真正变化的场次。
  * 普通进货/删批次仍走原入口。
  */
-export async function refreshClosedSummariesAfterOpeningStock(batches: readonly Batch[]): Promise<void> {
+export async function refreshClosedSummariesAfterOpeningStock(
+  batches: readonly Batch[],
+  allSessionProductIds: readonly string[] = []
+): Promise<void> {
   // 本地与远端的批次此时都已提交；补偿快照失败只能诊断，不能伪报批次未生效。
   await bestEffortSnapshot('结转库存变更后重算场次快照', async () => {
     const openings = batches.filter((b) => b.origin === 'opening');
+    const allSessionProducts = new Set(allSessionProductIds);
     const sessionIds = new Set<string>();
-    for (const productId of new Set(openings.map((b) => b.productId))) {
+    for (const productId of new Set([...openings.map((b) => b.productId), ...allSessionProducts])) {
       const affected = openings.filter((b) => b.productId === productId);
       const { orders } = await loadProductLedger(productId);
       const active = activeOrderIds(orders);
       for (const o of orders) {
         if (!o.sessionId || !active.has(o.id)) continue;
         // 生效门槛与 calc.fifoAllocate 单源（isBatchEffectiveAt），避免两处判断漂移。
-        if (affected.some((b) => isBatchEffectiveAt(b, o.createdAt))) sessionIds.add(o.sessionId);
+        if (allSessionProducts.has(productId) || affected.some((b) => isBatchEffectiveAt(b, o.createdAt))) {
+          sessionIds.add(o.sessionId);
+        }
       }
     }
     await writeClosedSummaries([...sessionIds]);

@@ -506,6 +506,46 @@ describe('createOpeningStock / 结转库存', () => {
     }
   });
 
+  it('opening 后的普通尾采购没有成本影响时逐字保留所有已结账场次与 session outbox', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('later-purchase', 'p1', 20, 100, '2026-12-06'));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-05T09:00:00.000Z'));
+      const early = await saveRecord(input([line(1000, { qtyBase: 2 })]));
+      const earlyClosed = await closeSession(early.sessionId as string, '我');
+      expect(earlyClosed.summary?.costFen).toBe(200);
+
+      vi.setSystemTime(new Date('2026-12-05T10:00:00.000Z'));
+      await createOpeningStock({ productId: 'p1', qtyBase: 10 }, DEVICE);
+      vi.setSystemTime(new Date('2026-12-05T11:00:00.000Z'));
+      const later = await saveRecord(input([line(1000, { qtyBase: 2 })]));
+      const laterClosed = await closeSession(later.sessionId as string, '我');
+      expect(laterClosed.summary?.costFen).toBe(0);
+
+      // 键顺序不是 summary 内容差异；同时覆盖已有待推送行和没有待推送行的场次。
+      await db.sessions.put({
+        ...earlyClosed,
+        summary: Object.fromEntries(Object.entries(earlyClosed.summary!).reverse()) as typeof earlyClosed.summary
+      });
+      await db.outbox.delete(`session:${laterClosed.id}`);
+      const beforeSessions = JSON.stringify(await db.sessions.toArray());
+      const beforeSessionOutbox = JSON.stringify((await db.outbox.toArray()).filter((r) => r.kind === 'session'));
+
+      vi.setSystemTime(new Date('2026-12-06T12:00:00.000Z'));
+      const tail = await createBatch(
+        { productId: 'p1', qtyBase: 5, unitCostFen: 900, receivedAt: '2026-12-10' },
+        DEVICE
+      );
+
+      expect(JSON.stringify(await db.sessions.toArray())).toBe(beforeSessions);
+      expect(JSON.stringify((await db.outbox.toArray()).filter((r) => r.kind === 'session'))).toBe(beforeSessionOutbox);
+      expect(await db.outbox.get(`batch:${tail.id}`)).toMatchObject({ kind: 'batch', op: 'upsert' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗', async () => {
     await db.products.put(makeProduct('p1'));
     vi.useFakeTimers({ toFake: ['Date'] });

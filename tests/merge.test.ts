@@ -193,7 +193,7 @@ describe('replaceAll / exportBackup / parseBackup', () => {
     expect(await db.sessions.count()).toBe(1);
   });
 
-  it('opening batch 备份导出与 JSON 回读保留来源、数量、零成本和生效时间', async () => {
+  it('opening batch 经导出、JSON 回读、importMerge 到空本机库后保留来源、数量、零成本和生效时间', async () => {
     await db.batches.put({
       ...makeBatch('opening-backup', 'p1', 37, 0, '2026-12-05'),
       origin: 'opening', createdAt: '2026-12-05T10:00:00.000Z'
@@ -210,6 +210,22 @@ describe('replaceAll / exportBackup / parseBackup', () => {
       });
     }
     expect(file.version).toBe(2);
+
+    // 清空源账本后走真实导入路径，不能只检查 JSON，也不能被「同 id 跳过」假装恢复成功。
+    await resetDb();
+    expect(await db.batches.get('opening-backup')).toBeUndefined();
+    const result = await importMerge(parsed);
+
+    expect(result.batchesAdded).toBe(1);
+    expect(await db.batches.count()).toBe(1);
+    expect(await db.batches.get('opening-backup')).toMatchObject({
+      id: 'opening-backup', productId: 'p1', origin: 'opening', qtyBase: 37, unitCostFen: 0,
+      createdAt: '2026-12-05T10:00:00.000Z'
+    });
+    expect(await db.batches.get('opening-backup')).toEqual(file.data.batches[0]);
+    expect(await db.outbox.get('batch:opening-backup')).toMatchObject({
+      kind: 'batch', recordId: 'opening-backup', op: 'upsert'
+    });
   });
 
   it('exportBackup 导出当前库；parseBackup 可回读且拒绝非法文件', async () => {

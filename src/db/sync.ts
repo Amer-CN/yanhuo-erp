@@ -1844,7 +1844,7 @@ async function applyRemoteBatch(
 
   // H3：先取「本机见过的 id」快照，用来区分「对方新记的单」和「我删掉又被对方复活的单」
   const knownIds = loadKnownIds();
-  const { plan, applied, newOrders, knownRows, pending, openingBatches } = await db.transaction(
+  const { plan, applied, newOrders, knownRows, pending, openingBatches, originTransitionProducts } = await db.transaction(
     'rw',
     [...RECORD_TABLES, db.conflicts, db.outbox, db.remotePendingLines, db.remoteOrderUndo, db.syncMeta],
     async () => {
@@ -1864,7 +1864,7 @@ async function applyRemoteBatch(
         else if (parseRemoteRecord('order', row.data)) parentTombstones.delete(row.record_id);
       }
       if (active.length === 0 && !opts.drainAll) {
-        return { plan: null, applied: 0, newOrders: 0, knownRows, pending, openingBatches: [] };
+        return { plan: null, applied: 0, newOrders: 0, knownRows, pending, openingBatches: [], originTransitionProducts: [] };
       }
       const unknownIds = active
         .filter((r) => !KNOWN_KINDS.has(r.kind))
@@ -1897,6 +1897,7 @@ async function applyRemoteBatch(
       const planned = planRemoteChanges(knownRows, current, knownIds);
       // 只收最终实际改变的批次；删除与更新必须保留旧 opening 的生效时点/商品。
       const openingBatches: Batch[] = [];
+      const originTransitionProducts = new Set<string>();
       const batchIds = new Set([
         ...(planned.puts.get('batch')?.keys() ?? []),
         ...(planned.deletes.get('batch') ?? [])
@@ -1907,6 +1908,12 @@ async function applyRemoteBatch(
         if (canonicalJson(before) === canonicalJson(after)) continue;
         if (before?.origin === 'opening') openingBatches.push(before);
         if (after?.origin === 'opening') openingBatches.push(after);
+        // 来源转换（缺省 origin 也是 purchase）会改变早期销售的覆盖，不能只按 opening 时点筛选。
+        // 同时改商品时，新旧商品都需要不设时间门槛地重放比较；普通 opening 增删仍保留时窗。
+        if (before && after && (before.origin === 'opening') !== (after.origin === 'opening')) {
+          originTransitionProducts.add(before.productId);
+          originTransitionProducts.add(after.productId);
+        }
       }
       const changedOrders = new Set<string>();
       for (const [id, value] of planned.puts.get('order') ?? []) {
@@ -1951,14 +1958,15 @@ async function applyRemoteBatch(
       for (const id of planned.puts.get('order')?.keys() ?? []) {
         if (!knownIds.has(`order:${id}`)) added += 1;
       }
-      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending, openingBatches };
+      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending, openingBatches,
+        originTransitionProducts: [...originTransitionProducts] };
     }
   );
   if (!plan) return { ...empty(), pending };
   if (openingBatches.length > 0) {
     // 主事务提交后才读完整账本重放，不能在入站事务里嵌套仓库的快照/outbox 事务。
     await assertLease(opts.lease);
-    await refreshClosedSummariesAfterOpeningStock(openingBatches);
+    await refreshClosedSummariesAfterOpeningStock(openingBatches, originTransitionProducts);
   }
   if (opts.parentTombstones) {
     opts.parentTombstones.clear();
