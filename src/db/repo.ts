@@ -225,12 +225,16 @@ function isFifoLast(siblings: Batch[], batch: Batch): boolean {
   return siblings.every((b) => b.id === batch.id || batchOrderKey(b) < key);
 }
 
-export async function createBatch(input: BatchInput, deviceId: string): Promise<Batch> {
+async function writeBatch(
+  input: BatchInput,
+  deviceId: string,
+  origin: NonNullable<Batch['origin']>
+): Promise<Batch> {
   // 与明细侧 buildLines 的 INVALID_QTY 对称的兜底校验。
   // 进货页本身已有 qtyBase <= 0 的前置校验，这里防的是「同步 / 合并 / 脚本」这条旁路：
   // NaN 或负数批次会污染 inventoryMap 的库存累加、fifoAllocate 的兜底均价与已结账快照成本。
-  const qty = Math.floor(input.qtyBase);
-  if (!Number.isFinite(qty) || qty <= 0) {
+  const qty = origin === 'opening' ? input.qtyBase : Math.floor(input.qtyBase);
+  if (!Number.isFinite(qty) || qty <= 0 || (origin === 'opening' && !Number.isSafeInteger(qty))) {
     throw new RecordError('INVALID_QTY', '数量要大于 0');
   }
   // 进价不合法（NaN / 无穷 / 负数）同样会污染成本；RecordErrorCode 是既有白名单枚举，
@@ -244,6 +248,7 @@ export async function createBatch(input: BatchInput, deviceId: string): Promise<
   const b: Batch = {
     id: uuid(),
     productId: input.productId,
+    origin,
     batchNo: input.batchNo?.trim() || undefined,
     produceDate: input.produceDate || undefined,
     expiryDate: input.expiryDate || undefined,
@@ -262,6 +267,24 @@ export async function createBatch(input: BatchInput, deviceId: string): Promise<
     },
     [{ kind: 'batch', recordId: b.id }]
   );
+  return b;
+}
+
+/** 结转库存由仓库固定为零成本，以创建时间作为生效时点。 */
+export async function createOpeningStock(
+  input: { productId: string; qtyBase: number },
+  deviceId: string
+): Promise<Batch> {
+  // 只接收商品与数量，忽略运行时额外传入的成本、日期与来源。
+  return writeBatch(
+    { productId: input.productId, qtyBase: input.qtyBase, unitCostFen: 0 },
+    deviceId,
+    'opening'
+  );
+}
+
+export async function createBatch(input: BatchInput, deviceId: string): Promise<Batch> {
+  const b = await writeBatch(input, deviceId, 'purchase');
   // 新批次可能改写历史成本：① 插进 FIFO 队列中间（补录一张旧送货单）会顶替后面明细的成本；
   // ② 该商品本来就超卖时，兜底均价被重新加权。判断 + 重算都放在 best-effort 里：
   // 进货已经落库入队，不能因为补偿重算失败把「已进货」报成失败（用户会重录一条）。

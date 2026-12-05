@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fifoAllocate, inventoryMap, sessionReport } from '../src/db/calc';
 import { db } from '../src/db/db';
 import {
@@ -7,6 +7,7 @@ import {
   closeSession,
   createAdjustment,
   createBatch,
+  createOpeningStock,
   createProduct,
   deleteBatch,
   deleteProduct,
@@ -255,6 +256,122 @@ describe('addPatchedRecord / refreshSessionSummary', () => {
     expect(summary?.revenueFen).toBe(1500);
     expect((await db.sessions.get(order.sessionId as string))?.summary?.revenueFen).toBe(1500);
     expect(await refreshSessionSummary('missing-session')).toBeUndefined();
+  });
+});
+
+describe('createOpeningStock / 结转库存', () => {
+  it('createOpeningStock 写入零成本 opening 批次并原子入队', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('legacy', 'p1', 3, 100));
+    const clock = new Date(2026, 11, 5, 0, 1, 2, 3);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(clock);
+    try {
+      const openingInput = {
+        productId: 'p1',
+        qtyBase: 8,
+        unitCostFen: 999,
+        receivedAt: '2000-01-01',
+        createdAt: '2000-01-01T00:00:00.000Z',
+        origin: 'purchase'
+      };
+      const batch = await createOpeningStock(openingInput, DEVICE);
+
+      expect(batch).toMatchObject({
+        productId: 'p1',
+        qtyBase: 8,
+        unitCostFen: 0,
+        origin: 'opening',
+        receivedAt: '2026-12-05',
+        createdAt: clock.toISOString(),
+        updatedAt: clock.toISOString(),
+        deviceId: DEVICE
+      });
+      expect(await db.batches.get(batch.id)).toEqual(batch);
+      const all = await loadAll();
+      expect(inventoryMap(all.batches, all.orders, all.lines, all.adjustments).get('p1')).toBe(11);
+      expect(await db.outbox.toArray()).toEqual([
+        expect.objectContaining({
+          id: `batch:${batch.id}`,
+          kind: 'batch',
+          recordId: batch.id,
+          op: 'upsert'
+        })
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('普通 createBatch 显式标记 purchase', async () => {
+    const batch = await createBatch(
+      { productId: 'p1', qtyBase: 10.9, unitCostFen: 12.6, receivedAt: '2026-11-01' },
+      DEVICE
+    );
+
+    expect(batch).toMatchObject({
+      origin: 'purchase',
+      qtyBase: 10,
+      unitCostFen: 13,
+      receivedAt: '2026-11-01'
+    });
+    expect(await db.batches.get(batch.id)).toEqual(batch);
+  });
+
+  it.each([0, -1, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    'createOpeningStock 拒绝非法数量 %s 且不写批次或 outbox',
+    async (qtyBase) => {
+      await expect(createOpeningStock({ productId: 'p1', qtyBase }, DEVICE)).rejects.toMatchObject({
+        name: 'RecordError',
+        code: 'INVALID_QTY'
+      });
+      expect(await db.batches.count()).toBe(0);
+      expect(await db.outbox.count()).toBe(0);
+    }
+  );
+
+  it('createOpeningStock 接受最大安全整数数量', async () => {
+    const batch = await createOpeningStock({ productId: 'p1', qtyBase: Number.MAX_SAFE_INTEGER }, DEVICE);
+
+    expect(batch.qtyBase).toBe(9007199254740991);
+    expect((await db.batches.get(batch.id))?.qtyBase).toBe(9007199254740991);
+    expect(await db.outbox.get(`batch:${batch.id}`)).toMatchObject({ op: 'upsert' });
+  });
+
+  it('createOpeningStock 入队失败时回滚批次并保留原有账本', async () => {
+    await db.batches.put(makeBatch('legacy', 'p1', 3, 100));
+    await db.outbox.put({ id: 'batch:legacy', kind: 'batch', recordId: 'legacy', op: 'upsert', queuedAt: 1 });
+    const beforeBatches = await db.batches.toArray();
+    const beforeOutbox = await db.outbox.toArray();
+    const failEnqueue = () => {
+      throw new Error('opening enqueue failed');
+    };
+    db.outbox.hook('creating', failEnqueue);
+    try {
+      await expect(createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE)).rejects.toThrow(
+        'opening enqueue failed'
+      );
+    } finally {
+      db.outbox.hook('creating').unsubscribe(failEnqueue);
+    }
+
+    expect(await db.batches.toArray()).toEqual(beforeBatches);
+    expect(await db.outbox.toArray()).toEqual(beforeOutbox);
+  });
+
+  it('createOpeningStock 不重写结转生效前已结账的超卖快照', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('legacy', 'p1', 4, 100));
+    const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
+    const sessionId = order.sessionId as string;
+    const closed = await closeSession(sessionId, '我');
+    expect(closed.summary?.costFen).toBe(600);
+    await db.outbox.clear();
+
+    const batch = await createOpeningStock({ productId: 'p1', qtyBase: 8 }, DEVICE);
+
+    expect(await db.sessions.get(sessionId)).toEqual(closed);
+    expect((await db.outbox.toArray()).map((row) => row.id)).toEqual([`batch:${batch.id}`]);
   });
 });
 

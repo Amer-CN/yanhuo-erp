@@ -35,10 +35,12 @@ export interface Product {
   updatedAt: string;
 }
 
-/** 进货批次（纸质送货单上的一行） */
+/** 库存批次（普通进货或结转库存） */
 export interface Batch {
   id: string;
   productId: string;
+  /** 旧数据缺失时按普通进货处理 */
+  origin?: 'purchase' | 'opening';
   batchNo?: string;
   /** YYYY-MM-DD */
   produceDate?: string;
