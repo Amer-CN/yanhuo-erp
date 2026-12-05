@@ -52,8 +52,11 @@ export interface FifoResult {
  * 普通进货（含缺少 origin 的老数据）维持既有口径：始终参与 FIFO 与兜底均价。
  * 结转库存（opening）以 `createdAt` 为生效时点：只有订单时间**严格晚于**它才可见，
  * 开账前的历史销售永远不能扣到、也不能被它的零成本摊薄兜底均价。
+ *
+ * 这是生效门槛的**唯一来源**：FIFO 分配、兜底均价与 repo 的场次快照重算都复用它，
+ * 任何一处单独重写比较都可能漂移成「快照重算漏掉/多算场次」的静默错误。
  */
-function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolean {
+export function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolean {
   return batch.origin !== 'opening' || orderCreatedAt > batch.createdAt;
 }
 
@@ -92,13 +95,13 @@ export function batchOrderKey(b: Batch): string {
 }
 
 /**
- * 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新队列下标。
+ * 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新游标。
  *
  * 关键约束：尚未生效的 opening 批次只能在本笔明细里跳过，**不能**推进共享游标，
  * 否则同一商品后续（opening 生效后）的明细会从更后面开始扣，永远漏掉它；
  * 反过来也不能因为它不可用就中止扫描，否则它后面的普通进货也扣不到。
- * 因此新游标单独取「从 startIdx 起第一个仍有剩余的批次」——未生效批次库存还在，
- * 游标就停在它身上，等生效后的订单来扣。
+ * 因此游标单独取「从 startIdx 起第一个仍有剩余的批次」——未生效批次库存还在，
+ * 游标就停在它身上，等生效后的订单来扣。注意这与本次扫描位置 scan 是两回事。
  */
 function takeFromBatches(
   arr: Batch[],
@@ -106,26 +109,25 @@ function takeFromBatches(
   need: number,
   orderCreatedAt: string,
   batchRemaining: Map<string, number>
-): { cost: number; left: number; idx: number } {
-  let idx = startIdx;
+): { cost: number; left: number; cursor: number } {
+  let scan = startIdx;
   let left = need;
   let cost = 0;
-  while (left > 0 && idx < arr.length) {
-    const b = arr[idx];
+  while (left > 0 && scan < arr.length) {
+    const b = arr[scan];
     const remain = batchRemaining.get(b.id) ?? 0;
     if (remain <= 0 || !isBatchEffectiveAt(b, orderCreatedAt)) {
-      idx++;
+      scan++;
       continue;
     }
     const take = Math.min(remain, left);
     cost += take * b.unitCostFen;
     batchRemaining.set(b.id, remain - take);
     left -= take;
-    if (remain - take === 0) idx++;
   }
   let cursor = startIdx;
   while (cursor < arr.length && (batchRemaining.get(arr[cursor].id) ?? 0) <= 0) cursor++;
-  return { cost, left, idx: cursor };
+  return { cost, left, cursor };
 }
 
 /**
@@ -200,7 +202,7 @@ export function fifoAllocate(
       uncoveredQtyByLine.set(line.id, need);
     }
 
-    queueIdx.set(line.productId, taken.idx);
+    queueIdx.set(line.productId, taken.cursor);
     lineCost.set(line.id, got);
   }
 

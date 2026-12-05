@@ -460,6 +460,52 @@ describe('createOpeningStock / 结转库存', () => {
     }
   });
 
+  it('opening 不得让尾采购误判库存充足：补录进货仍须恢复开账前场次的兜底成本', async () => {
+    await db.products.put(makeProduct('p1'));
+    // 开账前只有 1 件真实进货：12-02 卖 6 件的场次靠兜底均价记成本
+    await db.batches.put(makeBatch('b1', 'p1', 1, 100, '2026-01-01'));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 2, 9, 0, 0, 0));
+      const order = await saveRecord(input([line(6000, { qtyBase: 6 })]));
+      const sessionId = order.sessionId as string;
+      const closed = await closeSession(sessionId, '我');
+      // 1 件×100 + 5 件兜底×100 = 600，缺 5 件
+      expect(closed.summary?.costFen).toBe(600);
+      expect(closed.summary).toMatchObject({ uncoveredQty: 5 });
+      await db.outbox.clear();
+
+      // 12-05 录入 10 件零成本结转：开账前的销售扣不到它，快照不能变
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 0, 0, 0));
+      await createOpeningStock({ productId: 'p1', qtyBase: 10 }, DEVICE);
+      const afterOpening = await db.sessions.get(sessionId);
+      expect(afterOpening?.summary?.costFen).toBe(600);
+      expect(afterOpening?.summary).toMatchObject({ uncoveredQty: 5 });
+      await db.outbox.delete(`session:${sessionId}`);
+
+      // 12-06 补录一张 12-10 到货的普通尾进货。普通采购不受时间门槛限制，
+      // 它仍然覆盖 12-02 的历史销售 → 真实重放 1×100 + 5×200 = 1100，缺口归零。
+      // 若「进货量够卖」短路把 opening 也算进库存，就会误判为无需重算，快照停在 600/缺 5。
+      vi.setSystemTime(new Date(2026, 11, 6, 10, 0, 0, 0));
+      await createBatch(
+        { productId: 'p1', qtyBase: 5, unitCostFen: 200, receivedAt: '2026-12-10' },
+        DEVICE
+      );
+
+      const after = await db.sessions.get(sessionId);
+      expect(after?.summary?.costFen).toBe(1100);
+      expect(after?.summary).toMatchObject({ uncoveredQty: 0 });
+      expect(after?.summary?.grossFen).toBe(4900);
+      expect(await db.outbox.get(`session:${sessionId}`)).toMatchObject({
+        kind: 'session',
+        recordId: sessionId,
+        op: 'upsert'
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗', async () => {
     await db.products.put(makeProduct('p1'));
     vi.useFakeTimers({ toFake: ['Date'] });

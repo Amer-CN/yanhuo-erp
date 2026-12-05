@@ -16,7 +16,7 @@ import type {
   Setting
 } from './types';
 import { SETTING_KEYS, SESSIONS_MIGRATED_VALUE } from './types';
-import { activeOrderIds, batchOrderKey, fifoAllocate, sessionReport } from './calc';
+import { activeOrderIds, batchOrderKey, fifoAllocate, isBatchEffectiveAt, sessionReport } from './calc';
 import { groupOrdersBySession, pickOpenSession } from './sessionLogic';
 import { localDate, nowIso, uuid } from './util';
 import { enqueueInTx, syncWanted, type OutboxItem } from './outbox';
@@ -864,6 +864,10 @@ export async function refreshClosedSessionSummaryAfterRemoteUndo(sessionId?: str
  * 反过来说，队尾追加且变动前后都不超卖时，扣批序列与兜底均价都不参与成本，历史金额一个字不变，
  * 直接跳过可以让进货/删货不必每次重写快照（也避免 updatedAt 与发件箱抖动）。
  *
+ * 例外：商品存在 opening 批次时不能用上面的「进货量够卖」短路。opening 受生效时点限制，
+ * 开账前的销售扣不到它，但它仍按全量计入 `stockedAfter`，会让本该靠兜底均价的场次被误判成
+ * 已覆盖；而补录的普通尾采购不受时间门槛限制、仍能覆盖更早的销售，所以这类商品一律重算。
+ *
  * 删批次时 fifoReordered 恒为 false：能删的批次一定没被扣过（remaining === qtyBase），
  * 正常数据下 ②③ 也不成立，所以这里几乎总是短路；保留校验是为了兜住脏数据
  * （例如 qtyBase ≤ 0 的批次会参与兜底均价加权）。
@@ -878,13 +882,19 @@ async function refreshClosedSummariesAfterBatchChange(
   const { batches, lines, orders } = await loadProductLedger(productId);
   const active = activeOrderIds(orders);
   if (!fifoReordered) {
-    const soldQty = lines
-      .filter((l) => active.has(l.orderId))
-      .reduce((s, l) => s + l.qtyBase, 0);
-    const stockedAfter = batches.reduce((s, b) => s + b.qtyBase, 0);
-    const stockedBefore = stockedAfter - stockedDeltaQty;
-    // 变动前后进货量都够卖：没有任何明细靠兜底均价，成本不受影响
-    if (soldQty <= stockedAfter && soldQty <= stockedBefore) return 0;
+    // opening 批次受生效时点限制，但按全量计入 `stockedAfter`：开账前的超卖场次
+    // 明明靠兜底均价估算，却会被「进货量够卖」误判成无需重算。而普通采购不受时间
+    // 门槛限制（补录的尾采购仍能覆盖更早的销售），所以存在 opening 时快照必须重算。
+    // 商品没有任何 opening 时维持原有短路，避免无谓重写与同步抖动。
+    if (!batches.some((b) => b.origin === 'opening')) {
+      const soldQty = lines
+        .filter((l) => active.has(l.orderId))
+        .reduce((s, l) => s + l.qtyBase, 0);
+      const stockedAfter = batches.reduce((s, b) => s + b.qtyBase, 0);
+      const stockedBefore = stockedAfter - stockedDeltaQty;
+      // 变动前后进货量都够卖：没有任何明细靠兜底均价，成本不受影响
+      if (soldQty <= stockedAfter && soldQty <= stockedBefore) return 0;
+    }
   }
   const sessionIds = new Set<string>();
   for (const o of orders) {
@@ -907,9 +917,8 @@ async function refreshClosedSummariesAfterOpeningStock(batch: Batch): Promise<nu
   const sessionIds = new Set<string>();
   for (const o of orders) {
     if (!o.sessionId || !active.has(o.id)) continue;
-    // 门槛必须与 calc.isBatchEffectiveAt 逐字节一致：严格晚于 createdAt 才算生效。
-    // 恰好同一毫秒的销售扣不到 opening（快照不可能变），重写它只会白造 updatedAt 抖动与发件箱行。
-    if (o.createdAt > batch.createdAt) sessionIds.add(o.sessionId);
+    // 生效门槛与 calc.fifoAllocate 单源（isBatchEffectiveAt），避免两处判断漂移。
+    if (isBatchEffectiveAt(batch, o.createdAt)) sessionIds.add(o.sessionId);
   }
   return writeClosedSummaries([...sessionIds]);
 }
