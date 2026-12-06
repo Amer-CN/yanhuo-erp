@@ -24,6 +24,7 @@ let pushBodies: Record<string, unknown>[][];
 let onPull: (() => Promise<void>) | null;
 /** 远端的「清空账本」标记值（0 = 没有标记，探针返回空） */
 let clearMark: number;
+let failLocalStorageKey: string | null;
 
 function jsonResponse(data: unknown): Response {
   return new Response(JSON.stringify(data), {
@@ -67,10 +68,14 @@ beforeEach(async () => {
   pushBodies = [];
   onPull = null;
   clearMark = 0;
+  failLocalStorageKey = null;
 
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, String(value)),
+    setItem: (key: string, value: string) => {
+      if (key === failLocalStorageKey) { failLocalStorageKey = null; throw new Error(`injected localStorage failure: ${key}`); }
+      store.set(key, String(value));
+    },
     removeItem: (key: string) => store.delete(key),
     clear: () => store.clear()
   });
@@ -239,6 +244,56 @@ describe('清空账本 vs 本地待推送改动（H1）', () => {
     expect(await db.orders.get('o1')).toBeUndefined();
     // 丢弃必须留下可排查的诊断
     expect(store.get('yh-sync-warn') ?? '').toContain('清空账本');
+  });
+
+  it('队列删除事务失败时保留本机订单并在重试前不推送清空前记录', async () => {
+    await db.orders.put(makeOrder('o-failed-drop', 1000, 's1'));
+    await db.outbox.put({
+      id: 'order:o-failed-drop', kind: 'order', recordId: 'o-failed-drop', op: 'upsert', queuedAt: CLEARED_AT - 1
+    });
+    await db.outbox.put({
+      id: 'order:o-same-ms', kind: 'order', recordId: 'o-same-ms', op: 'upsert', queuedAt: CLEARED_AT
+    });
+    await db.orders.put(makeOrder('o-same-ms', 2000, 's1'));
+    setWatermark();
+    clearMark = CLEARED_AT;
+
+    const drop = vi.spyOn(db.outbox, 'bulkDelete').mockRejectedValueOnce(new Error('injected drop failure'));
+    await expect(syncNow(CFG)).rejects.toThrow('injected drop failure');
+    expect(pushBodies).toHaveLength(0);
+    expect(await db.orders.get('o-failed-drop')).toBeTruthy();
+    expect(await db.outbox.get('order:o-failed-drop')).toBeTruthy();
+
+    pages = [[]];
+    await syncNow(CFG);
+
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-failed-drop')).toBe(false);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-same-ms')).toBe(true);
+    expect(await db.orders.get('o-failed-drop')).toBeTruthy();
+    expect(await db.outbox.get('order:o-failed-drop')).toBeUndefined();
+    expect(drop).toHaveBeenCalled();
+  });
+
+  it('游标复位写入失败时不提前发布清空镜像，重试仍清队列且保留同毫秒编辑', async () => {
+    await db.orders.put(makeOrder('o-before', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-before', kind: 'order', recordId: 'o-before', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    await db.orders.put(makeOrder('o-same-ms-publish', 2000, 's1'));
+    await db.outbox.put({ id: 'order:o-same-ms-publish', kind: 'order', recordId: 'o-same-ms-publish', op: 'upsert', queuedAt: CLEARED_AT });
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = 'yh-sync-last-pull';
+
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    expect(store.get('yh-sync-last-pull')).toBe('5000');
+    expect(store.get('yh-sync-cleared-at')).toBeUndefined();
+    expect(await db.outbox.get('order:o-before')).toBeUndefined();
+    expect(await db.orders.get('o-before')).toBeTruthy();
+    expect(pushBodies).toHaveLength(0);
+
+    pages = [[]];
+    await syncNow(CFG);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-before')).toBe(false);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-same-ms-publish')).toBe(true);
   });
 
   it('清空之后的新改动（queuedAt > clearedAt）照常推送，不被误删', async () => {

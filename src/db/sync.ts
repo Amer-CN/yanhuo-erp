@@ -2227,12 +2227,14 @@ async function resolvePullStart(
   const mark = await readClearMark(cfg);
   if (mark <= 0 || mark === clearedMark()) return { cursor: local, cleared: false };
 
-  // 先落盘再开拉：即使本轮中途失败，也不会反复重置、卡在同一份全量重放上
-  const reset: PullCursor = { ts: 0, id: '' };
-  await writeRunMarkers(runLeases.get(cfg), () => { setClearedMark(mark); setLastPullCursor(reset); });
-
-  // 先作废「清空前的旧改动」，再进入推送/重放
+  // 先作废「清空前的旧改动」，再发布已处理标记。localStorage 与 IDB 不共享事务：
+  // 若此事务失败，镜像仍旧，下一轮会再次探测并重试；若进程在删除后崩溃，
+  // 下一轮重复删除是幂等的。严禁先写镜像，否则失败重试会把旧行推回云端。
   const dropped = await dropOutboxQueuedBefore(mark, runLeases.get(cfg));
+
+  // 删除已确认后才落盘；标记与游标复位仍在同一 marker wrapper 内校验 lease。
+  const reset: PullCursor = { ts: 0, id: '' };
+  await writeRunMarkers(runLeases.get(cfg), () => { setLastPullCursor(reset); setClearedMark(mark); });
   if (dropped > 0) {
     appendWarn(`清空账本：丢弃 ${dropped} 条清空前的待推送改动（它们属于被清掉的旧账本）`);
   }
@@ -2307,7 +2309,8 @@ async function pullOnce(
 ): Promise<PullPassResult> {
   // 持久化游标：只按真实行尾推进（绝不写入回退后的起点）
   let cursor = start;
-  // 请求游标：本轮第一页叠加重叠窗口，后续页从真实游标继续翻
+  // 请求扫描游标与持久水位分离：overlap 首页可能完全早于 watermark；后续页仍须从
+  // 已扫描页尾继续，不能用单调水位作为请求起点而跳过未读的 overlap 行。
   let requestCursor = opts.replay ? start : pullStartCursor(start);
   let pulled = 0;
   let pulledOrders = 0;
@@ -2370,15 +2373,15 @@ async function pullOnce(
     // 先落库、核租约，再推进游标：暂停后的迟到响应不得移动新账本水位。
     cursor = nextCursor(rows, cursor);
     await writeRunMarkers(runLeases.get(cfg), () => { if (opts.persistCursor) setLastPullCursor(cursor); });
-    // 重叠窗口只用于第一页：后续页跟着真实游标走，否则会反复拉同一段
-    requestCursor = cursor;
+    // 水位单调性只约束持久化，不约束扫描进度；后续请求按该页真实尾部继续。
+    requestCursor = nextCursor(rows, requestCursor);
     if (rows.length < PAGE_SIZE) break;
     if (page < MAX_PAGES - 1) continue;
 
     // 页数配额用满且最后一页是整页：补一次 limit=1 的探测，确认后面到底还有没有数据。
     // 探测为空 → 本轮已经扫到尾，不算 capped（否则账本恰好 1 万行时永远判 capped，
     // 每轮同步都从 0 重放一遍）；探测有行 → 确实还有后续，交给调用方续扫。
-    const probe = await fetchRemotePage(cfg, cursor, 1);
+    const probe = await fetchRemotePage(cfg, requestCursor, 1);
     capped = probe.length > 0;
   }
   // 后页补齐明细后，刷新先前页累计的订单变更能力；读取和完成性判定共用短事务。

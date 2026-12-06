@@ -7,6 +7,7 @@ import { makeOrder, resetDb } from './helpers';
 
 const store = new Map<string, string>();
 let getPages: unknown[][] = [];
+let serverRows: Record<string, unknown>[] | null = null;
 const getUrls: string[] = [];
 /** 每次推送的 payload（批量推送各算一次），用于断言去列降级后的 body */
 const pushPayloads: Record<string, unknown>[][] = [];
@@ -46,6 +47,22 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   getUrls.push(u);
   const thrown = pullErrors.shift();
   if (thrown) throw thrown;
+  if (serverRows) {
+    const p = new URL(u).searchParams;
+    const gte = p.get('updated_at')?.startsWith('gte.') ? Number(p.get('updated_at')?.slice(4)) : null;
+    const composite = p.get('or')?.match(/updated_at\.gt\.(\d+),and\(updated_at\.eq\.(\d+),id\.gt\.([^\)]+)\)/);
+    const gtTs = composite ? Number(composite[1]) : null;
+    const gtId = composite?.[3] ?? '';
+    const limit = Number(p.get('limit') ?? 500);
+    const page = serverRows.filter((row) => {
+      const ts = Number(row.updated_at);
+      const id = String(row.id);
+      if (gte !== null) return ts >= gte;
+      if (gtTs !== null) return ts > gtTs || (ts === gtTs && id > gtId);
+      return true;
+    }).sort((a, b) => Number(a.updated_at) - Number(b.updated_at) || String(a.id).localeCompare(String(b.id))).slice(0, limit);
+    return new Response(JSON.stringify(page), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   const page = getPages.shift() ?? [];
   return new Response(JSON.stringify(page), {
     status: 200,
@@ -57,6 +74,7 @@ beforeEach(async () => {
   await resetDb();
   store.clear();
   getPages = [];
+  serverRows = null;
   getUrls.length = 0;
   pushPayloads.length = 0;
   pushStatuses = [];
@@ -204,6 +222,38 @@ describe('拉取起点与重叠窗口', () => {
       ts: 10000000 - 300000,
       id: ''
     });
+  });
+
+  it('overlap 首页落后于水位时仍按已扫描页尾翻页，不跳过剩余 overlap 行', async () => {
+    const watermark = 10_000_000;
+    store.set('yh-sync-last-pull', String(watermark));
+    store.set('yh-sync-last-pull-id', 'mystery:watermark');
+    store.set('yh-sync-last-sync', String(watermark));
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    serverRows = Array.from({ length: 1200 }, (_, i) => ({
+      id: `mystery:scan-${String(i).padStart(4, '0')}`,
+      record_id: `scan-${i}`,
+      kind: 'mystery',
+      data: {},
+      updated_at: watermark - 300_000 + i,
+      deleted: false
+    }));
+
+    const result = await syncNow(CFG);
+
+    expect(result.pulled).toBe(1200);
+    expect(getUrls).toHaveLength(3); // 500 + 500 + 200 rows
+    expect(params(getUrls[0]).get('updated_at')).toBe(`gte.${watermark - 300_000}`);
+    expect(params(getUrls[1]).get('or')).toBe(
+      `(updated_at.gt.${watermark - 299_501},and(updated_at.eq.${watermark - 299_501},id.gt.mystery:scan-0499))`
+    );
+    expect(params(getUrls[2]).get('or')).toBe(
+      `(updated_at.gt.${watermark - 299_001},and(updated_at.eq.${watermark - 299_001},id.gt.mystery:scan-0999))`
+    );
+    // 单调持久水位不回退到 overlap 历史；请求游标独立地扫描完 1200 行。
+    expect(store.get('yh-sync-last-pull')).toBe(String(watermark));
+    expect(store.get('yh-sync-last-pull-id')).toBe('mystery:watermark');
   });
 
   it('重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进', async () => {
