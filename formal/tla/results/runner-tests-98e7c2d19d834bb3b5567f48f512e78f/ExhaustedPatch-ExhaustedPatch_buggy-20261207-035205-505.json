@@ -1,0 +1,17 @@
+{
+  "model": "tests/ExhaustedPatch",
+  "config": "ExhaustedPatch_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 11,
+  "status": "runtime-error",
+  "timedOut": false,
+  "expectedViolation": "",
+  "matchedViolation": null,
+  "statesGenerated": 3,
+  "distinctStates": 2,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\ExhaustedPatch-ExhaustedPatch_buggy-20261207-035205-505.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\ExhaustedPatch-ExhaustedPatch_buggy-20261207-035205-505.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\ExhaustedPatch-ExhaustedPatch_buggy-20261207-035205-505.log.stderr.txt"
+}

@@ -1,0 +1,8 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: test)
+Error: Invariant InvSummaryCoversOrders is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+x = 0
+State 2: <Step>
+x = 1
+

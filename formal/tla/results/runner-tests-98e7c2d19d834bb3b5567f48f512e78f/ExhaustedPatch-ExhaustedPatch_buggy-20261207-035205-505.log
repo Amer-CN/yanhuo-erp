@@ -1,0 +1,45 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 35 and seed 4080863402202286345 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 25264] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\tests\ExhaustedPatch.tla
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SessionClose.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SessionClose
+Semantic processing of module ExhaustedPatch
+Starting... (2026-12-07 03:52:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 03:52:06.
+Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ patches = {p1}
+/\ patchSnapshot = {}
+/\ summaryPatches = {p1}
+/\ summaryOrders = {}
+/\ status = "closed"
+/\ phase = "idle"
+/\ orders = {}
+/\ snapshot = {}
+
+State 2: <PatchReadLegacy line 5, col 20 to line 5, col 190 of module ExhaustedPatch>
+/\ patches = {p1}
+/\ patchSnapshot = {p1}
+/\ summaryPatches = {p1}
+/\ summaryOrders = {}
+/\ status = "closed"
+/\ phase = "patching"
+/\ orders = {}
+/\ snapshot = {}
+
+3 states generated, 2 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 1 and the 95th percentile is 1).
+Finished in 00s at (2026-12-07 03:52:06)
+
+

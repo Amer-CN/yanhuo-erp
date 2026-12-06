@@ -1,0 +1,2 @@
+Fatal error: java.lang.RuntimeException: injected worker failure
+
