@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import Dexie from 'dexie';
 import { fifoAllocate, inventoryMap, sessionReport } from '../src/db/calc';
 import { db } from '../src/db/db';
 import {
@@ -26,11 +27,13 @@ import {
   updateProduct,
   updateRecord,
   voidOrder,
+  undoPatchedRecord,
   type RecordInput,
   type RecordLineInput
 } from '../src/db/repo';
 import { SETTING_KEYS } from '../src/db/types';
-import { DEVICE, makeBatch, makeProduct, resetDb, T0 } from './helpers';
+import { DEVICE, makeBatch, makeLine, makeOrder, makeSession, makeProduct, resetDb, T0 } from './helpers';
+import { importMerge, parseBackup } from '../src/db/merge';
 
 function line(amountFen: number, overrides: Partial<RecordLineInput> = {}): RecordLineInput {
   return {
@@ -197,6 +200,82 @@ describe('voidOrder / restoreOrder', () => {
   });
 });
 
+describe('跨场次 FIFO 快照', () => {
+  it('快照预计算后竞争 reopen 不会被陈旧 whole-session 写回复活', async () => {
+    await db.batches.put(makeBatch('late', 'p1', 1, 300, '2026-11-02'));
+    const order = await saveRecord(input([line(1000)]));
+    const closed = await closeSession(order.sessionId!, '我');
+    let transactions = 0;
+    const original = db.transaction.bind(db);
+    let reopenCommitted = false;
+    vi.spyOn(db, 'transaction').mockImplementation((...args) => {
+      transactions++;
+      // createBatch performs assert+write first; refresh then performs assert and opens
+      // its single combined tx as call #4. Under the old implementation, call #4 was
+      // only the write tx, so targets+ledger had already been read before this boundary.
+      if (transactions === 4) {
+        return Dexie.Promise.resolve(reopenSession(closed.id)).then(async () => {
+          const current = await db.sessions.get(closed.id);
+          expect(current?.status).toBe('open');
+          expect(current?.summary).toBeUndefined();
+          reopenCommitted = true;
+          return Reflect.apply(original, db, args);
+        });
+      }
+      return Reflect.apply(original, db, args);
+    });
+    await createBatch({ productId: 'p1', qtyBase: 1, unitCostFen: 100, receivedAt: '2026-11-01' }, DEVICE);
+    expect(transactions).toBe(6);
+    expect(reopenCommitted).toBe(true);
+    const current = await db.sessions.get(closed.id);
+    expect(current?.status).toBe('open');
+    expect(current?.summary).toBeUndefined();
+  });
+  // 删除/作废早单释放 100 分的货，后场从 300 分改扣 100 分；恢复则反向。
+  it.each(['void', 'restore', 'update', 'delete', 'undo'] as const)('%s 早单后更新其他已结账场次', async (action) => {
+    await db.batches.bulkPut([makeBatch('cheap', 'p1', 1, 100), makeBatch('dear', 'p1', 2, 300, '2026-11-02')]);
+    await db.sessions.bulkPut([makeSession('early'), makeSession('later'), makeSession('unrelated')]);
+    await db.orders.bulkPut([
+      makeOrder('early-order', 1000, 'early', { createdAt: '2026-11-01T09:00:00Z', ...(action === 'restore' ? { voided: true } : {}) }),
+      makeOrder('later-order', 1000, 'later', { createdAt: '2026-11-02T09:00:00Z' }),
+      makeOrder('other-order', 1000, 'unrelated', { createdAt: '2026-11-03T09:00:00Z' })
+    ]);
+    await db.lines.bulkPut([makeLine('early-line', 'early-order', 'p1', 1, 1000), makeLine('later-line', 'later-order', 'p1', 1, 1000), makeLine('other-line', 'other-order', 'p2', 1, 1000)]);
+    if (action === 'void' || action === 'restore' || action === 'undo') await closeSession('early', '我');
+    await closeSession('later', '我');
+    const untouched = await closeSession('unrelated', '我');
+    expect((await db.sessions.get('later'))?.summary?.costFen).toBe(action === 'restore' ? 100 : 300);
+    await db.outbox.clear();
+    if (action === 'void') await voidOrder('early-order');
+    if (action === 'restore') await restoreOrder('early-order');
+    if (action === 'update') await updateRecord('early-order', input([line(1000, { productId: 'p2' })]));
+    if (action === 'delete') await deleteRecord('early-order');
+    if (action === 'undo') await undoPatchedRecord('early-order'); // identity is the existing API contract
+    expect((await db.sessions.get('later'))?.summary?.costFen).toBe(action === 'restore' ? 300 : 100);
+    expect(await db.outbox.get('session:later')).toMatchObject({ op: 'upsert' });
+    expect(await db.sessions.get('unrelated')).toEqual(untouched);
+    expect(await db.outbox.get('session:unrelated')).toBeUndefined();
+  });
+
+  it.each(['save', 'patch'] as const)('%s 实际时间早于其他设备后场时也重排后场成本', async (action) => {
+    await db.batches.bulkPut([makeBatch('cheap', 'p1', 1, 100), makeBatch('dear', 'p1', 2, 300, '2026-11-02')]);
+    await db.sessions.bulkPut([makeSession('early'), makeSession('later', { deviceId: 'other' })]);
+    await db.orders.put(makeOrder('later-order', 1000, 'later', { createdAt: '2026-12-02T00:00:00Z' }));
+    await db.lines.put(makeLine('later-line', 'later-order', 'p1', 1, 1000));
+    await closeSession('later', '我');
+    if (action === 'patch') await closeSession('early', '我');
+    expect((await db.sessions.get('later'))?.summary?.costFen).toBe(100);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
+      const record = input([line(1000)], { sessionId: 'early' });
+      if (action === 'save') await saveRecord(record);
+      else await addPatchedRecord({ ...record, sessionId: 'early' });
+      expect((await db.sessions.get('later'))?.summary?.costFen).toBe(300);
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('closeSession', () => {
   it('写 summary 并标记 closed；重复结账抛 ALREADY_CLOSED', async () => {
     await db.products.put(makeProduct('p1'));
@@ -222,6 +301,79 @@ describe('closeSession', () => {
 });
 
 describe('addPatchedRecord / refreshSessionSummary', () => {
+  it('撤销补记与另一笔补记竞争时保留新单及其计数', async () => {
+    const base = await saveRecord(input([line(1000)]));
+    await closeSession(base.sessionId!, '我');
+    const patch = await addPatchedRecord({ ...input([line(200)]), sessionId: base.sessionId! });
+    const original = db.transaction.bind(db);
+    let calls = 0;
+    const spy = vi.spyOn(db, 'transaction').mockImplementation((...args) => {
+      if (++calls === 2) {
+        spy.mockRestore();
+        return Dexie.Promise.resolve(addPatchedRecord({ ...input([line(300)]), sessionId: base.sessionId! }))
+          .then(() => Reflect.apply(original, db, args));
+      }
+      return Reflect.apply(original, db, args);
+    });
+    await undoPatchedRecord(patch.id);
+    expect(await db.orders.count()).toBe(2);
+    expect(await db.sessions.get(base.sessionId!)).toMatchObject({ patchedCount: 1, summary: { orderCount: 2, revenueFen: 1300 } });
+  });
+
+  it('撤销补记入队失败时订单、明细、计数与快照一起回滚', async () => {
+    const base = await saveRecord(input([line(1000)]));
+    await closeSession(base.sessionId!, '我');
+    const patch = await addPatchedRecord({ ...input([line(200)]), sessionId: base.sessionId! });
+    await db.outbox.clear();
+    const before = { orders: await db.orders.toArray(), lines: await db.lines.toArray(), session: await db.sessions.get(base.sessionId!) };
+    const fail = () => { throw new Error('undo enqueue failed'); };
+    db.outbox.hook('creating', fail);
+    try { await expect(undoPatchedRecord(patch.id)).rejects.toThrow('undo enqueue failed'); }
+    finally { db.outbox.hook('creating').unsubscribe(fail); }
+    expect({ orders: await db.orders.toArray(), lines: await db.lines.toArray(), session: await db.sessions.get(base.sessionId!) }).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('并发撤销两笔补记读取最新计数与账本，不丢失另一笔删除', async () => {
+    const base = await saveRecord(input([line(1000)]));
+    await closeSession(base.sessionId!, '我');
+    const first = await addPatchedRecord({ ...input([line(200)]), sessionId: base.sessionId! });
+    const second = await addPatchedRecord({ ...input([line(300)]), sessionId: base.sessionId! });
+    const original = db.transaction.bind(db);
+    // assertWritable's readonly transaction is first; intercept the actual commit tx.
+    let calls = 0;
+    const spy = vi.spyOn(db, 'transaction').mockImplementation((...args) => {
+      calls++;
+      if (calls === 2) {
+        spy.mockRestore();
+        return Dexie.Promise.resolve(undoPatchedRecord(second.id)).then(() => Reflect.apply(original, db, args));
+      }
+      return Reflect.apply(original, db, args);
+    });
+    await undoPatchedRecord(first.id);
+    expect(await db.orders.count()).toBe(1);
+    expect(await db.sessions.get(base.sessionId!)).toMatchObject({ patchedCount: 0, summary: { orderCount: 1, revenueFen: 1000 } });
+  });
+  it('真实旧 JSON 备份缺 patchedCount 时补记与撤销使用零基数', async () => {
+    const legacy = makeSession('legacy', { status: 'closed', closedAt: T0 });
+    const raw = JSON.parse(JSON.stringify(legacy));
+    delete raw.patchedCount;
+    await importMerge(parseBackup(JSON.stringify({ app: 'yanhuo-erp', version: 2, data: { products: [], orders: [], sessions: [raw] } })));
+    const patch = await addPatchedRecord({ ...input([line(500)]), sessionId: 'legacy' });
+    expect((await db.sessions.get('legacy'))?.patchedCount).toBe(1);
+    await undoPatchedRecord(patch.id);
+    expect((await db.sessions.get('legacy'))?.patchedCount).toBe(0);
+  });
+
+  it('旧 JSON 备份缺 patchedCount 时直接撤销补记不产生 NaN', async () => {
+    const raw = JSON.parse(JSON.stringify(makeSession('legacy', { status: 'closed', closedAt: T0 })));
+    delete raw.patchedCount;
+    await importMerge(parseBackup(JSON.stringify({ app: 'yanhuo-erp', version: 2, data: {
+      products: [], sessions: [raw], orders: [makeOrder('patch', 500, 'legacy')], lines: [makeLine('patch-line', 'patch', 'p1', 1, 500)]
+    } })));
+    await undoPatchedRecord('patch');
+    expect((await db.sessions.get('legacy'))?.patchedCount).toBe(0);
+  });
   it('补记只允许 closed：patchedCount 递增且 summary 更新', async () => {
     const order = await saveRecord(input([line(1800)]));
     const sessionId = order.sessionId as string;
@@ -572,6 +724,22 @@ describe('createOpeningStock / 结转库存', () => {
 });
 
 describe('商品 / 进货 / 设置 / 调整', () => {
+  it.each([NaN, Infinity, -Infinity])('调整拒绝非有限数量 %s 且无落库或入队残留', async (qtyBase) => {
+    await expect(createAdjustment({ productId: 'p1', qtyBase, type: 'correction' }, DEVICE))
+      .rejects.toMatchObject({ name: 'RecordError', code: 'INVALID_QTY' });
+    expect(await db.adjustments.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it.each([
+    [0, 'correction', 0], [0.4, 'return', 0], [-0.4, 'loss', -0],
+    [-2, 'correction', -2], [2, 'loss', 2], [-2, 'return', -2]
+  ] as const)('保留调整的独立符号/type 与零/取整语义 %s %s', async (qtyBase, type, want) => {
+    const row = await createAdjustment({ productId: 'p1', qtyBase, type }, DEVICE);
+    expect(row.qtyBase).toBe(want);
+    expect((await db.adjustments.get(row.id))?.qtyBase).toBe(want);
+    expect(await db.outbox.get(`adjustment:${row.id}`)).toMatchObject({ op: 'upsert' });
+  });
   it('商品新增会 trim 并夹紧数值；编辑标记非示例；被流水引用的删除改为停用', async () => {
     const p = await createProduct({
       name: '  大地红  ',
@@ -851,6 +1019,41 @@ describe('测试脚手架自检', () => {
 });
 
 describe('reopenSession', () => {
+  it('补记计数是历史操作计数，作废与重开重结不重置；时间推断列表会归零', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-01T09:00:00Z'));
+      const order = await saveRecord(input([line(1000)]));
+      await closeSession(order.sessionId!, '我');
+      vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+      const patch = await addPatchedRecord({ ...input([line(500)]), sessionId: order.sessionId! });
+      await voidOrder(patch.id);
+      expect((await db.sessions.get(order.sessionId!))?.patchedCount).toBe(1);
+      await restoreOrder(patch.id);
+      await reopenSession(order.sessionId!);
+      vi.setSystemTime(new Date('2026-12-01T11:00:00Z'));
+      const reclosed = await closeSession(order.sessionId!, '我');
+      expect(reclosed.patchedCount).toBe(1);
+      expect((await db.orders.toArray()).filter((row) => row.sessionId === reclosed.id && row.createdAt > reclosed.closedAt! && !row.voided)).toHaveLength(0);
+      expect(reclosed.summary?.revenueFen).toBe(1500);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('次生快照失败不回滚已作废订单，保留诊断与原快照', async () => {
+    const order = await saveRecord(input([line(1000)]));
+    const closed = await closeSession(order.sessionId!, '我');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fail = () => { throw new Error('snapshot failed'); };
+    db.sessions.hook('updating', fail);
+    try { await voidOrder(order.id); }
+    finally { db.sessions.hook('updating').unsubscribe(fail); }
+    try {
+      expect((await db.orders.get(order.id))?.voided).toBe(true);
+      expect(await db.outbox.get(`order:${order.id}`)).toMatchObject({ op: 'upsert' });
+      expect(await db.sessions.get(closed.id)).toEqual(closed);
+      expect(warn).toHaveBeenCalled();
+    } finally { warn.mockRestore(); }
+  });
   it('结账后可重开并清理结账字段；下一场已开始则拒绝', async () => {
     const first = await saveRecord(input([line(800)]));
     const firstId = first.sessionId as string;

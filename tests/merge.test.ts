@@ -8,6 +8,7 @@ import {
   type BackupFile
 } from '../src/db/merge';
 import { mergeSessionPair } from '../src/db/sessionLogic';
+import { closeSession } from '../src/db/repo';
 import { EMPTY_DATA } from '../src/db/types';
 import {
   DEVICE,
@@ -34,6 +35,60 @@ function makeBackup(data: Partial<BackupFile['data']> = {}, extra: Partial<Backu
 beforeEach(resetDb);
 
 describe('importMerge', () => {
+  it('追加早单后按并集重算已结账后场快照并入队，重复导入无快照抖动', async () => {
+    await db.batches.bulkPut([makeBatch('cheap', 'p1', 1, 100), makeBatch('dear', 'p1', 2, 300, '2026-11-02')]);
+    await db.sessions.put(makeSession('s1'));
+    await db.orders.put(makeOrder('later', 1000, 's1', { createdAt: '2026-11-02T00:00:00Z' }));
+    await db.lines.put(makeLine('later-line', 'later', 'p1', 1, 1000));
+    await closeSession('s1', '我');
+    expect((await db.sessions.get('s1'))?.summary?.costFen).toBe(100);
+    await db.outbox.clear();
+    const incoming = makeBackup({ orders: [makeOrder('early', 500, 's2')], lines: [makeLine('early-line', 'early', 'p1', 1, 500)] });
+    await importMerge(parseBackup(JSON.stringify(incoming)));
+    expect((await db.sessions.get('s1'))?.summary?.costFen).toBe(300);
+    expect(await db.outbox.get('session:s1')).toMatchObject({ op: 'upsert' });
+    const session = await db.sessions.get('s1');
+    await db.outbox.clear();
+    await importMerge(incoming);
+    expect(await db.sessions.get('s1')).toEqual(session);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('合并新订单与行入队失败时回滚并集和派生快照', async () => {
+    await db.sessions.put(makeSession('s1'));
+    await closeSession('s1', '我');
+    await db.outbox.clear();
+    const before = await db.sessions.get('s1');
+    const fail = () => { throw new Error('merge enqueue failed'); };
+    db.outbox.hook('creating', fail);
+    try {
+      await expect(importMerge(makeBackup({ orders: [makeOrder('new', 500)], lines: [makeLine('new-line', 'new', 'p1', 1, 500)] }))).rejects.toThrow('merge enqueue failed');
+    } finally { db.outbox.hook('creating').unsubscribe(fail); }
+    expect(await db.orders.count()).toBe(0);
+    expect(await db.lines.count()).toBe(0);
+    expect(await db.sessions.get('s1')).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('已有订单的 incoming void 维持只增策略；同 ID 不传播修改', async () => {
+    await db.orders.put(makeOrder('existing', 1000));
+    await importMerge(makeBackup({ orders: [makeOrder('existing', 1000, 's1', { voided: true })] }));
+    expect((await db.orders.get('existing'))?.voided).toBeUndefined();
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('追加新 line ID 不覆盖已有订单 manifest：保留原始 append-only 边界待策略决定', async () => {
+    await db.orders.put(makeOrder('existing', 1000, 's1', { lineIds: ['old'] }));
+    await db.lines.put(makeLine('old', 'existing', 'p1', 1, 1000));
+    await importMerge(parseBackup(JSON.stringify(makeBackup({
+      orders: [makeOrder('existing', 500, 's1', { lineIds: ['new'] })],
+      lines: [makeLine('new', 'existing', 'p1', 1, 500)]
+    }))));
+    expect((await db.orders.get('existing'))?.lineIds).toEqual(['old']);
+    expect((await db.lines.where('orderId').equals('existing').toArray()).map((row) => row.id).sort()).toEqual(['new', 'old']);
+    expect(await db.outbox.get('line:new')).toMatchObject({ op: 'upsert' });
+    expect(await db.outbox.get('order:existing')).toBeUndefined();
+  });
   it('流水只增：同 id 订单/明细/批次不覆盖，新 id 才追加', async () => {
     await db.orders.put(makeOrder('o1', 1000));
     await db.lines.put(makeLine('l1', 'o1', 'p1', 1, 1000));
@@ -56,6 +111,20 @@ describe('importMerge', () => {
     expect(await db.orders.get('o2')).toBeTruthy();
     expect(await db.lines.get('l2')).toBeTruthy();
     expect(await db.batches.get('b2')).toBeTruthy();
+  });
+
+  it('raw JSON 接受未知/缺失状态与缺 closedAt；它不等价于验证过的 sync 输入', async () => {
+    const absent = JSON.parse(JSON.stringify(makeSession('absent')));
+    delete absent.status;
+    const backup = parseBackup(JSON.stringify(makeBackup({ sessions: [
+      absent, { ...makeSession('unknown'), status: 'future-state' },
+      makeSession('no-close', { status: 'closed' })
+    ] })));
+    await importMerge(backup);
+    expect((await db.sessions.get('absent'))?.status).toBeUndefined();
+    expect((await db.sessions.get('unknown'))?.status).toBe('future-state');
+    expect((await db.sessions.get('no-close'))?.closedAt).toBeUndefined();
+    expect(await db.outbox.count()).toBe(3);
   });
 
   it('商品按 updatedAt 新者胜；相同或更旧不写', async () => {

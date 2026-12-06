@@ -586,6 +586,7 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
       ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
     ]
   );
+  await refreshClosedSummariesAfterOrderChange(lines);
   return order;
 }
 
@@ -618,6 +619,7 @@ export async function updateRecord(id: string, input: RecordInput): Promise<Sale
     },
     items
   );
+  await refreshClosedSummariesAfterOrderChange([...oldLines, ...lines]);
   return updated;
 }
 
@@ -645,41 +647,46 @@ export async function deleteRecord(id: string): Promise<void> {
     },
     items
   );
+  await refreshClosedSummariesAfterOrderChange(lines);
 }
 
 /** 撤销补记：删除已结账场次里的补记单，补记计数 −1，重算快照 */
 export async function undoPatchedRecord(id: string): Promise<void> {
-  const order = await db.orders.get(id);
-  if (!order?.sessionId) return;
-  const session = await db.sessions.get(order.sessionId);
-  if (!session || session.status !== 'closed') {
-    await deleteRecord(id);
-    return;
-  }
-  const lines = await db.lines.where('orderId').equals(id).toArray();
-  const ledger = await loadLedger();
-  const nextOrders = ledger.orders.filter((o) => o.id !== id);
-  const nextLines = ledger.lines.filter((l) => l.orderId !== id);
-  const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-  const nextSession: Session = {
-    ...session,
-    patchedCount: Math.max(0, session.patchedCount - 1),
-    summary,
-    updatedAt: nowIso()
-  };
+  let lines: SaleLine[] = [];
+  let sessionId: string | undefined;
+  const items: OutboxItem[] = [];
   await writeWithOutbox(
-    [db.sessions, db.orders, db.lines],
+    [db.sessions, db.orders, db.lines, db.batches],
     async () => {
+      const order = await db.orders.get(id);
+      if (!order?.sessionId) return;
+      const session = await db.sessions.get(order.sessionId);
+      // Keep the existing caller capability contract; no inferred patch identity guard.
+      if (!session || session.status !== 'closed') {
+        if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
+        lines = await db.lines.where('orderId').equals(id).toArray();
+        await db.lines.where('orderId').equals(id).delete();
+        await db.orders.delete(id);
+        items.push({ kind: 'order', recordId: id, op: 'delete' },
+          ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })));
+        return;
+      }
+      sessionId = session.id;
+      lines = await db.lines.where('orderId').equals(id).toArray();
+      const ledger = await loadLedger();
+      const summary = summarize(session.id, ledger.orders.filter((o) => o.id !== id),
+        ledger.lines.filter((l) => l.orderId !== id), ledger.batches);
       await db.lines.where('orderId').equals(id).delete();
       await db.orders.delete(id);
-      await db.sessions.put(nextSession);
+      await db.sessions.put({ ...session, patchedCount: Math.max(0, (session.patchedCount ?? 0) - 1),
+        summary, updatedAt: nowIso() });
+      items.push({ kind: 'order', recordId: id, op: 'delete' },
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
+        { kind: 'session', recordId: session.id });
     },
-    [
-      { kind: 'order', recordId: id, op: 'delete' },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
-      { kind: 'session', recordId: session.id }
-    ]
+    items
   );
+  await refreshClosedSummariesAfterOrderChange(lines, sessionId);
 }
 
 /** 收摊结账：算快照 → 标记 closed；不删任何单 */
@@ -747,7 +754,7 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
       const nextOrders = [...ledger.orders, order];
       const nextLines = [...ledger.lines, ...lines];
       const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-      const nextSession: Session = { ...session, patchedCount: session.patchedCount + 1, summary, updatedAt: createdAt };
+      const nextSession: Session = { ...session, patchedCount: (session.patchedCount ?? 0) + 1, summary, updatedAt: createdAt };
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
       await db.sessions.put(nextSession);
@@ -758,6 +765,7 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
       { kind: 'session', recordId: input.sessionId }
     ]
   );
+  await refreshClosedSummariesAfterOrderChange(lines, input.sessionId);
   return order;
 }
 
@@ -789,28 +797,47 @@ export async function refreshSessionSummary(sessionId: string): Promise<SessionS
 async function writeClosedSummaries(sessionIds: string[]): Promise<number> {
   const ids = [...new Set(sessionIds)];
   if (ids.length === 0) return 0;
-  const rows = await db.sessions.bulkGet(ids);
-  const targets = rows.filter((s): s is Session => s?.status === 'closed');
-  if (targets.length === 0) return 0;
-
-  const { orders, lines, batches } = await loadLedger();
-  const fifo = fifoAllocate(batches, orders, lines);
-  // 先比较规范化后的完整汇总；只改键顺序不算变化。未变场次连 updatedAt / outbox 都不能碰。
-  const changed = targets.flatMap((session) => {
-    const summary = sessionReport(session.id, orders, lines, fifo);
-    return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
+  let written = 0;
+  await assertWritable();
+  // Re-read target status AND the entire FIFO source ledger in the committing transaction.
+  // Best-effort may omit a failed secondary repair, but must never resurrect a concurrently reopened session.
+  await db.transaction('rw', [db.sessions, db.orders, db.lines, db.batches, db.outbox, db.syncMeta], async () => {
+    await assertWritable();
+    const [rows, { orders, lines, batches }] = await Promise.all([
+      db.sessions.bulkGet(ids), loadLedger()
+    ]);
+    const targets = rows.filter((s): s is Session => s?.status === 'closed');
+    if (targets.length === 0) return;
+    const fifo = fifoAllocate(batches, orders, lines);
+    // Re-compare within the same readwrite transaction; unchanged rows do not touch updatedAt/outbox.
+    const changed = targets.flatMap((session) => {
+      const summary = sessionReport(session.id, orders, lines, fifo);
+      return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
+    });
+    if (changed.length === 0) return;
+    const at = nowIso();
+    const next: Session[] = changed.map(({ session, summary }) => ({ ...session, summary, updatedAt: at }));
+    await db.sessions.bulkPut(next);
+    await enqueueInTx(next.map((s) => ({ kind: 'session' as const, recordId: s.id })));
+    written = next.length;
   });
-  if (changed.length === 0) return 0;
-  const at = nowIso();
-  const next: Session[] = changed.map(({ session, summary }) => ({ ...session, summary, updatedAt: at }));
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.bulkPut(next);
-    },
-    next.map((s) => ({ kind: 'session' as const, recordId: s.id }))
-  );
-  return next.length;
+  if (written > 0) syncWanted();
+  return written;
+}
+
+/** 订单变更可重排同商品的所有后续 FIFO；不能只刷新订单所属场次。
+ * 不使用场次日期截断（异设备时钟/补录可能交错），写回仍按完整汇总比较避免无效更新。
+ * 主订单与 outbox 已提交；派生快照沿用 best-effort，不改变业务成功语义。
+ */
+async function refreshClosedSummariesAfterOrderChange(lines: readonly SaleLine[], ownSessionId?: string): Promise<void> {
+  await bestEffortSnapshot('订单变更后重算场次快照', async () => {
+    const ids = new Set<string>(ownSessionId ? [ownSessionId] : []);
+    for (const productId of new Set(lines.map((line) => line.productId))) {
+      const ledger = await loadProductLedger(productId);
+      for (const order of ledger.orders) if (order.sessionId) ids.add(order.sessionId);
+    }
+    await writeClosedSummaries([...ids]);
+  });
 }
 
 /**
@@ -1020,7 +1047,9 @@ export async function voidOrder(id: string): Promise<void> {
     },
     [{ kind: 'order', recordId: id }]
   );
-  await bestEffortSnapshot('作废订单后重算场次快照', () => refreshClosedSessionSummary(o.sessionId));
+  await bestEffortSnapshot('订单变更后读取受影响明细', async () => {
+    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), o.sessionId);
+  });
 }
 
 /** 撤销作废：与 voidOrder 同口径（先落库入队，快照重算 best-effort） */
@@ -1036,7 +1065,9 @@ export async function restoreOrder(id: string): Promise<void> {
     },
     [{ kind: 'order', recordId: id }]
   );
-  await bestEffortSnapshot('恢复订单后重算场次快照', () => refreshClosedSessionSummary(o.sessionId));
+  await bestEffortSnapshot('订单变更后读取受影响明细', async () => {
+    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), o.sessionId);
+  });
 }
 
 /* ------------------------------------------------------------------ 调整 */
@@ -1045,6 +1076,8 @@ export async function createAdjustment(
   input: { productId: string; qtyBase: number; type: AdjustType; reason?: string },
   deviceId: string
 ): Promise<Adjustment> {
+  // 调整有独立的符号与类型语义，保留零与 Math.round；只拒绝会污染库存的非有限数。
+  if (!Number.isFinite(input.qtyBase)) throw new RecordError('INVALID_QTY', '调整数量要填个有限数字');
   const createdAt = nowIso();
   const a: Adjustment = {
     id: uuid(),

@@ -5,6 +5,7 @@
 import { db } from './db';
 import { enqueueInTx, SKIP_SETTINGS, syncWanted, type OutboxItem } from './outbox';
 import { canonicalJson } from './canonical';
+import { fifoAllocate, isBatchEffectiveAt, sessionReport } from './calc';
 import { restoreLocalBackup, type RecoveryResult } from './dataRecovery';
 import { assertWritable } from './syncControl';
 import type { AppData, Product, Session } from './types';
@@ -187,6 +188,35 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
       }
       if (toPutSessions.length) await db.sessions.bulkPut(toPutSessions);
       changed.push(...toPutSessions.map((row) => ({ kind: 'session' as const, recordId: row.id })));
+
+      // 流水仍只增不改；快照是并集的派生值，不能继续沿用某一份备份的成本。
+      // 在当前导入事务内共享一次 FIFO，失败与流水/outbox 一起回滚。
+      if (batches.length || orders.length || lines.length) {
+        const [allOrders, allLines, allBatches, closed] = await Promise.all([
+          db.orders.toArray(), db.lines.toArray(), db.batches.toArray(),
+          db.sessions.where('status').equals('closed').toArray()
+        ]);
+        const products = new Set([
+          ...batches.filter((batch) => batch.origin !== 'opening').map((batch) => batch.productId),
+          ...lines.map((line) => line.productId),
+          ...allLines.filter((line) => orders.some((order) => order.id === line.orderId)).map((line) => line.productId)
+        ]);
+        const openings = batches.filter((batch) => batch.origin === 'opening');
+        const affected = new Set(orders.map((order) => order.sessionId));
+        for (const line of allLines) {
+          const order = allOrders.find((row) => row.id === line.orderId);
+          if (order && (products.has(line.productId) || openings.some((batch) =>
+            batch.productId === line.productId && isBatchEffectiveAt(batch, order.createdAt)))) affected.add(order.sessionId);
+        }
+        const fifo = fifoAllocate(allBatches, allOrders, allLines);
+        for (const session of closed) {
+          if (!affected.has(session.id)) continue;
+          const summary = sessionReport(session.id, allOrders, allLines, fifo);
+          if (canonicalJson(summary) === canonicalJson(session.summary)) continue;
+          await db.sessions.put({ ...session, summary, updatedAt: nowIso() });
+          changed.push({ kind: 'session', recordId: session.id });
+        }
+      }
 
       // 设置沿用本机身份保护，并与发件箱的本机诊断过滤规则一致。
       const skip = new Set<string>([...LOCAL_IDENTITY_KEYS, ...SKIP_SETTINGS]);
