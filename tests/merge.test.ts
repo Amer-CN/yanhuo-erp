@@ -77,17 +77,42 @@ describe('importMerge', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
-  it('追加新 line ID 不覆盖已有订单 manifest：保留原始 append-only 边界待策略决定', async () => {
-    await db.orders.put(makeOrder('existing', 1000, 's1', { lineIds: ['old'] }));
-    await db.lines.put(makeLine('old', 'existing', 'p1', 1, 1000));
-    await importMerge(parseBackup(JSON.stringify(makeBackup({
-      orders: [makeOrder('existing', 500, 's1', { lineIds: ['new'] })],
-      lines: [makeLine('new', 'existing', 'p1', 1, 500)]
-    }))));
-    expect((await db.orders.get('existing'))?.lineIds).toEqual(['old']);
-    expect((await db.lines.where('orderId').equals('existing').toArray()).map((row) => row.id).sort()).toEqual(['new', 'old']);
-    expect(await db.outbox.get('line:new')).toMatchObject({ op: 'upsert' });
-    expect(await db.outbox.get('order:existing')).toBeUndefined();
+  it.each(['variant', 'wrong-total', 'wrong-manifest', 'foreign-id', 'new-parent-collision', 'missing-parent', 'partial-repair', 'duplicate-manifest'] as const)(
+    '不兼容订单并集 %s 原子拒绝，保留所有本机数据与 outbox', async (shape) => {
+      await db.orders.put(makeOrder('existing', 1000, 's1', { lineIds: ['old'] }));
+      await db.lines.put(makeLine('old', 'existing', 'p1', 1, 1000));
+      await db.outbox.put({ id: 'order:existing', kind: 'order', recordId: 'existing', op: 'upsert', queuedAt: 1 });
+      let incoming = makeBackup({ products: [makeProduct('new-product')], batches: [makeBatch('new-batch', 'p1', 1, 100)] });
+      if (shape === 'variant') incoming.data = { ...incoming.data, orders: [makeOrder('existing', 500, 's1', { lineIds: ['new'] })], lines: [makeLine('new', 'existing', 'p1', 1, 500)] };
+      if (shape === 'wrong-total') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 1000)], lines: [makeLine('new', 'new-order', 'p1', 1, 500)] };
+      if (shape === 'wrong-manifest') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 500, 's1', { lineIds: ['missing'] })], lines: [makeLine('new', 'new-order', 'p1', 1, 500)] };
+      if (shape === 'foreign-id') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 1000, 's1', { lineIds: ['old'] })], lines: [makeLine('old', 'new-order', 'p1', 1, 1000)] };
+      if (shape === 'new-parent-collision') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 500)], lines: [makeLine('old', 'new-order', 'p1', 1, 500)] };
+      if (shape === 'missing-parent') incoming.data.lines = [makeLine('orphan', 'absent', 'p1', 1, 500)];
+      if (shape === 'partial-repair') {
+        await db.orders.put(makeOrder('repair', 1500, 's1', { lineIds: ['one', 'two'] }));
+        incoming.data.lines = [makeLine('one', 'repair', 'p1', 1, 500)];
+      }
+      if (shape === 'duplicate-manifest') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 500, 's1', { lineIds: ['new', 'new'] })], lines: [makeLine('new', 'new-order', 'p1', 1, 500)] };
+      const before = { data: (await exportBackup(DEVICE)).data, outbox: await db.outbox.toArray() };
+      await expect(importMerge(parseBackup(JSON.stringify(incoming)))).rejects.toThrow('订单明细不一致');
+      expect({ data: (await exportBackup(DEVICE)).data, outbox: await db.outbox.toArray() }).toEqual(before);
+    }
+  );
+
+  it.each([true, false])('兼容缺行修复保留既有 header，manifest 存在=%s；重复导入无变化', async (manifest) => {
+    const header = makeOrder('repair', 1500, 's1', manifest ? { lineIds: ['old', 'missing'] } : {});
+    await db.orders.put(header);
+    await db.lines.put(makeLine('old', 'repair', 'p1', 1, 1000));
+    const backup = makeBackup({ orders: [makeOrder('repair', 9999)], lines: [makeLine('missing', 'repair', 'p1', 1, 500)] });
+    const result = await importMerge(backup);
+    expect(result.ordersAdded).toBe(0);
+    expect(result.linesAdded).toBe(1);
+    expect(await db.orders.get('repair')).toEqual(header);
+    expect((await db.lines.where('orderId').equals('repair').toArray()).map((row) => row.id).sort()).toEqual(['missing', 'old']);
+    await db.outbox.clear();
+    await importMerge(backup);
+    expect(await db.outbox.count()).toBe(0);
   });
   it('流水只增：同 id 订单/明细/批次不覆盖，新 id 才追加', async () => {
     await db.orders.put(makeOrder('o1', 1000));

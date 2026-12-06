@@ -100,6 +100,11 @@ describe('saveRecord', () => {
 });
 
 describe('updateRecord / deleteRecord', () => {
+  it('删除本机不存在的订单保持 no-op，不制造远端 tombstone', async () => {
+    await deleteRecord('absent-local');
+    expect(await db.orders.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+  });
   it('编辑整组替换明细，旧 line 入队 delete，totalFen 重算', async () => {
     const order = await saveRecord(input([line(1800)]));
     const oldLines = await db.lines.where('orderId').equals(order.id).toArray();
@@ -135,6 +140,59 @@ describe('updateRecord / deleteRecord', () => {
 });
 
 describe('voidOrder / restoreOrder', () => {
+  it.each(['void', 'restore'] as const)('%s 保留在提交前竞争编辑写入的新金额、备注与明细清单', async (action) => {
+    const order = await saveRecord(input([line(1000)]));
+    if (action === 'restore') await voidOrder(order.id);
+    const original = db.transaction.bind(db);
+    let calls = 0;
+    let edited: Awaited<ReturnType<typeof updateRecord>> | undefined;
+    const spy = vi.spyOn(db, 'transaction').mockImplementation((...args) => {
+      if (++calls === 2) {
+        spy.mockRestore();
+        return Dexie.Promise.resolve(updateRecord(order.id, input([line(2300)], { note: 'newer edit' })))
+          .then((result) => { edited = result; return Reflect.apply(original, db, args); });
+      }
+      return Reflect.apply(original, db, args);
+    });
+    await (action === 'void' ? voidOrder(order.id) : restoreOrder(order.id));
+    const current = await db.orders.get(order.id);
+    expect(edited).toBeDefined();
+    expect(current).toMatchObject({ totalFen: 2300, note: 'newer edit', lineIds: edited!.lineIds });
+    expect(current?.voided).toBe(action === 'void' ? true : undefined);
+    expect((await db.lines.where('orderId').equals(order.id).toArray()).map((row) => row.id)).toEqual(current?.lineIds);
+  });
+
+  it.each(['void', 'restore'] as const)('%s 次生明细读取失败仍报告主订单提交成功', async (action) => {
+    const order = await saveRecord(input([line(1000)]));
+    if (action === 'restore') await voidOrder(order.id);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const spy = vi.spyOn(db.lines, 'where').mockImplementation(() => {
+      throw new Error('secondary line read failed');
+    });
+    try { await expect(action === 'void' ? voidOrder(order.id) : restoreOrder(order.id)).resolves.toBeUndefined(); }
+    finally { spy.mockRestore(); warn.mockRestore(); }
+    expect((await db.orders.get(order.id))?.voided).toBe(action === 'void' ? true : undefined);
+    expect(await db.outbox.get(`order:${order.id}`)).toMatchObject({ op: 'upsert' });
+  });
+
+  it.each(['void', 'restore'] as const)('%s 入队失败回滚最新订单与标志', async (action) => {
+    const order = await saveRecord(input([line(1000)]));
+    if (action === 'restore') await voidOrder(order.id);
+    await db.outbox.clear();
+    const before = await db.orders.get(order.id);
+    const fail = () => { throw new Error('flag enqueue failed'); };
+    db.outbox.hook('creating', fail);
+    try { await expect(action === 'void' ? voidOrder(order.id) : restoreOrder(order.id)).rejects.toThrow('flag enqueue failed'); }
+    finally { db.outbox.hook('creating').unsubscribe(fail); }
+    expect(await db.orders.get(order.id)).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it.each(['void', 'restore'] as const)('%s 丢失的订单不创建发件箱残留', async (action) => {
+    await (action === 'void' ? voidOrder('missing') : restoreOrder('missing'));
+    expect(await db.orders.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+  });
   it('作废/恢复切换 voided，库存与报表随之变化', async () => {
     await db.products.put(makeProduct('p1'));
     await db.batches.put(makeBatch('b1', 'p1', 10, 100));

@@ -91,3 +91,26 @@ Additional Task2a classifications remain in its report. The bounded model uses `
 ## Files changed
 
 `formal/tla/InventoryFifo.tla`, its five finite cfgs, `InventoryFifoUndoConcurrency.tla` and its finite fixed cfg, selected Task2b TLC logs/JSON metadata, `src/db/repo.ts`, `src/db/merge.ts`, `tests/repo.test.ts`, `tests/merge.test.ts`, and new `tests/fifo-exhaustive.test.ts`. No subagents/reviewers were used.
+
+
+## Review fix round 1 (base 5206879)
+
+Read `task-2b-review.md`; addressed both Important findings under the controller's explicit refusal-policy ruling. These later results supersede the original manifest-gap deferral above; patch identity and best-effort durability remain separate residual concerns.
+
+### RED / GREEN evidence
+
+- `pnpm exec vitest run tests/repo.test.ts -t '竞争编辑|次生明细读取|丢失的订单'`: **2 failed / 4 passed** before the flag fix. Both void and restore replaced a competing actual `updateRecord`'s 2300-fen total, `newer edit` note and new lineIds with the earlier 1000-fen/undefined/old manifest. Tests interpose the real editor before the flag write transaction is created (after its readonly assert). `setOrderVoided` now re-reads current order and changes only voided/updatedAt under the same orders/outbox/syncMeta readwrite transaction. The 6 cases passed after the change. Missing void/restore targets create no queue residue. Additional enqueue-failure cases verify exact order rollback and empty outbox.
+- Secondary-read failures were already protected in base 5206879's best-effort closure: real void/restore + injected `db.lines.where` failure resolve successfully with committed flag and order outbox retained. That safety regression is now explicit, not inferred; no unguarded post-commit read is introduced. Existing summary-write failure regression remains green.
+- `pnpm exec vitest run tests/repo.test.ts -t '删除本机不存在'`: **1 failed** (outbox count 1 instead of 0), confirming Task2a's incidental missing-ID delete tombstone. Restored absent `deleteRecord` no-op inside its transaction; no implicit authorization to delete remote-only rows.
+- `pnpm exec vitest run tests/merge.test.ts -t '不兼容订单并集|兼容缺行'`: **6 failed / 2 passed** before aggregate validation. Incompatible same-order variant, mismatched total, mismatched manifest, foreign child ID, new-parent UUID collision and orphan child all resolved instead of rejecting. The real parser/importer path now validates the actual post-addOnly aggregate within its encompassing transaction, after all UUID skips. Every newly created parent and every parent receiving a novel child must exist, contain at least one child, have finite total/child sum and equal total; if lineIds is present it must be a unique exact set of resulting owned child IDs. Failure aborts products/batches/orders/lines/session changes and outbox together. Existing IDs are never overwritten to reconcile variants; missing children are never invented.
+- Explicit refusal message: `订单明细不一致（<orderId>），未合并任何数据。请核对完整订单备份后重试；本机原数据已保留。` Recovery guidance is to obtain/check a complete consistent backup and retry, not to discard local data or silently rewrite its header.
+- Compatible repair tests with and without declared lineIds preserve the original header (even if incoming same-ID header differs), append only demonstrably matching missing children, and become idempotent on second import. Additional partial-repair and duplicate-manifest cases reject atomically. All refusal tests compare the entire seven-table before-state and outbox, including unrelated incoming product/batch rollback.
+
+### Verification and proof boundary
+
+- Focused required suite + Task2a concurrency suite: **6 files / 161 tests passed**.
+- Latest direct repo/merge/concurrency run: **3 files / 114 tests passed**.
+- Full suite: **31 files / 466 tests passed**; existing expected fault-injection diagnostics remain.
+- Build: TypeScript + Vite/PWA passed after correcting a test-only overloaded Dexie spy typing error (initial build caught TS2345; final spy fails directly at the secondary read boundary).
+- FIFO allocation and formal modules/configs were unchanged; reuse the previously completed six-model matrix. No TLC rerun or new formal claim is made for flag/import validation; these contracts are established by actual repository/import tests, not by the FIFO model.
+- Source changes are only repo.ts and merge.ts; tests only repo.test.ts and merge.test.ts, plus this report. No sync/UI/schema/dependency/SQL/production/network changes.

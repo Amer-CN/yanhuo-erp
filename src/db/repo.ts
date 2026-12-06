@@ -631,10 +631,7 @@ export async function deleteRecord(id: string): Promise<void> {
     [db.sessions, db.orders, db.lines],
     async () => {
       const order = await db.orders.get(id);
-      if (!order) {
-        items.push({ kind: 'order', recordId: id, op: 'delete' });
-        return;
-      }
+      if (!order) return;
       const session = order.sessionId ? await db.sessions.get(order.sessionId) : undefined;
       if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
       lines = await db.lines.where('orderId').equals(id).toArray();
@@ -1038,35 +1035,35 @@ export async function migrateSessions(): Promise<number> {
  * 重算口径是 O(全库明细)（见 refreshSessionSummary 注释），留给性能批次统一处理。
  */
 export async function voidOrder(id: string): Promise<void> {
-  const o = await db.orders.get(id);
-  if (!o) return;
-  await writeWithOutbox(
-    [db.orders],
-    async () => {
-      await db.orders.put({ ...o, voided: true, updatedAt: nowIso() });
-    },
-    [{ kind: 'order', recordId: id }]
-  );
-  await bestEffortSnapshot('订单变更后读取受影响明细', async () => {
-    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), o.sessionId);
-  });
+  await setOrderVoided(id, true);
 }
 
 /** 撤销作废：与 voidOrder 同口径（先落库入队，快照重算 best-effort） */
 export async function restoreOrder(id: string): Promise<void> {
-  const o = await db.orders.get(id);
-  if (!o) return;
-  const next = { ...o, updatedAt: nowIso() };
-  delete next.voided;
-  await writeWithOutbox(
-    [db.orders],
-    async () => {
-      await db.orders.put(next);
-    },
-    [{ kind: 'order', recordId: id }]
-  );
+  await setOrderVoided(id, false);
+}
+
+async function setOrderVoided(id: string, voided: boolean): Promise<void> {
+  let changed = false;
+  let sessionId: string | undefined;
+  const items: OutboxItem[] = [];
+  await writeWithOutbox([db.orders], async () => {
+    // Apply only the flag to the current row under the same lock as edits and outbox.
+    const current = await db.orders.get(id);
+    if (!current) return;
+    const next = { ...current, updatedAt: nowIso() };
+    if (voided) next.voided = true;
+    else delete next.voided;
+    await db.orders.put(next);
+    sessionId = current.sessionId;
+    changed = true;
+    items.push({ kind: 'order', recordId: id });
+  }, items);
+  if (!changed) return;
+  // All secondary reads are inside best-effort: committed primary flags must not
+  // be reported as failed when the derived refresh cannot read or write storage.
   await bestEffortSnapshot('订单变更后读取受影响明细', async () => {
-    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), o.sessionId);
+    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), sessionId);
   });
 }
 

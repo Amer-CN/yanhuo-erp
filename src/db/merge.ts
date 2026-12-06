@@ -158,6 +158,22 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
       const batches = await addOnly(db.batches, data.batches ?? []);
       const orders = await addOnly(db.orders, data.orders ?? []);
       const lines = await addOnly(db.lines, data.lines ?? []);
+      // Validate the actual append-only result, including UUIDs skipped because they
+      // already exist. Existing headers stay immutable; only demonstrably complete
+      // missing-child repairs may be added to them. Failure rolls back the whole import.
+      const affectedOrderIds = new Set([...orders.map((order) => order.id), ...lines.map((line) => line.orderId)]);
+      for (const orderId of affectedOrderIds) {
+        const header = await db.orders.get(orderId);
+        const children = await db.lines.where('orderId').equals(orderId).toArray();
+        const ids = new Set(children.map((line) => line.id));
+        const declared = header?.lineIds;
+        const sum = children.reduce((total, line) => total + line.amountFen, 0);
+        if (!header || children.length === 0 || !Number.isFinite(header.totalFen) || !Number.isFinite(sum) || sum !== header.totalFen ||
+          (declared !== undefined && (!Array.isArray(declared) || declared.length !== ids.size ||
+            new Set(declared).size !== declared.length || declared.some((id) => !ids.has(id))))) {
+          throw new Error(`订单明细不一致（${orderId}），未合并任何数据。请核对完整订单备份后重试；本机原数据已保留。`);
+        }
+      }
       const adjustments = await addOnly(db.adjustments, data.adjustments ?? []);
       result.batchesAdded = batches.length;
       result.ordersAdded = orders.length;
