@@ -1,4 +1,9 @@
 ---- MODULE BatchDelete ----
+\* sold means units consumed FROM THIS PRESENT BATCH, not all later sales.
+\* A sale after deletion may still commit as oversold product policy; it consumes
+\* zero units of this deleted batch and is represented by terminal stuttering.
+\* DeleteAtomic maps to deleteBatch's batches/orders/lines/outbox/syncMeta rw tx.
+\* Secondary best-effort summary refresh after commit is outside this invariant.
 EXTENDS Naturals
 CONSTANTS Qty, Atomic
 ASSUME Qty > 0

@@ -126,6 +126,33 @@ describe('repository transaction boundaries', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it.each(['save', 'update', 'delete', 'patch', 'batch-delete'] as const)(
+    '%s transaction restores business state when outbox creation fails', async (operation) => {
+      const order = await saveRecord(input());
+      const sessionId = order.sessionId!;
+      if (operation === 'patch') await closeSession(sessionId, '我');
+      await db.batches.put(makeBatch('unused', 'p2', 10, 20));
+      await db.outbox.clear();
+      const snapshot = async () => ({ sessions: await db.sessions.toArray(),
+        orders: await db.orders.toArray(), lines: await db.lines.toArray(), batches: await db.batches.toArray() });
+      const before = await snapshot();
+      const failEnqueue = () => { throw new Error('injected outbox failure'); };
+      db.outbox.hook('creating', failEnqueue);
+      try {
+        const action = operation === 'save' ? saveRecord(input(sessionId))
+          : operation === 'update' ? updateRecord(order.id, input(sessionId, 200))
+          : operation === 'delete' ? deleteRecord(order.id)
+          : operation === 'patch' ? addPatchedRecord({ ...input(sessionId, 200), sessionId })
+          : deleteBatch('unused');
+        await expect(action).rejects.toThrow('injected outbox failure');
+      } finally {
+        db.outbox.hook('creating').unsubscribe(failEnqueue);
+      }
+      expect(await snapshot()).toEqual(before);
+      expect(await db.outbox.count()).toBe(0);
+    }
+  );
+
   it('a deletion that commits first permits a later oversold sale (existing policy)', async () => {
     await db.batches.put(makeBatch('b1', 'p1', 10, 20));
     await deleteBatch('b1');

@@ -1,4 +1,7 @@
----- MODULE PatchConcurrency ----
+---- MODULE SessionClosePatchConcurrency ----
+\* Two accepted patch operations on one already-closed session; no undo, void,
+\* reopening, remote merge or best-effort secondary snapshot refresh in this domain.
+\* Each atomic action maps to addPatchedRecord's shared-store rw transaction.
 EXTENDS Naturals, FiniteSets
 CONSTANTS PatchIds, Atomic
 ASSUME Cardinality(PatchIds) = 2
