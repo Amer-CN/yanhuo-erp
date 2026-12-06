@@ -1,0 +1,63 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 114 and seed 1578311776781683133 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 14396] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\PatchConcurrency.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PatchConcurrency
+Starting... (2026-12-07 04:18:27)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 04:18:27.
+Error: Invariant InvLifetimeCount is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ persisted = {}
+/\ summary = {}
+/\ phase = [a1 |-> "idle", a2 |-> "idle"]
+/\ snapshotCount = [a1 |-> 0, a2 |-> 0]
+/\ snapshotPatches = [a1 |-> {}, a2 |-> {}]
+/\ patchedCount = 0
+
+State 2: <Read line 12, col 12 to line 16, col 57 of module PatchConcurrency>
+/\ persisted = {}
+/\ summary = {}
+/\ phase = [a1 |-> "read", a2 |-> "idle"]
+/\ snapshotCount = [a1 |-> 0, a2 |-> 0]
+/\ snapshotPatches = [a1 |-> {}, a2 |-> {}]
+/\ patchedCount = 0
+
+State 3: <Read line 12, col 12 to line 16, col 57 of module PatchConcurrency>
+/\ persisted = {}
+/\ summary = {}
+/\ phase = [a1 |-> "read", a2 |-> "read"]
+/\ snapshotCount = [a1 |-> 0, a2 |-> 0]
+/\ snapshotPatches = [a1 |-> {}, a2 |-> {}]
+/\ patchedCount = 0
+
+State 4: <Commit line 17, col 16 to line 22, col 58 of module PatchConcurrency>
+/\ persisted = {p1}
+/\ summary = {p1}
+/\ phase = [a1 |-> "idle", a2 |-> "read"]
+/\ snapshotCount = [a1 |-> 0, a2 |-> 0]
+/\ snapshotPatches = [a1 |-> {}, a2 |-> {}]
+/\ patchedCount = 1
+
+State 5: <Commit line 17, col 16 to line 22, col 58 of module PatchConcurrency>
+/\ persisted = {p1, p2}
+/\ summary = {p2}
+/\ phase = [a1 |-> "idle", a2 |-> "idle"]
+/\ snapshotCount = [a1 |-> 0, a2 |-> 0]
+/\ snapshotPatches = [a1 |-> {}, a2 |-> {}]
+/\ patchedCount = 1
+
+19 states generated, 16 distinct states found, 8 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 4 and the 95th percentile is 4).
+Finished in 00s at (2026-12-07 04:18:27)
+
+

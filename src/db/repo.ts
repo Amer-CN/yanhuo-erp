@@ -311,30 +311,32 @@ const BATCH_IN_USE_MSG =
 
 /** 删除进货批次；已经被 FIFO 扣过的批次不允许删（会不可逆改写历史成本） */
 export async function deleteBatch(id: string): Promise<void> {
-  const batch = await db.batches.get(id);
-  // 批次不存在时保持原行为（直接删 + 入队 delete），不新增错误分支
-  if (batch) {
-    // 判定「这批货是否被扣过」只重放该商品的批次与明细：
+  let batch: Batch | undefined;
+  // Read and guard against the ledger snapshot inside the same transaction as delete.
+  await writeWithOutbox(
+    [db.batches, db.orders, db.lines],
+    async () => {
+      batch = await db.batches.get(id);
+      if (!batch) {
+        await db.batches.delete(id);
+        return;
+      }
+      // 判定「这批货是否被扣过」只重放该商品的批次与明细：
     // fifoAllocate 内部按 productId 独立排队（byProduct / queueIdx / 兜底均价都按商品分组），
     // 所以单商品口径的 batchRemaining 与三张全表重放等价，代价从 O(全库明细) 降到 O(该商品明细)。
-    const local = await loadProductLedger(batch.productId);
-    const { batchRemaining } = fifoAllocate(local.batches, local.orders, local.lines);
-    if ((batchRemaining.get(id) ?? 0) < batch.qtyBase) {
-      throw new RecordError('BATCH_IN_USE', BATCH_IN_USE_MSG);
-    }
-  }
-  await writeWithOutbox(
-    [db.batches],
-    async () => {
+      const local = await loadProductLedger(batch.productId);
+      const { batchRemaining } = fifoAllocate(local.batches, local.orders, local.lines);
+      if ((batchRemaining.get(id) ?? 0) < batch.qtyBase) throw new RecordError('BATCH_IN_USE', BATCH_IN_USE_MSG);
       await db.batches.delete(id);
     },
     [{ kind: 'batch', recordId: id, op: 'delete' }]
   );
   // 兜底均价按该商品全部批次加权，删批次理论上会改变超卖明细成本；
   // 正常情形（remaining === qtyBase）下该商品不可能有超卖明细，这里只是低成本兜底校验。
-  if (batch) {
-    await bestEffortSnapshot(`删除进货后重算场次快照（商品 ${batch.productId}）`, () =>
-      refreshClosedSummariesAfterBatchChange(batch.productId, false, -batch.qtyBase)
+  const deletedBatch = batch;
+  if (deletedBatch) {
+    await bestEffortSnapshot(`删除进货后重算场次快照（商品 ${deletedBatch.productId}）`, () =>
+      refreshClosedSummariesAfterBatchChange(deletedBatch.productId, false, -deletedBatch.qtyBase)
     );
   }
 }
@@ -377,27 +379,28 @@ export async function getOpenSession(deviceId: string): Promise<Session | undefi
 
 /** 取本机 open 场次；没有就开一场（第一笔记账时调用） */
 export async function ensureOpenSession(deviceId: string, operator: string): Promise<Session> {
-  const existing = await getOpenSession(deviceId);
-  if (existing) return existing;
-
-  const now = nowIso();
-  const session: Session = {
-    id: uuid(),
-    deviceId,
-    startedAt: now,
-    status: 'open',
-    openedBy: operator,
-    patchedCount: 0,
-    updatedAt: now
-  };
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.put(session);
-    },
-    [{ kind: 'session', recordId: session.id }]
-  );
-  return session;
+  await assertWritable();
+  let result!: Session;
+  let created = false;
+  await db.transaction('rw', [db.sessions, db.outbox, db.syncMeta], async () => {
+    await assertWritable();
+    const rows = await db.sessions.where('status').equals('open').toArray();
+    const existing = pickOpenSession(rows, deviceId);
+    if (existing) {
+      result = existing;
+      return;
+    }
+    const now = nowIso();
+    result = {
+      id: uuid(), deviceId, startedAt: now, status: 'open', openedBy: operator,
+      patchedCount: 0, updatedAt: now
+    };
+    await db.sessions.put(result);
+    await enqueueInTx([{ kind: 'session', recordId: result.id }]);
+    created = true;
+  });
+  if (created) syncWanted();
+  return result;
 }
 
 export async function getSession(id: string): Promise<Session | undefined> {
@@ -570,8 +573,11 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
   });
 
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const current = await db.sessions.get(session.id);
+      if (!current) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+      if (current.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
     },
@@ -585,62 +591,59 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
 
 /** 编辑进行中的单（仅本场 open）。明细整组替换。 */
 export async function updateRecord(id: string, input: RecordInput): Promise<SalesOrder> {
-  const old = await db.orders.get(id);
-  if (!old) throw new RecordError('SESSION_NOT_FOUND', '这单找不到了，刷新看看');
-  const session = old.sessionId ? await db.sessions.get(old.sessionId) : undefined;
-  if (!session || session.status !== 'open') {
-    throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
-  }
-
-  const oldLines = await db.lines.where('orderId').equals(id).toArray();
+  let updated!: SalesOrder;
+  let oldLines: SaleLine[] = [];
+  const items: OutboxItem[] = [];
   const at = nowIso();
   const lines = buildLines(id, input.lines, at);
   const totalFen = lines.reduce((s, l) => s + l.amountFen, 0);
-  const order: SalesOrder = {
-    ...old,
-    operator: input.operator || old.operator,
-    payMethod: input.payMethod,
-    totalFen,
-    note: input.note?.trim() || undefined,
-    updatedAt: at,
-    lineIds: lines.map((line) => line.id)
-  };
-
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const old = await db.orders.get(id);
+      if (!old) throw new RecordError('SESSION_NOT_FOUND', '这单找不到了，刷新看看');
+      const session = old.sessionId ? await db.sessions.get(old.sessionId) : undefined;
+      if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
+      oldLines = await db.lines.where('orderId').equals(id).toArray();
+      items.push(
+        { kind: 'order', recordId: id },
+        ...oldLines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
+      );
+      updated = { ...old, operator: input.operator || old.operator, payMethod: input.payMethod,
+        totalFen, note: input.note?.trim() || undefined, updatedAt: at, lineIds: lines.map((line) => line.id) };
       await db.lines.where('orderId').equals(id).delete();
-      await db.orders.put(order);
+      await db.orders.put(updated);
       await db.lines.bulkPut(lines);
     },
-    [
-      { kind: 'order', recordId: id },
-      ...oldLines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
-    ]
+    items
   );
-  return order;
+  return updated;
 }
 
 /** 删除进行中的单（仅本场 open）。已结账场次只能补记/作废。 */
 export async function deleteRecord(id: string): Promise<void> {
-  const order = await db.orders.get(id);
-  if (!order) return;
-  const session = order.sessionId ? await db.sessions.get(order.sessionId) : undefined;
-  if (!session || session.status !== 'open') {
-    throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
-  }
-  const lines = await db.lines.where('orderId').equals(id).toArray();
+  let lines: SaleLine[] = [];
+  const items: OutboxItem[] = [];
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const order = await db.orders.get(id);
+      if (!order) {
+        items.push({ kind: 'order', recordId: id, op: 'delete' });
+        return;
+      }
+      const session = order.sessionId ? await db.sessions.get(order.sessionId) : undefined;
+      if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
+      lines = await db.lines.where('orderId').equals(id).toArray();
+      items.push(
+        { kind: 'order', recordId: id, op: 'delete' },
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const }))
+      );
       await db.lines.where('orderId').equals(id).delete();
       await db.orders.delete(id);
     },
-    [
-      { kind: 'order', recordId: id, op: 'delete' },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const }))
-    ]
+    items
   );
 }
 
@@ -681,30 +684,21 @@ export async function undoPatchedRecord(id: string): Promise<void> {
 
 /** 收摊结账：算快照 → 标记 closed；不删任何单 */
 export async function closeSession(sessionId: string, operator: string): Promise<Session> {
-  const session = await db.sessions.get(sessionId);
-  if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
-  if (session.status === 'closed') {
-    throw new RecordError('ALREADY_CLOSED', '这一场已经结过账了');
-  }
-
-  const { orders, lines, batches } = await loadLedger();
-  const summary = summarize(sessionId, orders, lines, batches);
-
-  const next: Session = {
-    ...session,
-    status: 'closed',
-    closedAt: nowIso(),
-    closedBy: operator,
-    summary,
-    updatedAt: nowIso()
-  };
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.put(next);
-    },
-    [{ kind: 'session', recordId: sessionId }]
-  );
+  await assertWritable();
+  let next!: Session;
+  await db.transaction('rw', [db.sessions, db.orders, db.lines, db.batches, db.outbox, db.syncMeta], async () => {
+    await assertWritable();
+    const session = await db.sessions.get(sessionId);
+    if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+    if (session.status === 'closed') throw new RecordError('ALREADY_CLOSED', '这一场已经结过账了');
+    const { orders, lines, batches } = await loadLedger();
+    const summary = summarize(sessionId, orders, lines, batches);
+    const closedAt = nowIso();
+    next = { ...session, status: 'closed', closedAt, closedBy: operator, summary, updatedAt: closedAt };
+    await db.sessions.put(next);
+    await enqueueInTx([{ kind: 'session', recordId: sessionId }]);
+  });
+  syncWanted();
   return next;
 }
 
@@ -735,40 +729,25 @@ export async function reopenSession(sessionId: string): Promise<Session> {
 
 /** 补记到已结账场次：写单 + patchedCount +1 + 重算快照 */
 export async function addPatchedRecord(input: RecordInput & { sessionId: string }): Promise<SalesOrder> {
-  const session = await db.sessions.get(input.sessionId);
-  if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
-  if (session.status !== 'closed') {
-    throw new RecordError('NOT_CLOSED', '这一场还在进行中，直接记一笔就行');
-  }
-
   const orderId = uuid();
   const createdAt = nowIso();
   const lines = buildLines(orderId, input.lines, createdAt);
   const order = buildOrder({
-    orderId,
-    deviceId: input.deviceId,
-    operator: input.operator,
-    createdAt,
-    payMethod: input.payMethod,
-    sessionId: session.id,
-    note: input.note,
-    lines
+    orderId, deviceId: input.deviceId, operator: input.operator, createdAt,
+    payMethod: input.payMethod, sessionId: input.sessionId, note: input.note, lines
   });
 
-  const ledger = await loadLedger();
-  const nextOrders = [...ledger.orders, order];
-  const nextLines = [...ledger.lines, ...lines];
-  const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-  const nextSession: Session = {
-    ...session,
-    patchedCount: session.patchedCount + 1,
-    summary,
-    updatedAt: createdAt
-  };
-
   await writeWithOutbox(
-    [db.sessions, db.orders, db.lines],
+    [db.sessions, db.orders, db.lines, db.batches],
     async () => {
+      const session = await db.sessions.get(input.sessionId);
+      if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+      if (session.status !== 'closed') throw new RecordError('NOT_CLOSED', '这一场还在进行中，直接记一笔就行');
+      const ledger = await loadLedger();
+      const nextOrders = [...ledger.orders, order];
+      const nextLines = [...ledger.lines, ...lines];
+      const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
+      const nextSession: Session = { ...session, patchedCount: session.patchedCount + 1, summary, updatedAt: createdAt };
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
       await db.sessions.put(nextSession);
@@ -776,7 +755,7 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
     [
       { kind: 'order', recordId: order.id },
       ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id })),
-      { kind: 'session', recordId: session.id }
+      { kind: 'session', recordId: input.sessionId }
     ]
   );
   return order;
