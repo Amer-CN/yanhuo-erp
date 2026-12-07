@@ -17,6 +17,16 @@ The runner rejects literal constant-FALSE state/action constraints and `CHECK_DE
 
 `*_buggy_coverage.cfg` files omit the deliberately false invariant and are coverage-only exploratory runs, never proofs of that invariant. Buggy invariant configurations should stop at their counterexample. No global deadlock switch or unbounded counter is used. `PatchIds` is finite; batch quantity is finite. Each fixed config's source-refinement status belongs to its task report; an abstract proposal alone is not product verification.
 
+## Full frozen matrix
+
+```powershell
+.\formal\tla\run-matrix.ps1 -Java $java -TlaJar $jar -ValidateOnly
+.\formal\tla\run-matrix.ps1 -Java $java -TlaJar $jar
+.\formal\tla\tests\test-matrix.ps1 -Java $java -TlaJar $jar
+```
+
+`matrix.json` registers every top-level config by model, purpose, expected invariant and required action coverage. The matrix refuses an empty, duplicate, missing/unregistered or unclassified case set, safety rows without invariant declarations, and exhaustive rows without required actions. It delegates each case to the runner, preserves each raw log/JSON, writes an aggregate summary and verifies SHA-256 of every declared model/config, single-config runner, matrix runner and manifest input before and after the run. A concurrent input change invalidates the matrix. Generated per-case metadata directories are not source artifacts. Six preflight self-tests cover both the complete inventory and injected registration defects.
+
 ## Runner self-tests
 
 Set `TLA_JAVA` and `TLA_JAR` to external tool paths and make the same JDK's `javac` and `jar` available on PATH, then run `tests/test-runner.ps1` in PowerShell 7. Each invocation keeps its generated evidence in a fresh UUID directory under results; it leaves older runs alone. Tests cover preflight rejection of disabled deadlock checks and constant-FALSE action constraints (with no Java metadata created), missing inputs, malformed TLA, wrong expected invariant, the existing but disabled DeleteCheck action, fixed exhaustive success, expected buggy counterexample, exhausted-patch deadlock/completion, and synthetic invariant-looking process output with runtime failure, truncation or the wrong exit code. The synthetic Java fixture is exclusively a runner boundary test and is never used as model evidence.
