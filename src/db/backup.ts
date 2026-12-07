@@ -172,7 +172,9 @@ export async function snapshotBeforeOpen(): Promise<SnapshotBeforeOpenResult> {
       settings: await readStore<Setting>(idb, 'settings')
     };
 
-    if (version >= SCHEMA_VERSION && !needsSessionMigration(data)) {
+    // Dexie 将逻辑版本乘 10 写入 IndexedDB（v7 → native70）；返回/快照仍保留原生版号。
+    const dexieVersion = version / 10;
+    if (dexieVersion >= SCHEMA_VERSION && !needsSessionMigration(data)) {
       return { created, version };
     }
 
