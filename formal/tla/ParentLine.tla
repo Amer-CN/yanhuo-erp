@@ -76,6 +76,35 @@ DrainLocalWins ==
   /\ pending' = pending \ {"a"}
   /\ UNCHANGED <<drainFailed, parent, live, manifest, total, conflict, diagnostic, hasMore>>
 
+\* One atomic page commit: the header's planned manifest is already consulted.
+SamePageHeaderForeign ==
+  /\ parent = "absent"
+  /\ parent' = "remoteIncomplete"
+  /\ manifest' = {"a"}
+  /\ total' = 5
+  /\ live' = {}
+  /\ pending' = pending \cup {"b"}
+  /\ hasMore' = TRUE
+  /\ UNCHANGED <<drainFailed, queued, conflict, diagnostic>>
+
+SamePageHeaderMember ==
+  /\ parent = "absent"
+  /\ parent' = "remoteComplete"
+  /\ manifest' = {"a"}
+  /\ total' = 5
+  /\ live' = {"a"}
+  /\ hasMore' = (pending # {})
+  /\ UNCHANGED <<drainFailed, pending, queued, conflict, diagnostic>>
+
+BuggySamePageForeign ==
+  /\ parent = "absent"
+  /\ parent' = "remoteIncomplete"
+  /\ manifest' = {"a"}
+  /\ total' = 5
+  /\ live' = {"b"}
+  /\ hasMore' = TRUE
+  /\ UNCHANGED <<drainFailed, pending, queued, conflict, diagnostic>>
+
 ArriveIncompleteHeader ==
   /\ parent \in {"absent", "remoteIncomplete"}
   /\ parent' = "remoteIncomplete"
@@ -87,6 +116,7 @@ ArriveIncompleteHeader ==
 
 DrainRemoteChild ==
   /\ parent = "remoteIncomplete"
+  /\ manifest = {"a", "b"}
   /\ "b" \in pending
   /\ live' = live \cup {"b"}
   /\ pending' = pending \ {"b"}
@@ -149,12 +179,13 @@ Settled ==
   /\ hasMore = FALSE
   /\ UNCHANGED vars
 
-Next == StageOrphan \/ CreateLocalQueued \/ MarkLocalDelete \/ FinishLocalDelete \/ ReceiveForeignChild \/
+Next == SamePageHeaderForeign \/ SamePageHeaderMember \/ StageOrphan \/ CreateLocalQueued \/ MarkLocalDelete \/ FinishLocalDelete \/ ReceiveForeignChild \/
         StageLocalConflict \/ DrainEnqueueFail \/ DrainLocalWins \/ ArriveIncompleteHeader \/ DrainRemoteChild \/ FinishRemoteTransfer \/
         RecordConflict \/ RefuseIncompatibleAdoption \/ AdoptCompatibleHeader \/ FinishRound \/ KeepUnresolvedVisible \/ Settled
 BuggyNext == Next \/ BuggyHeaderOnlyAdoption
 Spec == Init /\ [][Next]_vars
 BuggySpec == Init /\ [][BuggyNext]_vars
+SamePageBuggySpec == Init /\ [][Next \/ BuggySamePageForeign]_vars
 
 InvParentDomain == parent \in ParentStates
 InvBoundedRows == live \subseteq Lines /\ pending \subseteq Lines /\ queued \subseteq Lines \cup {"order"}
@@ -166,6 +197,6 @@ InvCompleteAggregate == parent = "remoteComplete" =>
 InvQueuedParentManifest == parent = "localQueued" => live \subseteq manifest
 InvMissingChildVisible == parent = "remoteIncomplete" => hasMore
 InvConflictEvidence == conflict \in BOOLEAN /\ (diagnostic => conflict)
-InvNoSilentForeignGraft == parent = "localQueued" => live \subseteq manifest
+InvNoSilentForeignGraft == parent \in {"localQueued", "remoteIncomplete"} => live \subseteq manifest
 
 ===============================================================

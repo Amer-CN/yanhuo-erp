@@ -1,6 +1,9 @@
 // B03：URL 真过滤的本机 fake fetch + fake-indexeddb，绝不访问真实 Supabase。
 import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import MorePage from '../src/ui/MorePage';
 import { AppDB, db, SCHEMA_VERSION } from '../src/db/db';
 import { adoptRemoteConflict, initialSyncPending, syncNow, type Kind } from '../src/db/sync';
 import { localDate } from '../src/db/util';
@@ -245,6 +248,40 @@ describe('跨页父子与持久待决', () => {
     expect(await db.remotePendingLines.get('foreign-line')).toBeUndefined();
   });
 
+  it('同页新主单 manifest 外明细必须待决，后续匹配主单才应用', async () => {
+    const header = { ...makeOrder('same-page', 500), lineIds: ['owned'] };
+    cloud = [remote('order', 'same-page', header, BASE), lineRow('foreign', 'same-page', BASE + 1)];
+
+    const first = await syncNow(CFG);
+
+    expect(await db.orders.get('same-page')).toEqual(header);
+    expect(await db.lines.count()).toBe(0);
+    expect(await db.remotePendingLines.get('foreign')).toMatchObject({ orderId: 'same-page', row: { record_id: 'foreign', deleted: false } });
+    expect(await db.outbox.count()).toBe(0);
+    expect(first).toMatchObject({ deferredLines: 1, hasMore: true });
+    expect(initialSyncPending()).toBe(true);
+
+    cloud = [remote('order', 'same-page', { ...header, lineIds: ['foreign'], updatedAt: '2026-11-05T10:00:00Z' }, BASE + 2)];
+    const recovered = await syncNow(CFG);
+    expect(await db.lines.get('foreign')).toMatchObject({ orderId: 'same-page', amountFen: 500 });
+    expect(await db.remotePendingLines.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+    expect(recovered.hasMore).toBe(false);
+    expect(initialSyncPending()).toBe(false);
+  });
+
+  it.each([false, true])('同页主单 manifest 内明细可直接应用（已有旧主单：%s）', async (hasOldHeader) => {
+    if (hasOldHeader) await db.orders.put({ ...makeOrder('same-page-member', 0), lineIds: [] });
+    cloud = [remote('order', 'same-page-member', { ...makeOrder('same-page-member', 500), lineIds: ['owned'], updatedAt: '2026-11-05T10:00:00Z' }, BASE),
+      lineRow('owned', 'same-page-member', BASE + 1)];
+
+    const result = await syncNow(CFG);
+
+    expect(await db.lines.get('owned')).toMatchObject({ orderId: 'same-page-member', amountFen: 500 });
+    expect(await db.remotePendingLines.count()).toBe(0);
+    expect(result).toMatchObject({ deferredLines: 0, hasMore: false });
+  });
+
   it('501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整', async () => {
     cloud = [lineRow('early', 'later'), ...fillers(499), orderRow('later')];
     const first = await syncNow(CFG);
@@ -460,9 +497,7 @@ describe('首次下载状态', () => {
     expect(renderToStaticMarkup(createElement(Probe))).toContain('idle');
   });
   it('更多页等待主单时显示未完成，不能把待决状态显示成已连接', async () => {
-    const { createElement } = await import('react');
-    const { renderToStaticMarkup } = await import('react-dom/server');
-    const { default: MorePage } = await import('../src/ui/MorePage');
+    // Load the page at collection time: the assertion times rendering, not cold icon/module transforms.
     const html = renderToStaticMarkup(createElement(MorePage, {
       products: 0, orders: 0, summary: { revenueFen: 0, orderCount: 0 }, deviceName: 'test',
       sync: { configured: true, online: true, syncing: false, pending: 0, error: null,

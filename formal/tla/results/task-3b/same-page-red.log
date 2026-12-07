@@ -1,0 +1,59 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ❯ tests/sync-parent-pages.test.ts (26 tests | 1 failed | 24 skipped) 104ms
+   ↓ 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据
+   ↓ 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用
+   ↓ 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推
+   ↓ 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone
+   ↓ 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚
+   ↓ 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据
+   × 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 85ms
+     → expected 1 to be +0 // Object.is equality
+   ✓ 跨页父子与持久待决 > 同页新主单 manifest 内明细可直接应用 17ms
+   ↓ 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整
+   ↓ 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore
+   ↓ 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待
+   ↓ 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+   ↓ 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿
+   ↓ 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表
+   ↓ 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决
+   ↓ 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决
+   ↓ 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余
+   ↓ 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本
+   ↓ 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库
+   ↓ 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复
+   ↓ 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标
+   ↓ 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功
+   ↓ 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成
+   ↓ 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接
+   ↓ 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+   ↓ 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/sync-parent-pages.test.ts:258:36
+    256| 
+    257|     expect(await db.orders.get('same-page')).toEqual(header);
+    258|     expect(await db.lines.count()).toBe(0);
+       |                                    ^
+    259|     expect(await db.remotePendingLines.get('foreign')).toMatchObject({…
+    260|     expect(await db.outbox.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 24 skipped (26)
+   Start at  19:46:50
+   Duration  4.39s (transform 675ms, setup 841ms, collect 1.99s, tests 104ms, environment 0ms, prepare 309ms)
+

@@ -1801,7 +1801,8 @@ async function applyPlannedChanges(
 
   const linePuts = plan.puts.get('line');
   if (linePuts && linePuts.size > 0) {
-    const createdOrders = new Set(plan.puts.get('order')?.keys() ?? []);
+    const plannedOrders = plan.puts.get('order');
+    const createdOrders = new Set(plannedOrders?.keys() ?? []);
     const parentIds = [...new Set([...linePuts.values()].map((line) => (line as SaleLine).orderId))];
     const parents = await db.orders.bulkGet(parentIds);
     const parentQueues = await db.outbox.bulkGet(parentIds.map((id) => `order:${id}`));
@@ -1815,13 +1816,14 @@ async function applyPlannedChanges(
     const resolved: string[] = [];
     for (const [id, value] of linePuts) {
       const line = value as SaleLine;
-      const parent = parentById.get(line.orderId);
+      const parent = (plannedOrders?.get(line.orderId) as SalesOrder | undefined) ?? parentById.get(line.orderId);
       const parentQueue = parentQueueById.get(line.orderId);
       const existingLine = currentLineById.get(id);
-      const protectedByManifestOrQueue = !createdOrders.has(line.orderId) && Boolean(parent) && (
+      const protectedByManifestOrQueue = Boolean(parent) && (
         (Array.isArray(parent?.lineIds) && !parent.lineIds.includes(id)) ||
-        (parentQueue?.op === 'upsert' && (!Array.isArray(parent?.lineIds) || !parent.lineIds.includes(id) ||
-          !existingLine || canonicalJson(existingLine) !== canonicalJson(line)))
+        (!createdOrders.has(line.orderId) && parentQueue?.op === 'upsert' &&
+          (!Array.isArray(parent?.lineIds) || !parent.lineIds.includes(id) ||
+            !existingLine || canonicalJson(existingLine) !== canonicalJson(line)))
       );
       if (alive.has(line.orderId) && !protectedByManifestOrQueue) {
         resolved.push(id);
