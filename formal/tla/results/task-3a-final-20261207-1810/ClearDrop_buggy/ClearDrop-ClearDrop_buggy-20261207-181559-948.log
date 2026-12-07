@@ -1,0 +1,288 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 70 and seed -3055162567766267915 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 27432] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\ClearDrop.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ClearDrop
+Starting... (2026-12-07 18:16:00)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 18:16:01.
+Error: Invariant InvNoPreclearPush is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ localCursor = 9
+/\ seen = {}
+/\ failures = {}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "probe"
+/\ accepted = {}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = FALSE
+/\ localId = 9
+/\ queue = {"old", "late-old", "equal", "new"}
+/\ mirror = FALSE
+
+State 2: <Probe line 17, col 10 to line 20, col 141 of module ClearDrop>
+/\ localCursor = 9
+/\ seen = {"Probe"}
+/\ failures = {}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "early"
+/\ accepted = {}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = TRUE
+/\ localId = 9
+/\ queue = {"old", "late-old", "equal", "new"}
+/\ mirror = FALSE
+
+State 3: <PublishEarly line 21, col 17 to line 23, col 138 of module ClearDrop>
+/\ localCursor = 0
+/\ seen = {"Probe", "PublishEarly"}
+/\ failures = {}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "drop"
+/\ accepted = {}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = TRUE
+/\ localId = 9
+/\ queue = {"old", "late-old", "equal", "new"}
+/\ mirror = TRUE
+
+State 4: <DropFail line 24, col 13 to line 26, col 144 of module ClearDrop>
+/\ localCursor = 0
+/\ seen = {"Probe", "PublishEarly", "DropFail"}
+/\ failures = {"drop"}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "retry-drop"
+/\ accepted = {}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = TRUE
+/\ localId = 9
+/\ queue = {"old", "late-old", "equal", "new"}
+/\ mirror = TRUE
+
+State 5: <RetryDrop line 27, col 14 to line 29, col 154 of module ClearDrop>
+/\ localCursor = 0
+/\ seen = {"Probe", "PublishEarly", "DropFail", "RetryDrop"}
+/\ failures = {"drop"}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "push"
+/\ accepted = {}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = TRUE
+/\ localId = 9
+/\ queue = {"old", "late-old", "equal", "new"}
+/\ mirror = TRUE
+
+State 6: <Push line 53, col 9 to line 55, col 125 of module ClearDrop>
+/\ localCursor = 0
+/\ seen = {"Probe", "PublishEarly", "DropFail", "RetryDrop", "Push"}
+/\ failures = {"drop"}
+/\ applied = {}
+/\ scan = 0
+/\ attempts = {"old", "late-old", "equal", "new"}
+/\ business = {"old", "late-old", "equal", "new"}
+/\ phase = "scan"
+/\ accepted = {"old", "late-old", "equal", "new"}
+/\ notified = {}
+/\ obligation = FALSE
+/\ durableCursor = 0
+/\ runClear = TRUE
+/\ localId = 9
+/\ queue = {}
+/\ mirror = TRUE
+
+The coverage statistics at 2026-12-07 18:16:01
+<Init line 13, col 1 to line 13, col 4 of module ClearDrop>: 2:2
+  line 13, col 9 to line 16, col 78 of module ClearDrop: 2
+<Probe line 17, col 1 to line 17, col 5 of module ClearDrop>: 1:2
+  line 17, col 13 to line 17, col 25 of module ClearDrop: 13
+  |line 17, col 13 to line 17, col 17 of module ClearDrop: 11
+  line 17, col 30 to line 17, col 37 of module ClearDrop: 4
+  |line 17, col 30 to line 17, col 34 of module ClearDrop: 2
+  |line 17, col 36 to line 17, col 37 of module ClearDrop: 2
+  line 17, col 42 to line 17, col 55 of module ClearDrop: 2
+  line 18, col 13 to line 18, col 71 of module ClearDrop: 2
+  line 19, col 13 to line 19, col 37 of module ClearDrop: 2
+  line 20, col 13 to line 20, col 141 of module ClearDrop: 2
+<PublishEarly line 21, col 1 to line 21, col 12 of module ClearDrop>: 1:2
+  line 21, col 20 to line 21, col 32 of module ClearDrop: 12
+  |line 21, col 20 to line 21, col 24 of module ClearDrop: 10
+  line 21, col 37 to line 21, col 48 of module ClearDrop: 2
+  line 21, col 53 to line 21, col 66 of module ClearDrop: 2
+  line 21, col 71 to line 21, col 83 of module ClearDrop: 2
+  line 22, col 20 to line 22, col 51 of module ClearDrop: 2
+  line 23, col 20 to line 23, col 138 of module ClearDrop: 2
+<DropFail line 24, col 1 to line 24, col 8 of module ClearDrop>: 1:2
+  line 24, col 16 to line 24, col 27 of module ClearDrop: 11
+  |line 24, col 16 to line 24, col 20 of module ClearDrop: 9
+  line 24, col 32 to line 24, col 53 of module ClearDrop: 4
+  |line 24, col 46 to line 24, col 53 of module ClearDrop: 2
+  line 24, col 58 to line 24, col 89 of module ClearDrop: 2
+  line 25, col 16 to line 25, col 66 of module ClearDrop: 2
+  line 26, col 16 to line 26, col 144 of module ClearDrop: 2
+<RetryDrop line 27, col 1 to line 27, col 9 of module ClearDrop>: 1:2
+  line 27, col 17 to line 27, col 34 of module ClearDrop: 10
+  |line 27, col 17 to line 27, col 21 of module ClearDrop: 8
+  line 27, col 39 to line 27, col 93 of module ClearDrop: 2
+  line 28, col 17 to line 28, col 45 of module ClearDrop: 2
+  line 29, col 17 to line 29, col 154 of module ClearDrop: 2
+<DropCommit line 30, col 1 to line 30, col 10 of module ClearDrop>: 1:1
+  line 30, col 18 to line 30, col 29 of module ClearDrop: 8
+  |line 30, col 18 to line 30, col 22 of module ClearDrop: 7
+  line 30, col 34 to line 30, col 51 of module ClearDrop: 1
+  line 30, col 56 to line 30, col 87 of module ClearDrop: 1
+  line 31, col 18 to line 31, col 97 of module ClearDrop: 1
+  line 32, col 18 to line 32, col 119 of module ClearDrop: 1
+<CursorWriteFail line 33, col 1 to line 33, col 15 of module ClearDrop>: 1:1
+  line 33, col 23 to line 33, col 36 of module ClearDrop: 8
+  |line 33, col 23 to line 33, col 27 of module ClearDrop: 7
+  line 33, col 41 to line 33, col 64 of module ClearDrop: 2
+  |line 33, col 57 to line 33, col 64 of module ClearDrop: 1
+  line 33, col 69 to line 33, col 102 of module ClearDrop: 1
+  line 34, col 23 to line 34, col 77 of module ClearDrop: 1
+  line 35, col 23 to line 35, col 151 of module ClearDrop: 1
+<CursorResetSuccess line 36, col 1 to line 36, col 18 of module ClearDrop>: 1:1
+  line 36, col 26 to line 36, col 39 of module ClearDrop: 8
+  |line 36, col 26 to line 36, col 30 of module ClearDrop: 7
+  line 36, col 44 to line 36, col 69 of module ClearDrop: 1
+  line 36, col 74 to line 36, col 84 of module ClearDrop: 1
+  line 37, col 26 to line 37, col 63 of module ClearDrop: 1
+  line 38, col 26 to line 38, col 151 of module ClearDrop: 1
+<IdWriteFail line 39, col 1 to line 39, col 11 of module ClearDrop>: 0:0
+  line 39, col 19 to line 39, col 52 of module ClearDrop: 7
+  line 39, col 57 to line 39, col 86 of module ClearDrop: 0
+  line 40, col 18 to line 40, col 33 of module ClearDrop: 0
+  line 40, col 38 to line 40, col 68 of module ClearDrop: 0
+  line 41, col 18 to line 41, col 146 of module ClearDrop: 0
+<IdResetSuccess line 42, col 1 to line 42, col 14 of module ClearDrop>: 0:0
+  line 42, col 22 to line 42, col 31 of module ClearDrop: 7
+  line 42, col 36 to line 42, col 57 of module ClearDrop: 0
+  line 42, col 62 to line 42, col 76 of module ClearDrop: 0
+  line 42, col 81 to line 42, col 114 of module ClearDrop: 0
+  line 43, col 22 to line 43, col 151 of module ClearDrop: 0
+<MirrorWriteFail line 44, col 1 to line 44, col 15 of module ClearDrop>: 0:0
+  line 44, col 23 to line 44, col 64 of module ClearDrop: 7
+  line 44, col 69 to line 44, col 102 of module ClearDrop: 0
+  line 45, col 23 to line 45, col 38 of module ClearDrop: 0
+  line 45, col 43 to line 45, col 77 of module ClearDrop: 0
+  line 46, col 23 to line 46, col 151 of module ClearDrop: 0
+<MirrorWriteSuccess line 47, col 1 to line 47, col 18 of module ClearDrop>: 0:0
+  line 47, col 26 to line 47, col 39 of module ClearDrop: 7
+  line 47, col 44 to line 47, col 55 of module ClearDrop: 0
+  line 47, col 60 to line 47, col 72 of module ClearDrop: 0
+  line 47, col 77 to line 47, col 114 of module ClearDrop: 0
+  line 48, col 26 to line 48, col 156 of module ClearDrop: 0
+<Restart line 49, col 1 to line 49, col 7 of module ClearDrop>: 0:0
+  line 49, col 15 to line 49, col 29 of module ClearDrop: 7
+  line 49, col 34 to line 49, col 66 of module ClearDrop: 0
+  line 50, col 15 to line 50, col 89 of module ClearDrop: 0
+  line 51, col 15 to line 51, col 64 of module ClearDrop: 0
+  line 51, col 69 to line 51, col 95 of module ClearDrop: 0
+  line 52, col 15 to line 52, col 138 of module ClearDrop: 0
+<Push line 53, col 1 to line 53, col 4 of module ClearDrop>: 1:2
+  line 53, col 12 to line 53, col 23 of module ClearDrop: 8
+  |line 53, col 12 to line 53, col 16 of module ClearDrop: 7
+  line 53, col 28 to line 53, col 56 of module ClearDrop: 1
+  |line 53, col 38 to line 53, col 56 of module ClearDrop: 2
+  line 53, col 61 to line 53, col 89 of module ClearDrop: 1
+  |line 53, col 71 to line 53, col 89 of module ClearDrop: 2
+  line 53, col 94 to line 53, col 102 of module ClearDrop: 1
+  |line 53, col 101 to line 53, col 102 of module ClearDrop: 2
+  line 54, col 12 to line 54, col 24 of module ClearDrop: 1
+  line 54, col 29 to line 54, col 52 of module ClearDrop: 1
+  |line 54, col 35 to line 54, col 52 of module ClearDrop: 2
+  line 55, col 12 to line 55, col 125 of module ClearDrop: 1
+<ReplayPage line 56, col 1 to line 56, col 10 of module ClearDrop>: 0:0
+  line 56, col 18 to line 56, col 39 of module ClearDrop: 5
+  line 56, col 44 to line 56, col 71 of module ClearDrop: 0
+  line 56, col 76 to line 56, col 104 of module ClearDrop: 0
+  line 57, col 18 to line 57, col 79 of module ClearDrop: 0
+  line 58, col 18 to line 58, col 24 of module ClearDrop: 0
+  line 58, col 29 to line 58, col 47 of module ClearDrop: 0
+  line 58, col 52 to line 58, col 81 of module ClearDrop: 0
+  line 59, col 18 to line 59, col 124 of module ClearDrop: 0
+<CheckpointFail line 60, col 1 to line 60, col 14 of module ClearDrop>: 0:0
+  line 60, col 22 to line 60, col 71 of module ClearDrop: 5
+  line 61, col 22 to line 61, col 59 of module ClearDrop: 0
+  line 61, col 64 to line 61, col 79 of module ClearDrop: 0
+  line 61, col 84 to line 61, col 117 of module ClearDrop: 0
+  line 62, col 22 to line 62, col 150 of module ClearDrop: 0
+<ReplayContinue line 63, col 1 to line 63, col 14 of module ClearDrop>: 0:0
+  line 63, col 22 to line 63, col 39 of module ClearDrop: 5
+  line 63, col 44 to line 63, col 62 of module ClearDrop: 0
+  line 63, col 67 to line 63, col 82 of module ClearDrop: 0
+  line 64, col 22 to line 64, col 55 of module ClearDrop: 0
+  line 65, col 22 to line 65, col 145 of module ClearDrop: 0
+<ReplayComplete line 66, col 1 to line 66, col 14 of module ClearDrop>: 0:0
+  line 66, col 22 to line 66, col 43 of module ClearDrop: 5
+  line 66, col 48 to line 66, col 80 of module ClearDrop: 0
+  line 66, col 85 to line 66, col 118 of module ClearDrop: 0
+  line 67, col 22 to line 67, col 88 of module ClearDrop: 0
+  line 68, col 22 to line 68, col 28 of module ClearDrop: 0
+  line 68, col 33 to line 68, col 49 of module ClearDrop: 0
+  line 68, col 54 to line 68, col 87 of module ClearDrop: 0
+  line 69, col 22 to line 69, col 128 of module ClearDrop: 0
+<CompletionFail line 70, col 1 to line 70, col 14 of module ClearDrop>: 0:0
+  line 70, col 22 to line 70, col 67 of module ClearDrop: 5
+  line 71, col 22 to line 71, col 57 of module ClearDrop: 0
+  line 71, col 62 to line 71, col 77 of module ClearDrop: 0
+  line 71, col 82 to line 71, col 115 of module ClearDrop: 0
+  line 72, col 22 to line 72, col 150 of module ClearDrop: 0
+<Finish line 73, col 1 to line 73, col 6 of module ClearDrop>: 0:0
+  line 73, col 14 to line 73, col 29 of module ClearDrop: 5
+  line 73, col 34 to line 73, col 50 of module ClearDrop: 0
+  line 73, col 55 to line 73, col 67 of module ClearDrop: 0
+  line 73, col 72 to line 73, col 97 of module ClearDrop: 0
+  line 74, col 14 to line 74, col 140 of module ClearDrop: 0
+<CompleteStutter line 75, col 1 to line 75, col 15 of module ClearDrop>: 0:0
+  line 75, col 23 to line 75, col 34 of module ClearDrop: 5
+  line 75, col 39 to line 75, col 52 of module ClearDrop: 0
+<InvNoPreclearPush line 80, col 1 to line 80, col 17 of module ClearDrop>
+  line 80, col 22 to line 80, col 43 of module ClearDrop: 9
+<InvClearProvenance line 81, col 1 to line 81, col 18 of module ClearDrop>
+  line 81, col 23 to line 81, col 33 of module ClearDrop: 8
+<InvSameMsProtected line 82, col 1 to line 82, col 18 of module ClearDrop>
+  line 82, col 23 to line 82, col 69 of module ClearDrop: 8
+<InvBusinessNotDropped line 83, col 1 to line 83, col 21 of module ClearDrop>
+  line 83, col 26 to line 83, col 50 of module ClearDrop: 8
+<InvObligationUntilComplete line 84, col 1 to line 84, col 26 of module ClearDrop>
+  line 84, col 31 to line 84, col 57 of module ClearDrop: 8
+End of statistics.
+9 states generated, 9 distinct states found, 2 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 2 and the 95th percentile is 2).
+Finished in 00s at (2026-12-07 18:16:01)
+
+

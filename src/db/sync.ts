@@ -2294,6 +2294,8 @@ interface PullPassResult {
   capped: boolean;
   /** 本轮扫到的最后一个位置：capped 时据此续扫，避免下一轮从 0 重来 */
   cursor: PullCursor;
+  /** 本轮真正扫描到的页尾；可能小于单调持久化水位，用于 capped 续扫。 */
+  scanCursor: PullCursor;
   /** 被「本地还有待推送改动」跳过的行数（不是错误，只用于诊断） */
   skippedPending: number;
   /** 被入站校验判非法而跳过的行数 */
@@ -2419,7 +2421,7 @@ async function pullOnce(
       await finalizeRemoteOrderUndo(affectedOrders, impact);
     });
   }
-  return { pulled, pulledOrders, capped, cursor, skippedPending, skippedInvalid, impact };
+  return { pulled, pulledOrders, capped, cursor, scanCursor: requestCursor, skippedPending, skippedInvalid, impact };
 }
 
 /**
@@ -2541,7 +2543,7 @@ async function pull(
   // Network/apply errors throw before this point, so retries repeat the prior safe scan position.
   await db.transaction('rw', db.syncMeta, async () => {
     await assertLease(runLeases.get(cfg));
-    if (incremental.capped) await pullScans.put({ key: scanKey, clearEpoch: epoch, cursor: incremental.cursor });
+    if (incremental.capped) await pullScans.put({ key: scanKey, clearEpoch: epoch, cursor: incremental.scanCursor });
     else await pullScans.delete(scanKey);
   });
   const pulled = incremental.pulled;

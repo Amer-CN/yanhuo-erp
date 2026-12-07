@@ -267,12 +267,20 @@ describe('拉取起点与重叠窗口', () => {
       updated_at: watermark - 300000 + i, deleted: false
     }));
     expect((await syncNow(CFG)).hasMore).toBe(true);
+    const pendingScan = (await db.syncMeta.toArray()).find((row) => row.key.startsWith('pull-scan:'));
+    expect(pendingScan).toMatchObject({ cursor: { ts: watermark - 290001, id: 'mystery:cap-09999' } });
+    db.close();
+    await db.open();
     const before = getUrls.length;
     const second = await syncNow(CFG);
     expect(second.pulled).toBe(1);
     expect(params(getUrls[before]).get('or')).toBe('(updated_at.gt.9709999,and(updated_at.eq.9709999,id.gt.mystery:cap-09999))');
     expect(second.hasMore).toBe(false);
     expect(store.get('yh-sync-last-pull')).toBe(String(watermark));
+    expect((await db.syncMeta.toArray()).some((row) => row.key.startsWith('pull-scan:'))).toBe(false);
+    const nextCycle = getUrls.length;
+    await syncNow(CFG);
+    expect(params(getUrls[nextCycle]).get('updated_at')).toBe(`gte.${watermark - 300000}`);
   });
 
   it('重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进', async () => {
@@ -384,7 +392,11 @@ describe('每日重放的 capped 判定（H-1）', () => {
     await syncNow(CFG);
     const urls = getUrls.slice(before);
     expect(urls).toHaveLength(2); // 增量轮 + 重放轮
-    expect(params(urls[0]).get('updated_at')).toBe(`gte.${BASE + 9999 - 300000}`);
+    // 尚未完成的增量扫描也使用独立持久页尾，完成后下一个新扫描周期才再次 overlap。
+    expect(params(urls[0]).get('updated_at')).toBeNull();
+    expect(params(urls[0]).get('or')).toBe(
+      `(updated_at.gt.${BASE + 9999},and(updated_at.eq.${BASE + 9999},id.gt.mystery:r09999))`
+    );
     // 每日重放续扫严格从已扫过的真实游标继续；重复扣 5 分钟会在密集账本永远扫前 1 万行。
     expect(params(urls[1]).get('updated_at')).toBeNull();
     expect(params(urls[1]).get('or')).toBe(
