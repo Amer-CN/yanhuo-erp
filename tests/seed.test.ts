@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/db';
 import { seedIfEmpty } from '../src/db/seed';
 import { __setSyncControlForTest, assertWritable, readSyncControl, runMaintenance } from '../src/db/syncControl';
@@ -19,6 +19,61 @@ beforeEach(async () => {
 afterEach(() => { __setSyncControlForTest(undefined); });
 
 const SAMPLE_IDS = ['sample-1', 'sample-2', 'sample-3', 'sample-4', 'sample-5', 'sample-6', 'sample-7', 'sample-8'];
+
+async function withMaintenanceAfterPrecheck(
+  check: (seeding: Promise<{ value: boolean } | { error: unknown }>) => Promise<void>,
+  skipReadHook = false
+) {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  let entered!: () => void;
+  const active = new Promise<void>((resolve) => { entered = resolve; });
+  let maintenance: Promise<void> | undefined;
+  let cancelTransactionGate!: () => void;
+  const cancelled = new Promise<void>((resolve) => { cancelTransactionGate = resolve; });
+  let queued = false;
+  const interleave = (row: SyncControlRow) => {
+    if (!queued && !skipReadHook) {
+      queued = true;
+      maintenance = Dexie.ignoreTransaction(() => runMaintenance('interleaved', async () => {
+        entered();
+        await held;
+      }));
+    }
+    return row;
+  };
+  db.syncMeta.hook('reading', interleave);
+  const realTransaction = db.transaction.bind(db);
+  // Delay only the seed RW transaction until runMaintenance's callback confirms acquisition.
+  // SyncCoordinator uses a single-table overload, so its actual control transactions run normally.
+  const transactionGate = vi.spyOn(db, 'transaction').mockImplementation((...args: Parameters<typeof db.transaction>) => {
+    if (args[0] === 'rw' && Array.isArray(args[1]) && args[1].includes(db.products)) {
+      return Dexie.Promise.resolve(Promise.race([active, cancelled])).then(() => realTransaction(...args));
+    }
+    return realTransaction(...args);
+  });
+  const seeding = seedIfEmpty().then((value) => ({ value }), (error: unknown) => ({ error }));
+  let timeout!: ReturnType<typeof setTimeout>;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timeout = setTimeout(() => reject(new Error('maintenance acquisition read timed out')), 250);
+  });
+  try {
+    await Promise.race([
+      active,
+      deadline,
+      seeding.then(() => { throw new Error('seed settled before maintenance acquisition'); })
+    ]);
+    await check(seeding);
+  } finally {
+    clearTimeout(timeout);
+    release();
+    cancelTransactionGate();
+    db.syncMeta.hook('reading').unsubscribe(interleave);
+    transactionGate.mockRestore();
+    if (maintenance) await maintenance;
+    await seeding;
+  }
+}
 
 describe('sample seed maintenance boundary', () => {
   it('real maintenance rejects seed with SYNC_MAINTENANCE and leaves all stores unchanged', async () => {
@@ -51,37 +106,29 @@ describe('sample seed maintenance boundary', () => {
     // Persist a real control row, then queue maintenance from the precheck's actual read.
     await runMaintenance('initialize', async () => {});
     const before = await allRows();
-    let release!: () => void;
-    const held = new Promise<void>((resolve) => { release = resolve; });
-    let entered!: () => void;
-    const active = new Promise<void>((resolve) => { entered = resolve; });
-    let maintenance: Promise<void> | undefined;
-    let queued = false;
-    const interleave = (row: SyncControlRow) => {
-      if (!queued) {
-        queued = true;
-        // A separate RW transaction queues before seed's RW transaction; no guard is mocked.
-        maintenance = Dexie.ignoreTransaction(() => runMaintenance('interleaved', async () => {
-          entered();
-          await held;
-        }));
-      }
-      return row;
-    };
-    db.syncMeta.hook('reading', interleave);
-    try {
-      const seeding = seedIfEmpty().then((value) => ({ value }), (error: unknown) => ({ error }));
-      await active;
+    await withMaintenanceAfterPrecheck(async (seeding) => {
       expect(await seeding).toMatchObject({ error: { code: 'SYNC_MAINTENANCE' } });
       expect(await readSyncControl()).toMatchObject({ maintenance: true, reason: 'interleaved' });
       const after = await allRows();
       expect({ ...after, syncMeta: before.syncMeta }).toEqual(before);
-    } finally {
-      release();
-      await maintenance;
-      db.syncMeta.hook('reading').unsubscribe(interleave);
-    }
+    });
   });
+
+  it('interleaving harness exits and cleans up when the acquisition read hook never runs', async () => {
+    await runMaintenance('initialize', async () => {});
+    const control = await readSyncControl();
+    const subscribers = db.syncMeta.hook('reading').subscribers.length;
+    await expect(withMaintenanceAfterPrecheck(async () => {
+      throw new Error('must not reach checks without maintenance');
+    }, true)).rejects.toThrow('maintenance acquisition read timed out');
+    expect(db.syncMeta.hook('reading').subscribers).toHaveLength(subscribers);
+    expect(await readSyncControl()).toEqual(control);
+    // A fresh real maintenance lease succeeds: no owner or heartbeat leaked.
+    await runMaintenance('after missing hook', async () => {
+      expect(await readSyncControl()).toMatchObject({ maintenance: true, reason: 'after missing hook' });
+    });
+    expect(await readSyncControl()).toMatchObject({ maintenance: false, ownerId: null });
+  }, 500);
 
   it('normal concurrent StrictMode starts commit fixed products and one outbox row per product once', async () => {
     expect((await Promise.all([seedIfEmpty(), seedIfEmpty()])).sort()).toEqual([false, true]);
