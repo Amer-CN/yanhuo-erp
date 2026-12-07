@@ -1,0 +1,455 @@
+{
+  "runId": "feb158cc-d21a-48db-9baa-2d9fbd759ffa",
+  "sourceHashesStable": true,
+  "cases": [
+    {
+      "name": "direct-native70-schema",
+      "outcome": "schema-snapshot-omission-confirmed",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 70
+        },
+        {
+          "seq": 1,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 0,
+          "newVersion": 70
+        },
+        {
+          "seq": 3,
+          "type": "business-write-request",
+          "store": "orders"
+        },
+        {
+          "seq": 4,
+          "type": "business-write-request",
+          "store": "sessions"
+        },
+        {
+          "seq": 5,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 7,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 9,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 70,
+      "call": {
+        "result": {
+          "created": false,
+          "version": 70
+        },
+        "dexieVerno": 8
+      },
+      "snapshots": []
+    },
+    {
+      "name": "app-native70-schema-1",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 1,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 2,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 80
+        },
+        {
+          "seq": 6,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 70,
+          "newVersion": 80
+        },
+        {
+          "seq": 8,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 80,
+      "call": null,
+      "snapshots": []
+    },
+    {
+      "name": "app-native70-schema-2",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 1,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 2,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 80
+        },
+        {
+          "seq": 6,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 70,
+          "newVersion": 80
+        },
+        {
+          "seq": 8,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 80,
+      "call": null,
+      "snapshots": []
+    },
+    {
+      "name": "app-native70-schema-3",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 1,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 2,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 80
+        },
+        {
+          "seq": 6,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 70,
+          "newVersion": 80
+        },
+        {
+          "seq": 8,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 80,
+      "call": null,
+      "snapshots": []
+    },
+    {
+      "name": "direct-native70-migration",
+      "outcome": "migration-fallback-reproduced",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 70
+        },
+        {
+          "seq": 1,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 0,
+          "newVersion": 70
+        },
+        {
+          "seq": 3,
+          "type": "business-write-request",
+          "store": "orders"
+        },
+        {
+          "seq": 4,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 6,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 8,
+          "type": "open-request",
+          "name": "yanhuo-erp-backup",
+          "version": 10
+        },
+        {
+          "seq": 9,
+          "type": "upgrade",
+          "name": "yanhuo-erp-backup",
+          "oldVersion": 0,
+          "newVersion": 10
+        },
+        {
+          "seq": 12,
+          "type": "backup-write-committed"
+        },
+        {
+          "seq": 13,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 15,
+          "type": "open-request",
+          "name": "yanhuo-erp-backup",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 70,
+      "call": {
+        "result": {
+          "created": false,
+          "version": 70,
+          "snapshotId": 1
+        },
+        "dexieVerno": 8
+      },
+      "snapshots": [
+        {
+          "id": 1,
+          "reason": "pre-migrate",
+          "schemaVersion": 70,
+          "productName": "BOOT-PROBE-NATIVE70-7319",
+          "orderTotalFen": 14638,
+          "lineAmountFen": 14638,
+          "sessionCount": 0
+        }
+      ]
+    },
+    {
+      "name": "app-native70-migration",
+      "outcome": "app-migration-backup-preserved",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 1,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 2,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 80
+        },
+        {
+          "seq": 6,
+          "type": "open-request",
+          "name": "yanhuo-erp-backup",
+          "version": 10
+        },
+        {
+          "seq": 7,
+          "type": "upgrade",
+          "name": "yanhuo-erp-backup",
+          "oldVersion": 0,
+          "newVersion": 10
+        },
+        {
+          "seq": 11,
+          "type": "backup-write-committed"
+        },
+        {
+          "seq": 12,
+          "type": "backup-write-committed"
+        },
+        {
+          "seq": 13,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 70,
+          "newVersion": 80
+        },
+        {
+          "seq": 15,
+          "type": "business-write-request",
+          "store": "sessions"
+        },
+        {
+          "seq": 16,
+          "type": "business-write-request",
+          "store": "orders"
+        },
+        {
+          "seq": 17,
+          "type": "business-write-request",
+          "store": "sessions"
+        },
+        {
+          "seq": 18,
+          "type": "business-write-request",
+          "store": "orders"
+        },
+        {
+          "seq": 19,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 21,
+          "type": "open-request",
+          "name": "yanhuo-erp-backup",
+          "version": null
+        }
+      ],
+      "nativeBefore": 70,
+      "nativeAfter": 80,
+      "call": null,
+      "snapshots": [
+        {
+          "id": 2,
+          "reason": "pre-migrate",
+          "schemaVersion": 70,
+          "productName": "BOOT-PROBE-NATIVE70-7319",
+          "orderTotalFen": 14638,
+          "lineAmountFen": 14638,
+          "sessionCount": 0
+        }
+      ],
+      "backupCommittedBeforeUpgradeAndMigration": true
+    },
+    {
+      "name": "maintenance-seed",
+      "outcome": "maintenance-seed-write-confirmed",
+      "nativeEvents": [
+        {
+          "seq": 0,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": 80
+        },
+        {
+          "seq": 1,
+          "type": "upgrade",
+          "name": "yanhuo-erp",
+          "oldVersion": 0,
+          "newVersion": 80
+        },
+        {
+          "seq": 3,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 5,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 7,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        },
+        {
+          "seq": 9,
+          "type": "open-request",
+          "name": "yanhuo-erp",
+          "version": null
+        }
+      ],
+      "businessBefore": {
+        "adjustments": 0,
+        "batches": 0,
+        "conflicts": 0,
+        "lines": 0,
+        "orders": 0,
+        "outbox": 0,
+        "products": 0,
+        "remoteOrderUndo": 0,
+        "remotePendingLines": 0,
+        "sessions": 0,
+        "settings": 0,
+        "syncMeta": 0
+      },
+      "businessDuring": {
+        "adjustments": 0,
+        "batches": 0,
+        "conflicts": 0,
+        "lines": 0,
+        "orders": 0,
+        "outbox": 8,
+        "products": 8,
+        "remoteOrderUndo": 0,
+        "remotePendingLines": 0,
+        "sessions": 0,
+        "settings": 1,
+        "syncMeta": 1
+      },
+      "gateError": {
+        "name": "SyncMaintenanceError",
+        "code": "SYNC_MAINTENANCE",
+        "message": "账本维护中，请稍后再试"
+      },
+      "seedError": null,
+      "seedResult": true,
+      "maintenanceDuring": true,
+      "maintenanceAfter": false
+    }
+  ],
+  "cleanup": {
+    "contextsClosed": 7,
+    "browserClosed": true
+  }
+}

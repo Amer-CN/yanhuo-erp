@@ -157,7 +157,48 @@
   Run: `pnpm exec vitest run tests/outbox.test.ts tests/sync-ack.test.ts tests/sync-cursor.test.ts tests/sync-inbound.test.ts tests/sync-parent-pages.test.ts`。
   Expected：所有实际用例通过；buggy模型反例已归档；fixed模型完成指定 action coverage。
 
-## Task 4: Lease / clear-cloud / local recovery / reconnect 模型
+## Audit extension Task 4a: Native Dexie version / pre-upgrade snapshot
+
+This source-only audit task was added after native-browser evidence found a real omission. The original plan's claim that backup/native schemas were already covered is superseded for this sub-gate.
+
+**Files:**
+- Model: create `formal/tla/BootUpgrade.tla` and buggy/fixed configs.
+- Source: modify only `src/db/backup.ts`.
+- Tests: extend `tests/backup.test.ts` with a true native IndexedDB v7/native70 fixture; preserve the existing v2/native20 fixture and migration-required behavior.
+- Report: `.superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4a-report.md`.
+
+- [ ] **RED:** Build database at native IndexedDB version 70 with v7-compatible stores/indexes, bound sessionIds and `sessionsMigrated='1'`; call `snapshotBeforeOpen()` before Dexie opens it. Assert snapshot exists with schemaVersion70 and exact pre-upgrade rows. Run before source fix; failure must show current native70 compares above logical `SCHEMA_VERSION=8` and returns no snapshot.
+- [ ] **GREEN:** Convert native Dexie version to logical units (`version / 10` or an equivalent documented helper) before comparing to `SCHEMA_VERSION`, without changing reported `SnapshotBeforeOpenResult.version` native units. Preserve migration-needed fallback even when logical schema is current.
+- [ ] Run backup focused tests, native-browser probe if the existing isolated harness supports it, all existing backup/recovery tests, TLC buggy/fixed with `BootUpgrade` nonzero source actions. No hardcoded external path or new dependency.
+
+## Audit extension Task 4b: Seed writes during sync maintenance
+
+**Files:**
+- Model: create `formal/tla/MaintenanceSeed.tla` and bounded configs.
+- Source: modify only `src/db/seed.ts`.
+- Test: create `tests/seed.test.ts` (or use existing exact seed test file if discovered).
+- Report: `.superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4b-report.md`.
+
+- [ ] **RED:** Inside real `runMaintenance('formal-fixture', async () => seedIfEmpty())`, expect `SYNC_MAINTENANCE`, with products/settings/outbox unchanged; verify current source unexpectedly seeds 8 products and outbox rows while maintenance=true.
+- [ ] **GREEN:** Call `assertWritable()` before the txn and again inside the existing `products/settings/outbox/syncMeta` transaction. Preserve seeded marker, fixed sample IDs, repeat/StrictMode idempotency and existing outbox atomic rollback.
+- [ ] Model maintenance owner/maintenance row versus seed start/read/commit; show buggy seed writes during maintenance, fixed seed rejected and normal post-maintenance seed succeeds. Run focused + full test suite and TLC configs.
+
+## Audit extension Task 4c: Raw backup validity and session-only summary import
+
+User has explicitly chosen: reject the whole malformed backup and preserve local data for unknown `Session.status` or a `closed` session missing/invalid `closedAt`; valid v1 backup with omitted `sessions` remains supported. Do not synthesize historical values.
+
+**Files:**
+- Create pure `src/db/backupValidation.ts` (avoid runtime import cycle); call from `parseBackup`, direct `importMerge`, and `restoreLocalBackup`/snapshot restore before recovery snapshot/replacement side effects.
+- Modify `src/db/merge.ts`, `src/db/dataRecovery.ts` only as needed.
+- Test `tests/merge.test.ts`, `tests/data-recovery.test.ts`, `tests/backup.test.ts`.
+- Optional finite `formal/tla/RecoveryInput.tla` if it models a real validation-before-replacement transaction boundary.
+
+- [ ] **RED:** Raw JSON malformed sessions plus `Infinity` numeric row via `1e999`; run parse/import/direct-restore paths and show malformed rows are accepted or destructive restore starts. Before-state across all business tables, outbox and sync control must be snapshotted.
+- [ ] **GREEN:** Validate entire backup before import transaction or maintenance/recovery snapshot. Invalid backup rejects with actionable error; original local tables/outbox remain byte-identical and no destructive side effect begins. Preserve supported v1 omitted collections and missing legacy `patchedCount` default.
+- [ ] Recompute closed summary from actual union when a session-only winner is imported, even if no ledger rows were newly added; canonical no-op must preserve existing session/outbox. Do not alter append-only ledger/header policy or lifetime `patchedCount` semantics. Add tests for stale incoming summary and repeat import no churn.
+- [ ] Run focused + full tests/build; report any raw numeric domains intentionally not covered separately.
+
+## Task 4 (original): Lease / clear-cloud / local recovery / reconnect 模型
 
 **Files:**
 - Create: `formal/tla/SyncLease.tla` + configs

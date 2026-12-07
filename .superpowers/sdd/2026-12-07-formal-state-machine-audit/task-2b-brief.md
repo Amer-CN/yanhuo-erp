@@ -1,0 +1,30 @@
+# Task 2b: FIFO 数值模型与剩余业务 gap 核实
+
+Parent requirements: read `task-2-brief.md` first; this is the second, serially executed sub-gate. Dispatch only after Task2a has clean review. Source interface changes from Task2a must be read from its report before editing.
+
+## Files / responsibility
+- Model: `formal/tla/InventoryFifo.tla` and explicit finite cfgs; optional bounded import/session-merge model if independently needed. Results under a unique Task2b directory, selected raw logs/metadata only.
+- Source only if real tests confirm a defect: `src/db/repo.ts`, `src/db/calc.ts`, `src/db/sessionLogic.ts`, `src/db/merge.ts`.
+- Tests: `tests/repo.test.ts`, `tests/calc.test.ts`, `tests/session.test.ts`, `tests/merge.test.ts`, optionally new narrowly scoped `tests/fifo-exhaustive.test.ts`.
+- Do not modify Task1 runner/selftests, sync/protocol, UI, deps/schema/SQL or plan/ledger. Report `.superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2b-report.md`.
+
+## Model semantics
+- Preserve ordinary purchase semantics (all-time availability) and legacy missing origin; opening is zero cost, only order instant strictly greater than its created instant is effective. Don't introduce received-date cutoff for ordinary purchases.
+- Shared queue ordering `receivedAt -> normalized creation instant -> id`; sorted sales by actual order instant + line-id tie. Include 2 products or explain decomposition and cross-product independence, 2 batch IDs/2 order IDs, bounded quantities {0,1,2}; zero only as absence/uninitialized/adjustment where real accepted semantics allow, not illegal active sale. Model signed stock via Integers; negative stock remains legal.
+- Multiple timestamp strings representing equal/earlier/later instants are TS parser tests, whereas TLA uses an explicit abstract instant mapping. Do not claim a bounded integer comparison proves JavaScript Date.parse correctness.
+- Recompute FIFO on each ledger-state mutation or explicitly retain a replay automaton matching the implementation; voiding/removing earlier orders releases batches and can reallocate later costs. Uncovered fallback uses ONLY effective batches for each sale. Assertions are not a second copy of identical calculation under a different name.
+- Check bounds of batch remainder, zero-cost covered opening sales, before/equal-time cost stability under later opening addition, uncovered quantity per line, FIFO ordering, signed inventory conservation. Correct conservation is `consumedQty = soldQty - uncoveredQty`, `remaining = stockedQty - consumedQty`; the initial survey's `remaining + uncovered = stocked` omits sales and is false. Exclude signed adjustments from FIFO conservation, include them in inventory formula.
+- For any claimed fixed property require actual action-success coverage; normal successful AddOpening/AddPurchase/Sell/Void/Delete paths must remain reachable. Fixed TLA results do not prove source refinement by themselves.
+
+## Remaining hypotheses / real test requirements
+Read `.superpowers/formal/traceability.md`, `.superpowers/formal/source-coverage-extension.md` corrections, Task2a report; classify all business G1-G24 into evidence-backed terminal status or explicit owner for later tasks. Particularly:
+1. createAdjustment NaN/±Infinity, zero/round-to-zero, sign/type: preserve existing fractional rounding tests (-2.4→-2; -2.5→-2). Numeric nonfinite poisoning is a suspected actual bug; don't invent a positive-only 'correction' rule (signed corrections may be legitimate). Reject invalid data with clear RecordError and no adjustment/outbox residue; actual allowed domain must be explained.
+2. Legacy missing patchedCount vs arithmetic, reopen/reclose count semantics, undo identity, unknown/missing session state: source/caller contracts and raw import differ from validated sync. No synthetic impossible typed input unless modeling an actual accepted raw backup path.
+3. Merge is explicitly append-only for existing business IDs, so incoming void not overwriting is accepted policy (source+UI documentation); no automatic overwrite policy change. Check whether union of new rows leaves closed summary stale or creates mismatched order manifests; use actual importer path and include real rollback/outbox behavior. Model legitimate append-only semantics rather than ideal last-write-wins.
+4. Check cross-session FIFO consequences of void/restore/edit/delete/patch. Suspected unlisted scenario: voiding an early sale can reallocate batches and change later closed-session cost, but current void refresh targets its own session only. Reproduce with two hand-derived purchase costs and two closed sessions before changing anything. Likewise later mutation/removal/undo may shift subsequent FIFO allocations. If real, make smallest safe affected-session refresh using existing no-op canonical comparison/best-effort policy, without all-history date drift for opening entries.
+5. Existing snapshot best-effort failure/no durable retry is an approved policy, not automatically a failure to roll back business. Explicitly classify diagnostic/retry limitation. Don't silently promise summary freshness across crashes when code does not guarantee it.
+6. Existing refreshSessionSummary may be intentionally called on open sessions by tests; validate intended observable semantics before asserting summary absent. Empty close, lifetime patchedCount after void, allowed negative inventory are not default violations.
+
+## Verification
+For confirmed bug: actual RED fixture first, hand-derived literals (not expected=fifoAllocate(...) when testing fifo itself). Add small-domain exhaustive implementation/metamorphic check if useful using an independent per-unit oracle, not copying production algorithm, and clearly label what it proves. Real TS tests must include UTC/offset equal instants to validate abstract mapping.
+Run focused repo/calc/session/merge/new tests; all Task2a race regression tests; full `pnpm test`, `pnpm build`, and all Task2b TLC configurations before commit. No production network, SQL, push/deploy or changes outside worktree. Return concise status/commits/tests/concerns/report; never spawn agents.

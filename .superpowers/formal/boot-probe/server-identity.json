@@ -1,0 +1,21 @@
+{
+  "httpStatus": 200,
+  "exactUrl": "http://127.0.0.1:5173/",
+  "hasProjectMain": true,
+  "listeners": [
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5173,
+      "OwningProcess": 24500
+    }
+  ],
+  "processes": [
+    {
+      "ProcessId": 24500,
+      "ParentProcessId": 22724,
+      "ExecutablePath": "C:\\Users\\Admin\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "CommandLine": "node   \"F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\node_modules\\.bin\\\\..\\vite\\bin\\vite.js\" \"--host\" \"127.0.0.1\" \"--port\" \"5173\" \"--strictPort\" \"--config\" \".superpowers/formal/boot-probe/vite-probe.config.mjs\""
+    }
+  ],
+  "root": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover"
+}

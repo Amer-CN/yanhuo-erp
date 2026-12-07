@@ -1,0 +1,7 @@
+{
+  "listeners5173": [],
+  "serverProcess24500Present": false,
+  "managedServerJobsStoppedAndCollected": 2,
+  "managedProbeJobsCompletedAndCollected": 2,
+  "result": "All owned contexts/browser closed; managed server jobs killed and outputs collected; no user storage touched"
+}

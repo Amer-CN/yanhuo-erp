@@ -1,0 +1,269 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 109 and seed -2411020864413739236 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 25220] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\UiSubmit.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module UiSubmit
+Starting... (2026-12-07 22:25:05)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:25:05.
+Error: Invariant NewEditorPreserved is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ acceptedB = FALSE
+/\ retired = FALSE
+/\ clicks = 0
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "A"
+/\ pendingRender = FALSE
+/\ requests = {}
+/\ gate = FALSE
+/\ records = {}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 2: <Click line 14, col 2 to line 18, col 89 of module UiSubmit>
+/\ acceptedB = FALSE
+/\ retired = FALSE
+/\ clicks = 1
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "A"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 3: <Click line 14, col 2 to line 18, col 89 of module UiSubmit>
+/\ acceptedB = FALSE
+/\ retired = FALSE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "A"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 4: <IDBCommit line 23, col 2 to line 24, col 116 of module UiSubmit>
+/\ acceptedB = FALSE
+/\ retired = FALSE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "A"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {1}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 5: <BackUnmount line 29, col 2 to line 30, col 109 of module UiSubmit>
+/\ acceptedB = FALSE
+/\ retired = TRUE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "none"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {1}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 6: <MountNewEditor line 32, col 2 to line 33, col 117 of module UiSubmit>
+/\ acceptedB = FALSE
+/\ retired = TRUE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "B"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {1}
+/\ newerB = FALSE
+/\ settled = FALSE
+/\ failed = {}
+
+State 7: <EditNewEditor line 35, col 2 to line 36, col 107 of module UiSubmit>
+/\ acceptedB = TRUE
+/\ retired = TRUE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "B"
+/\ pendingRender = TRUE
+/\ requests = {1}
+/\ gate = TRUE
+/\ records = {1}
+/\ newerB = TRUE
+/\ settled = FALSE
+/\ failed = {}
+
+State 8: <Release line 40, col 2 to line 44, col 73 of module UiSubmit>
+/\ acceptedB = TRUE
+/\ retired = TRUE
+/\ clicks = 2
+/\ device = "none"
+/\ reactBusy = FALSE
+/\ active = "none"
+/\ pendingRender = FALSE
+/\ requests = {1}
+/\ gate = FALSE
+/\ records = {1}
+/\ newerB = FALSE
+/\ settled = TRUE
+/\ failed = {}
+
+The coverage statistics at 2026-12-07 22:25:05
+<Init line 8, col 1 to line 8, col 4 of module UiSubmit>: 2:2
+  line 8, col 9 to line 10, col 83 of module UiSubmit: 2
+<Click line 13, col 1 to line 13, col 5 of module UiSubmit>: 2:8
+  line 14, col 5 to line 14, col 12 of module UiSubmit: 8
+  |line 14, col 5 to line 14, col 10 of module UiSubmit: 70
+  line 14, col 17 to line 14, col 26 of module UiSubmit: 16
+  |line 14, col 17 to line 14, col 22 of module UiSubmit: 8
+  line 14, col 31 to line 14, col 46 of module UiSubmit: 8
+  line 15, col 8 to line 15, col 38 of module UiSubmit: 8
+  line 16, col 13 to line 16, col 53 of module UiSubmit: 4
+  line 17, col 13 to line 17, col 86 of module UiSubmit: 4
+  line 18, col 5 to line 18, col 89 of module UiSubmit: 8
+<ReactCommit line 19, col 1 to line 19, col 11 of module UiSubmit>: 1:30
+  line 20, col 5 to line 20, col 12 of module UiSubmit: 98
+  |line 20, col 5 to line 20, col 10 of module UiSubmit: 68
+  line 20, col 17 to line 20, col 29 of module UiSubmit: 30
+  line 20, col 34 to line 20, col 48 of module UiSubmit: 30
+  line 20, col 53 to line 20, col 72 of module UiSubmit: 30
+  line 21, col 5 to line 21, col 100 of module UiSubmit: 30
+<IDBCommit line 22, col 1 to line 22, col 12 of module UiSubmit>: 2:21
+  line 23, col 5 to line 23, col 12 of module UiSubmit: 156
+  |line 23, col 5 to line 23, col 10 of module UiSubmit: 135
+  line 23, col 17 to line 23, col 54 of module UiSubmit: 144
+  |line 23, col 17 to line 23, col 17 of module UiSubmit: 123
+  |line 23, col 23 to line 23, col 54 of module UiSubmit: 123
+  line 23, col 59 to line 23, col 83 of module UiSubmit: 21
+  line 24, col 5 to line 24, col 116 of module UiSubmit: 21
+<IDBError line 25, col 1 to line 25, col 11 of module UiSubmit>: 2:20
+  line 26, col 5 to line 26, col 12 of module UiSubmit: 154
+  |line 26, col 5 to line 26, col 10 of module UiSubmit: 134
+  line 26, col 17 to line 26, col 54 of module UiSubmit: 142
+  |line 26, col 17 to line 26, col 17 of module UiSubmit: 122
+  |line 26, col 23 to line 26, col 54 of module UiSubmit: 122
+  line 26, col 59 to line 26, col 81 of module UiSubmit: 20
+  line 27, col 5 to line 27, col 117 of module UiSubmit: 20
+<BackUnmount line 28, col 1 to line 28, col 11 of module UiSubmit>: 6:19
+  line 29, col 5 to line 29, col 12 of module UiSubmit: 86
+  |line 29, col 5 to line 29, col 10 of module UiSubmit: 67
+  line 29, col 17 to line 29, col 26 of module UiSubmit: 80
+  |line 29, col 17 to line 29, col 22 of module UiSubmit: 61
+  line 29, col 31 to line 29, col 34 of module UiSubmit: 19
+  line 29, col 39 to line 29, col 46 of module UiSubmit: 38
+  |line 29, col 40 to line 29, col 46 of module UiSubmit: 19
+  line 29, col 51 to line 29, col 64 of module UiSubmit: 19
+  line 29, col 69 to line 29, col 81 of module UiSubmit: 19
+  line 30, col 5 to line 30, col 109 of module UiSubmit: 19
+<MountNewEditor line 31, col 1 to line 31, col 14 of module UiSubmit>: 6:19
+  line 32, col 5 to line 32, col 17 of module UiSubmit: 85
+  |line 32, col 5 to line 32, col 10 of module UiSubmit: 66
+  line 32, col 22 to line 32, col 28 of module UiSubmit: 19
+  line 32, col 33 to line 32, col 40 of module UiSubmit: 40
+  |line 32, col 34 to line 32, col 40 of module UiSubmit: 21
+  line 32, col 45 to line 32, col 55 of module UiSubmit: 19
+  line 33, col 5 to line 33, col 117 of module UiSubmit: 19
+<EditNewEditor line 34, col 1 to line 34, col 13 of module UiSubmit>: 6:11
+  line 35, col 5 to line 35, col 14 of module UiSubmit: 76
+  |line 35, col 5 to line 35, col 10 of module UiSubmit: 65
+  line 35, col 19 to line 35, col 28 of module UiSubmit: 26
+  |line 35, col 20 to line 35, col 28 of module UiSubmit: 15
+  line 35, col 33 to line 35, col 44 of module UiSubmit: 11
+  line 35, col 49 to line 35, col 63 of module UiSubmit: 11
+  line 36, col 5 to line 36, col 107 of module UiSubmit: 11
+<Release line 39, col 1 to line 39, col 7 of module UiSubmit>: 6:30
+  line 40, col 5 to line 40, col 8 of module UiSubmit: 29
+  line 40, col 13 to line 40, col 20 of module UiSubmit: 82
+  |line 40, col 13 to line 40, col 18 of module UiSubmit: 53
+  line 40, col 25 to line 40, col 52 of module UiSubmit: 79
+  |line 40, col 25 to line 40, col 32 of module UiSubmit: 50
+  |line 40, col 34 to line 40, col 52 of module UiSubmit: 50
+  line 40, col 57 to line 40, col 64 of module UiSubmit: 59
+  |line 40, col 58 to line 40, col 64 of module UiSubmit: 30
+  line 41, col 5 to line 41, col 15 of module UiSubmit: 29
+  |line 41, col 11 to line 41, col 15 of module UiSubmit: 30
+  line 41, col 20 to line 41, col 35 of module UiSubmit: 29
+  |line 41, col 31 to line 41, col 35 of module UiSubmit: 30
+  line 41, col 40 to line 41, col 59 of module UiSubmit: 29
+  |line 41, col 55 to line 41, col 59 of module UiSubmit: 30
+  line 41, col 64 to line 41, col 76 of module UiSubmit: 29
+  |line 41, col 73 to line 41, col 76 of module UiSubmit: 30
+  line 42, col 5 to line 42, col 79 of module UiSubmit: 29
+  |line 42, col 13 to line 42, col 79 of module UiSubmit: 30
+  ||line 42, col 16 to line 42, col 56 of module UiSubmit: 30
+  |||line 42, col 16 to line 42, col 42 of module UiSubmit: 30
+  |||line 42, col 47 to line 42, col 56 of module UiSubmit: 6
+  ||line 42, col 63 to line 42, col 67 of module UiSubmit: 4
+  ||line 42, col 74 to line 42, col 79 of module UiSubmit: 26
+  line 43, col 5 to line 43, col 82 of module UiSubmit: 29
+  |line 43, col 13 to line 43, col 82 of module UiSubmit: 30
+  ||line 43, col 16 to line 43, col 58 of module UiSubmit: 30
+  |||line 43, col 16 to line 43, col 25 of module UiSubmit: 30
+  |||line 43, col 31 to line 43, col 57 of module UiSubmit: 16
+  ||||line 43, col 31 to line 43, col 40 of module UiSubmit: 16
+  ||||line 43, col 45 to line 43, col 57 of module UiSubmit: 10
+  ||line 43, col 77 to line 43, col 82 of module UiSubmit: 14
+  line 44, col 5 to line 44, col 73 of module UiSubmit: 29
+<SelectPrevious line 47, col 1 to line 47, col 14 of module UiSubmit>: 52:52
+  line 48, col 5 to line 48, col 17 of module UiSubmit: 88
+  |line 48, col 5 to line 48, col 10 of module UiSubmit: 62
+  line 49, col 5 to line 49, col 79 of module UiSubmit: 52
+  |line 49, col 18 to line 49, col 78 of module UiSubmit: 26
+  line 50, col 5 to line 50, col 117 of module UiSubmit: 52
+<Next line 52, col 1 to line 52, col 4 of module UiSubmit (54 6 54 27)>: 0:4
+  line 51, col 9 to line 51, col 16 of module UiSubmit: 66
+  |line 51, col 9 to line 51, col 14 of module UiSubmit: 62
+  line 51, col 21 to line 51, col 27 of module UiSubmit: 4
+  line 51, col 32 to line 51, col 44 of module UiSubmit: 12
+  |line 51, col 32 to line 51, col 37 of module UiSubmit: 8
+  line 54, col 14 to line 54, col 27 of module UiSubmit: 4
+<TypeOK line 55, col 1 to line 55, col 6 of module UiSubmit>
+  line 55, col 11 to line 58, col 93 of module UiSubmit: 84
+<OneWritePerIntent line 59, col 1 to line 59, col 17 of module UiSubmit>
+  line 59, col 22 to line 59, col 44 of module UiSubmit: 84
+<CommitHasRequest line 60, col 1 to line 60, col 16 of module UiSubmit>
+  line 60, col 21 to line 60, col 46 of module UiSubmit: 84
+<LocalTarget line 61, col 1 to line 61, col 11 of module UiSubmit>
+  line 61, col 16 to line 61, col 31 of module UiSubmit: 84
+<NewEditorPreserved line 62, col 1 to line 62, col 18 of module UiSubmit>
+  line 62, col 23 to line 62, col 57 of module UiSubmit: 84
+  |line 62, col 23 to line 62, col 31 of module UiSubmit: 84
+  |line 62, col 37 to line 62, col 56 of module UiSubmit: 11
+  ||line 62, col 37 to line 62, col 42 of module UiSubmit: 11
+  ||line 62, col 47 to line 62, col 56 of module UiSubmit: 10
+End of statistics.
+203 states generated, 84 distinct states found, 20 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 4).
+Finished in 00s at (2026-12-07 22:25:05)
+
+

@@ -1,0 +1,643 @@
+{
+  "name": "maintenance-seed",
+  "kind": "seed",
+  "migrationRequired": false,
+  "nonloopback": [],
+  "pageErrors": [],
+  "viteEvents": [],
+  "freshDatabases": [],
+  "call": {
+    "before": {
+      "exists": true,
+      "version": 80,
+      "stores": [
+        "adjustments",
+        "batches",
+        "conflicts",
+        "lines",
+        "orders",
+        "outbox",
+        "products",
+        "remoteOrderUndo",
+        "remotePendingLines",
+        "sessions",
+        "settings",
+        "syncMeta"
+      ],
+      "rows": {
+        "adjustments": [],
+        "batches": [],
+        "conflicts": [],
+        "lines": [],
+        "orders": [],
+        "outbox": [],
+        "products": [],
+        "remoteOrderUndo": [],
+        "remotePendingLines": [],
+        "sessions": [],
+        "settings": [],
+        "syncMeta": []
+      }
+    },
+    "result": true,
+    "error": null,
+    "insideBefore": {
+      "exists": true,
+      "version": 80,
+      "stores": [
+        "adjustments",
+        "batches",
+        "conflicts",
+        "lines",
+        "orders",
+        "outbox",
+        "products",
+        "remoteOrderUndo",
+        "remotePendingLines",
+        "sessions",
+        "settings",
+        "syncMeta"
+      ],
+      "rows": {
+        "adjustments": [],
+        "batches": [],
+        "conflicts": [],
+        "lines": [],
+        "orders": [],
+        "outbox": [],
+        "products": [],
+        "remoteOrderUndo": [],
+        "remotePendingLines": [],
+        "sessions": [],
+        "settings": [],
+        "syncMeta": [
+          {
+            "key": "state",
+            "generation": 1,
+            "paused": true,
+            "reason": "fixture",
+            "maintenance": true,
+            "fence": 1,
+            "ownerId": "0d5619c3-5b9d-4e60-96f0-e5a44cd29812",
+            "expiresAt": 1796630662476
+          }
+        ]
+      }
+    },
+    "insideAfter": {
+      "exists": true,
+      "version": 80,
+      "stores": [
+        "adjustments",
+        "batches",
+        "conflicts",
+        "lines",
+        "orders",
+        "outbox",
+        "products",
+        "remoteOrderUndo",
+        "remotePendingLines",
+        "sessions",
+        "settings",
+        "syncMeta"
+      ],
+      "rows": {
+        "adjustments": [],
+        "batches": [],
+        "conflicts": [],
+        "lines": [],
+        "orders": [],
+        "outbox": [
+          {
+            "id": "product:sample-1",
+            "kind": "product",
+            "recordId": "sample-1",
+            "op": "upsert",
+            "queuedAt": 1796630632483,
+            "revision": "f8e4daf4-7c39-450a-ae80-e5bd54793b2e",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-2",
+            "kind": "product",
+            "recordId": "sample-2",
+            "op": "upsert",
+            "queuedAt": 1796630632484,
+            "revision": "fb692847-8b61-4a1d-83bb-816689aa5047",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-3",
+            "kind": "product",
+            "recordId": "sample-3",
+            "op": "upsert",
+            "queuedAt": 1796630632485,
+            "revision": "d047a3b0-137e-4ca2-9d2a-303789b0bb81",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-4",
+            "kind": "product",
+            "recordId": "sample-4",
+            "op": "upsert",
+            "queuedAt": 1796630632486,
+            "revision": "97cad227-f677-4f17-bc89-c66f53b38c3a",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-5",
+            "kind": "product",
+            "recordId": "sample-5",
+            "op": "upsert",
+            "queuedAt": 1796630632487,
+            "revision": "baab530a-9263-4bc9-ad57-53cead15778b",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-6",
+            "kind": "product",
+            "recordId": "sample-6",
+            "op": "upsert",
+            "queuedAt": 1796630632488,
+            "revision": "bd359e7e-13bd-46cf-99db-cb63f7392330",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-7",
+            "kind": "product",
+            "recordId": "sample-7",
+            "op": "upsert",
+            "queuedAt": 1796630632489,
+            "revision": "a4ccb8a9-2260-4847-8b73-243df368ed73",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-8",
+            "kind": "product",
+            "recordId": "sample-8",
+            "op": "upsert",
+            "queuedAt": 1796630632490,
+            "revision": "d1145c67-ba54-418b-b1e6-7d56baffe5f9",
+            "clearEpoch": 0
+          }
+        ],
+        "products": [
+          {
+            "id": "sample-1",
+            "name": "大地红 1000 响",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 20,
+            "priceList": 2500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 0,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-2",
+            "name": "二踢脚",
+            "category": "炮",
+            "unitBase": "个",
+            "boxQty": 100,
+            "priceList": 150,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-3",
+            "name": "加特林",
+            "category": "烟花",
+            "unitBase": "支",
+            "boxQty": 12,
+            "priceList": 1500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 2,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-4",
+            "name": "组合烟花 36 发",
+            "category": "组合",
+            "unitBase": "个",
+            "boxQty": 6,
+            "priceList": 6800,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 3,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-5",
+            "name": "仙女棒",
+            "category": "儿童",
+            "unitBase": "把",
+            "boxQty": 30,
+            "priceList": 300,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 4,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-6",
+            "name": "摔炮",
+            "category": "儿童",
+            "unitBase": "盒",
+            "boxQty": 50,
+            "priceList": 200,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 5,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-7",
+            "name": "电光花",
+            "category": "儿童",
+            "unitBase": "把",
+            "boxQty": 30,
+            "priceList": 200,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 6,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-8",
+            "name": "手持烟花棒",
+            "category": "烟花",
+            "unitBase": "支",
+            "boxQty": 40,
+            "priceList": 500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 7,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          }
+        ],
+        "remoteOrderUndo": [],
+        "remotePendingLines": [],
+        "sessions": [],
+        "settings": [
+          {
+            "key": "seeded",
+            "value": "yes"
+          }
+        ],
+        "syncMeta": [
+          {
+            "key": "state",
+            "generation": 1,
+            "paused": true,
+            "reason": "fixture",
+            "maintenance": true,
+            "fence": 1,
+            "ownerId": "0d5619c3-5b9d-4e60-96f0-e5a44cd29812",
+            "expiresAt": 1796630662476
+          }
+        ]
+      }
+    },
+    "gateError": {
+      "name": "SyncMaintenanceError",
+      "code": "SYNC_MAINTENANCE",
+      "message": "账本维护中，请稍后再试"
+    },
+    "after": {
+      "exists": true,
+      "version": 80,
+      "stores": [
+        "adjustments",
+        "batches",
+        "conflicts",
+        "lines",
+        "orders",
+        "outbox",
+        "products",
+        "remoteOrderUndo",
+        "remotePendingLines",
+        "sessions",
+        "settings",
+        "syncMeta"
+      ],
+      "rows": {
+        "adjustments": [],
+        "batches": [],
+        "conflicts": [],
+        "lines": [],
+        "orders": [],
+        "outbox": [
+          {
+            "id": "product:sample-1",
+            "kind": "product",
+            "recordId": "sample-1",
+            "op": "upsert",
+            "queuedAt": 1796630632483,
+            "revision": "f8e4daf4-7c39-450a-ae80-e5bd54793b2e",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-2",
+            "kind": "product",
+            "recordId": "sample-2",
+            "op": "upsert",
+            "queuedAt": 1796630632484,
+            "revision": "fb692847-8b61-4a1d-83bb-816689aa5047",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-3",
+            "kind": "product",
+            "recordId": "sample-3",
+            "op": "upsert",
+            "queuedAt": 1796630632485,
+            "revision": "d047a3b0-137e-4ca2-9d2a-303789b0bb81",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-4",
+            "kind": "product",
+            "recordId": "sample-4",
+            "op": "upsert",
+            "queuedAt": 1796630632486,
+            "revision": "97cad227-f677-4f17-bc89-c66f53b38c3a",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-5",
+            "kind": "product",
+            "recordId": "sample-5",
+            "op": "upsert",
+            "queuedAt": 1796630632487,
+            "revision": "baab530a-9263-4bc9-ad57-53cead15778b",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-6",
+            "kind": "product",
+            "recordId": "sample-6",
+            "op": "upsert",
+            "queuedAt": 1796630632488,
+            "revision": "bd359e7e-13bd-46cf-99db-cb63f7392330",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-7",
+            "kind": "product",
+            "recordId": "sample-7",
+            "op": "upsert",
+            "queuedAt": 1796630632489,
+            "revision": "a4ccb8a9-2260-4847-8b73-243df368ed73",
+            "clearEpoch": 0
+          },
+          {
+            "id": "product:sample-8",
+            "kind": "product",
+            "recordId": "sample-8",
+            "op": "upsert",
+            "queuedAt": 1796630632490,
+            "revision": "d1145c67-ba54-418b-b1e6-7d56baffe5f9",
+            "clearEpoch": 0
+          }
+        ],
+        "products": [
+          {
+            "id": "sample-1",
+            "name": "大地红 1000 响",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 20,
+            "priceList": 2500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 0,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-2",
+            "name": "二踢脚",
+            "category": "炮",
+            "unitBase": "个",
+            "boxQty": 100,
+            "priceList": 150,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-3",
+            "name": "加特林",
+            "category": "烟花",
+            "unitBase": "支",
+            "boxQty": 12,
+            "priceList": 1500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 2,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-4",
+            "name": "组合烟花 36 发",
+            "category": "组合",
+            "unitBase": "个",
+            "boxQty": 6,
+            "priceList": 6800,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 3,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-5",
+            "name": "仙女棒",
+            "category": "儿童",
+            "unitBase": "把",
+            "boxQty": 30,
+            "priceList": 300,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 4,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-6",
+            "name": "摔炮",
+            "category": "儿童",
+            "unitBase": "盒",
+            "boxQty": 50,
+            "priceList": 200,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 5,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-7",
+            "name": "电光花",
+            "category": "儿童",
+            "unitBase": "把",
+            "boxQty": 30,
+            "priceList": 200,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 6,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          },
+          {
+            "id": "sample-8",
+            "name": "手持烟花棒",
+            "category": "烟花",
+            "unitBase": "支",
+            "boxQty": 40,
+            "priceList": 500,
+            "negotiable": true,
+            "sample": true,
+            "archived": false,
+            "sortOrder": 7,
+            "createdAt": "2026-12-07T08:03:52.480Z",
+            "updatedAt": "2026-12-07T08:03:52.480Z"
+          }
+        ],
+        "remoteOrderUndo": [],
+        "remotePendingLines": [],
+        "sessions": [],
+        "settings": [
+          {
+            "key": "seeded",
+            "value": "yes"
+          }
+        ],
+        "syncMeta": [
+          {
+            "key": "state",
+            "generation": 1,
+            "paused": true,
+            "reason": "fixture",
+            "maintenance": false,
+            "fence": 1,
+            "ownerId": null,
+            "expiresAt": 0
+          }
+        ]
+      }
+    }
+  },
+  "outcome": "maintenance-seed-write-confirmed",
+  "events": [
+    {
+      "seq": 0,
+      "ms": 100,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 1,
+      "ms": 100.40000000037253,
+      "type": "upgrade",
+      "name": "yanhuo-erp",
+      "oldVersion": 0,
+      "newVersion": 80
+    },
+    {
+      "seq": 2,
+      "ms": 106.20000000018626,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 3,
+      "ms": 108.6000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 4,
+      "ms": 108.80000000074506,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 5,
+      "ms": 113.30000000074506,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 6,
+      "ms": 113.5,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 7,
+      "ms": 119.1000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 8,
+      "ms": 119.40000000037253,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 9,
+      "ms": 120.6000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 10,
+      "ms": 120.90000000037253,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    }
+  ],
+  "status": "observed"
+}

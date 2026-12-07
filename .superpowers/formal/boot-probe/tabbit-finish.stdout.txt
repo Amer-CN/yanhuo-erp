@@ -1,0 +1,2 @@
+TABBIT_PLAYWRIGHT_INSTANCE=B91EDF1486B4CBFA
+{"artifacts":[],"closedTabIds":[],"downloads":[],"finished":true,"forcedCleanup":false,"issues":[],"keep":true,"recommendedScreenshotLimit":3,"screenshotCount":0,"taskId":"task-283a6e08-44de-4b4c-a58c-e54c1afc2718"}

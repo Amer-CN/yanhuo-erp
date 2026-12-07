@@ -1,0 +1,40 @@
+# Task4c final scoped re-review
+
+Assessment: **Approved**. SpecCompliance: **✅**. Prior Important I1 and Minor M1 are resolved. **No other Critical, Important or Minor issue identified in the reviewed scope.**
+
+Reviewed initial Task4c `02f91db` → `4f5985a`, the exact corrective diff `4f5985a` → `3980c0c`, the exact Task4c brief, parent Task4/raw-input brief, prior task-4c-review.md and latest on-disk task-4c-report.md. Compared the adjacent persisted Product.sortOrder contract in `e34866d` without expanding this review to Task5b. Review-time HEAD was `f2a7110`; the six Task4c source/test files had no differences from `3980c0c`. Shared unrelated UI/sync/model edits were excluded. No source/test edits, agents, broad suite, build, network or real-ledger writes. This review is the only durable write.
+
+## Resolution and source evidence
+
+| Result | Evidence |
+| --- | --- |
+| ✅ Important I1 resolved in both paths | [merge.ts:202](../../../src/db/merge.ts#L202) spreads winning summary properties before authoritative sessionReport fields. [merge.ts:247](../../../src/db/merge.ts#L247) does the same for append-induced affected closed sessions. Unknown nested objects survive unchanged; known derived values override stale backup totals. Canonical comparison uses the combined object. |
+| ✅ Winner/conflict behavior remains sensible | [sessionLogic.ts:63](../../../src/db/sessionLogic.ts#L63) retains closed precedence, then timestamp winner and max lifetime patchedCount. Summary extras come from that selected row; this correction does not invent a nested-field merge policy. A fresh direct-call probe with conflicting old/new futureAudit objects confirmed the newer row's nested object wins, derived revenue becomes actual zero rather than stale999, and patchedCount remains max8 rather than incoming3. |
+| ✅ No incoming mutation or repeated-import churn | [merge.ts:200](../../../src/db/merge.ts#L200) constructs new summary/session objects and reuses current when only the stale incoming summary/timestamp differs after correction. [merge.test.ts:86](../../../tests/merge.test.ts#L86) checks absent/present local-session cases, deep nested extras, unchanged parsed input, exact repeated session/updatedAt, zero added/updated session result and empty outbox. [merge.test.ts:38](../../../tests/merge.test.ts#L38) checks append-induced nested preservation and exact repeat. The supplemental direct-input probe independently confirmed immutable incoming objects and exact repeat/empty outbox with conflicting extension values. |
+| ✅ Minor M1 resolved | [backupValidation.ts:155](../../../src/db/backupValidation.ts#L155) returns void; it no longer asserts full normalized AppData. [backupValidation.ts:1](../../../src/db/backupValidation.ts#L1) documents products/orders as required unknown-row arrays and known legacy collections as optional. Runtime requires products/orders at line161, checks every included known collection, and neither projects nor fills raw input. A fresh minimal raw-object probe confirmed void return, exact input preservation, optional collections remaining absent, and missing products rejection. Parser normalization remains at [merge.ts:89](../../../src/db/merge.ts#L89). |
+| ✅ Fractional sortOrder contract matches typed writers | [backupValidation.ts:91](../../../src/db/backupValidation.ts#L91) and Task5b [repo.ts:151](../../../src/db/repo.ts#L151) both accept finite fractional numbers with absolute magnitude ≤ MAX_SAFE_INTEGER, without rounding. Typed create/update use this function at lines170/197. [backup-validation.test.ts:78](../../../tests/backup-validation.test.ts#L78) verifies actual export → JSON parse → import → direct restore of -0.25. Fresh supplemental probe used actual createProduct(-0.25), updateProduct(0.125), export/parse/import/restore and retained0.125 throughout. Nonfinite/unsafe magnitude refusal remains; money/quantity/count domains remain safe integers. |
+| ✅ Whole-file session policy remains strict | [backupValidation.ts:125](../../../src/db/backupValidation.ts#L125) refuses unknown/missing status and missing/invalid closedAt for closed sessions. A supplied summary is validated; an absent legacy summary is allowed. Errors identify table/field and explicitly preserve local data. No guessed historical status/time and no row filtering. |
+| ✅ Every entry point rejects before side effects | parseBackup gates at [merge.ts:81](../../../src/db/merge.ts#L81); direct import gates at line120 before writable/control/transaction; [dataRecovery.ts:68](../../../src/db/dataRecovery.ts#L68) validates before maintenance, captureCurrent or safety snapshot; [backup.ts:102](../../../src/db/backup.ts#L102) delegates stored snapshot restore through that same boundary. |
+| ✅ Exact preservation evidence remains green | [data-recovery.test.ts:271](../../../tests/data-recovery.test.ts#L271) exercises unknown status, absent closedAt, invalid calendar closedAt, null batch and infinite price across raw parse/import, typed restore and stored snapshot. It compares all seven business tables, outbox/conflicts/pending/undo, every syncMeta row, localStorage map and full independent snapshot arrays after every refusal, including the source snapshot. [backup-validation.test.ts:45](../../../tests/backup-validation.test.ts#L45) directly checks typed import rejection and all main DB tables exact. These gates also inspect malformed rows that append-only import would otherwise skip. |
+| ✅ Raw numeric/date and legacy compatibility retained | [backup-validation.test.ts:31](../../../tests/backup-validation.test.ts#L31) verifies literal JSON1e999 actually parses to Infinity before refusal for product/batch/line money. Unsafe and exact safe boundaries, signed lawful values, strict calendar components, historical timezone-less forms, optional qty, missing patchedCount and unknown non-session enums/metadata remain covered. [data-recovery.test.ts:317](../../../tests/data-recovery.test.ts#L317) retains omitted-sessions v1 restore/snapshot compatibility. Fresh probe restored a legacy closed session with no summary and confirmed summary remained absent. Existing mergeSessionPair/lifetime-counter policy is unchanged. |
+| ✅ Transaction integrity remains intact | Derivation reads the authoritative append-only transaction union; session/outbox writes remain within the same import transaction. Existing aggregate completeness/refusal and outbox rollback tests remain green, including [merge.test.ts:110](../../../tests/merge.test.ts#L110). |
+
+## Fresh verification
+
+Executed on 2026-12-07 at 18:36 Asia/Shanghai:
+
+```text
+pnpm exec vitest run tests/backup-validation.test.ts tests/merge.test.ts tests/data-recovery.test.ts
+Test Files: 3 passed (3)
+Tests: 84 passed (84)
+backup-validation36 / merge29 / data-recovery19
+Exit: 0
+```
+
+One additional ephemeral Node process transpiled the inspected TypeScript modules in memory and used fake-indexeddb, with fetch forbidden. It exercised the actual typed writer fractional round trip, minimal raw required/optional validation contract, newer-vs-old conflicting nested extensions with authoritative known totals/max patch count, exact repeat/immutable input, and direct restore of a legacy closed session with no summary. It printed PASS and exited0. No temporary source/test file or persistent database was created.
+
+`git diff --check 4f5985a 3980c0c` exited0. No whitespace error in the correction.
+
+The implementation report's original delivery paragraphs about type-only AppData import and integer sortOrder are superseded by its explicit review-fix round1 section and the current source. Its historical concurrent sync scanCursor typecheck failure is not a current Task4c finding. Fresh full-suite/typecheck/build status belongs to the lead's combined integration run; this review does not claim those commands ran here or turn an obsolete concurrent failure into a gate. The newly rerun84 focused cases are independent fresh evidence for this scoped approval.
+
+No new TLA refinement/model proof, production HTTP/concurrency or device acceptance is claimed. Task4c is approved for the lead's final combined gates.

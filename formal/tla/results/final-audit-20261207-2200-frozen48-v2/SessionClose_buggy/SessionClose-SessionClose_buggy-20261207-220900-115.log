@@ -1,0 +1,131 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 42 and seed 3217991530490341981 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 28680] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SessionClose.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SessionClose
+Starting... (2026-12-07 22:09:00)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:09:01.
+Error: Invariant InvSummaryCoversOrders is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ patches = {}
+/\ patchSnapshot = {}
+/\ summaryPatches = {}
+/\ summaryOrders = {}
+/\ status = "open"
+/\ phase = "idle"
+/\ orders = {}
+/\ snapshot = {}
+
+State 2: <CloseRead line 14, col 14 to line 14, col 198 of module SessionClose>
+/\ patches = {}
+/\ patchSnapshot = {}
+/\ summaryPatches = {}
+/\ summaryOrders = {}
+/\ status = "open"
+/\ phase = "closing"
+/\ orders = {}
+/\ snapshot = {}
+
+State 3: <AddOrder line 13, col 16 to line 13, col 183 of module SessionClose>
+/\ patches = {}
+/\ patchSnapshot = {}
+/\ summaryPatches = {}
+/\ summaryOrders = {}
+/\ status = "open"
+/\ phase = "closing"
+/\ orders = {o1}
+/\ snapshot = {}
+
+State 4: <CloseCommit line 15, col 16 to line 15, col 197 of module SessionClose>
+/\ patches = {}
+/\ patchSnapshot = {}
+/\ summaryPatches = {}
+/\ summaryOrders = {}
+/\ status = "closed"
+/\ phase = "idle"
+/\ orders = {o1}
+/\ snapshot = {}
+
+The coverage statistics at 2026-12-07 22:09:01
+<Init line 12, col 1 to line 12, col 4 of module SessionClose>: 2:2
+  line 12, col 9 to line 12, col 159 of module SessionClose: 2
+<AddOrder line 13, col 1 to line 13, col 11 of module SessionClose>: 8:13
+  line 13, col 19 to line 13, col 33 of module SessionClose: 34
+  |line 13, col 19 to line 13, col 24 of module SessionClose: 21
+  line 13, col 38 to line 13, col 58 of module SessionClose: 34
+  |line 13, col 38 to line 13, col 38 of module SessionClose: 21
+  |line 13, col 44 to line 13, col 58 of module SessionClose: 21
+  line 13, col 63 to line 13, col 87 of module SessionClose: 13
+  line 13, col 92 to line 13, col 183 of module SessionClose: 13
+<CloseRead line 14, col 1 to line 14, col 9 of module SessionClose>: 4:5
+  line 14, col 17 to line 14, col 30 of module SessionClose: 15
+  |line 14, col 17 to line 14, col 22 of module SessionClose: 10
+  |line 14, col 26 to line 14, col 30 of module SessionClose: 10
+  line 14, col 35 to line 14, col 48 of module SessionClose: 15
+  |line 14, col 35 to line 14, col 39 of module SessionClose: 10
+  line 14, col 53 to line 14, col 67 of module SessionClose: 10
+  |line 14, col 53 to line 14, col 58 of module SessionClose: 5
+  line 14, col 72 to line 14, col 89 of module SessionClose: 5
+  line 14, col 94 to line 14, col 111 of module SessionClose: 5
+  line 14, col 116 to line 14, col 198 of module SessionClose: 5
+<CloseCommit line 15, col 1 to line 15, col 11 of module SessionClose>: 4:5
+  line 15, col 19 to line 15, col 32 of module SessionClose: 13
+  |line 15, col 19 to line 15, col 24 of module SessionClose: 9
+  |line 15, col 28 to line 15, col 32 of module SessionClose: 9
+  line 15, col 37 to line 15, col 53 of module SessionClose: 13
+  |line 15, col 37 to line 15, col 41 of module SessionClose: 9
+  line 15, col 58 to line 15, col 75 of module SessionClose: 4
+  line 15, col 80 to line 15, col 104 of module SessionClose: 4
+  |line 15, col 97 to line 15, col 104 of module SessionClose: 5
+  line 15, col 109 to line 15, col 123 of module SessionClose: 4
+  line 15, col 128 to line 15, col 197 of module SessionClose: 4
+<CloseAtomic line 16, col 1 to line 16, col 11 of module SessionClose>: 0:0
+  line 16, col 19 to line 16, col 68 of module SessionClose: 7
+  line 16, col 73 to line 16, col 90 of module SessionClose: 0
+  line 16, col 95 to line 16, col 117 of module SessionClose: 0
+  line 16, col 122 to line 16, col 139 of module SessionClose: 0
+  line 16, col 144 to line 16, col 158 of module SessionClose: 0
+  line 16, col 163 to line 16, col 222 of module SessionClose: 0
+<PatchRead line 17, col 1 to line 17, col 9 of module SessionClose>: 0:0
+  line 17, col 17 to line 17, col 48 of module SessionClose: 7
+  line 17, col 53 to line 17, col 69 of module SessionClose: 4
+  line 17, col 96 to line 17, col 119 of module SessionClose: 0
+  line 17, col 124 to line 17, col 142 of module SessionClose: 0
+  line 17, col 147 to line 17, col 224 of module SessionClose: 0
+<PatchCommit line 18, col 1 to line 18, col 14 of module SessionClose>: 0:0
+  line 18, col 22 to line 18, col 85 of module SessionClose: 14
+  line 18, col 90 to line 18, col 116 of module SessionClose: 0
+  line 18, col 121 to line 18, col 160 of module SessionClose: 0
+  line 18, col 165 to line 18, col 179 of module SessionClose: 0
+  line 18, col 184 to line 18, col 251 of module SessionClose: 0
+<PatchAtomic line 19, col 1 to line 19, col 14 of module SessionClose>: 0:0
+  line 19, col 22 to line 19, col 101 of module SessionClose: 14
+  line 19, col 106 to line 19, col 132 of module SessionClose: 0
+  line 19, col 137 to line 19, col 170 of module SessionClose: 0
+  line 19, col 175 to line 19, col 189 of module SessionClose: 0
+  line 19, col 194 to line 19, col 261 of module SessionClose: 0
+<Next line 20, col 1 to line 20, col 4 of module SessionClose (20 181 20 255)>: 0:0
+  line 20, col 181 to line 20, col 237 of module SessionClose: 7
+  line 20, col 242 to line 20, col 255 of module SessionClose: 0
+<InvSummaryCoversOrders line 22, col 1 to line 22, col 22 of module SessionClose>
+  line 22, col 27 to line 22, col 69 of module SessionClose: 17
+  |line 22, col 27 to line 22, col 43 of module SessionClose: 17
+  |line 22, col 48 to line 22, col 69 of module SessionClose: 4
+<InvPatchedSane line 23, col 1 to line 23, col 14 of module SessionClose>
+  line 23, col 19 to line 23, col 50 of module SessionClose: 16
+End of statistics.
+18 states generated, 17 distinct states found, 8 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 2 (minimum is 1, the maximum 3 and the 95th percentile is 3).
+Finished in 00s at (2026-12-07 22:09:01)
+
+

@@ -1,0 +1,1122 @@
+{
+  "name": "app-native70-migration",
+  "kind": "app",
+  "migrationRequired": true,
+  "nonloopback": [],
+  "pageErrors": [],
+  "viteEvents": [
+    "[vite] connecting...",
+    "[vite] connected."
+  ],
+  "freshDatabases": [],
+  "fixture": {
+    "migration": true,
+    "nativeVersion": 70,
+    "dexieVersion": 7,
+    "schema": [
+      {
+        "name": "adjustments",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "createdAt",
+            "keyPath": "createdAt"
+          },
+          {
+            "name": "productId",
+            "keyPath": "productId"
+          }
+        ]
+      },
+      {
+        "name": "batches",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "expiryDate",
+            "keyPath": "expiryDate"
+          },
+          {
+            "name": "productId",
+            "keyPath": "productId"
+          },
+          {
+            "name": "receivedAt",
+            "keyPath": "receivedAt"
+          }
+        ]
+      },
+      {
+        "name": "conflicts",
+        "keyPath": "id",
+        "autoIncrement": true,
+        "indexes": [
+          {
+            "name": "[kind+recordId]",
+            "keyPath": [
+              "kind",
+              "recordId"
+            ]
+          },
+          {
+            "name": "at",
+            "keyPath": "at"
+          },
+          {
+            "name": "kind",
+            "keyPath": "kind"
+          },
+          {
+            "name": "recordId",
+            "keyPath": "recordId"
+          }
+        ]
+      },
+      {
+        "name": "lines",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "orderId",
+            "keyPath": "orderId"
+          },
+          {
+            "name": "productId",
+            "keyPath": "productId"
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "createdAt",
+            "keyPath": "createdAt"
+          },
+          {
+            "name": "deviceId",
+            "keyPath": "deviceId"
+          },
+          {
+            "name": "payMethod",
+            "keyPath": "payMethod"
+          },
+          {
+            "name": "sessionId",
+            "keyPath": "sessionId"
+          },
+          {
+            "name": "voided",
+            "keyPath": "voided"
+          }
+        ]
+      },
+      {
+        "name": "outbox",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "queuedAt",
+            "keyPath": "queuedAt"
+          }
+        ]
+      },
+      {
+        "name": "products",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "archived",
+            "keyPath": "archived"
+          },
+          {
+            "name": "category",
+            "keyPath": "category"
+          },
+          {
+            "name": "name",
+            "keyPath": "name"
+          },
+          {
+            "name": "sortOrder",
+            "keyPath": "sortOrder"
+          }
+        ]
+      },
+      {
+        "name": "remoteOrderUndo",
+        "keyPath": "orderId",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "capturedAt",
+            "keyPath": "capturedAt"
+          }
+        ]
+      },
+      {
+        "name": "remotePendingLines",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "orderId",
+            "keyPath": "orderId"
+          },
+          {
+            "name": "receivedAt",
+            "keyPath": "receivedAt"
+          }
+        ]
+      },
+      {
+        "name": "sessions",
+        "keyPath": "id",
+        "autoIncrement": false,
+        "indexes": [
+          {
+            "name": "closedAt",
+            "keyPath": "closedAt"
+          },
+          {
+            "name": "deviceId",
+            "keyPath": "deviceId"
+          },
+          {
+            "name": "startedAt",
+            "keyPath": "startedAt"
+          },
+          {
+            "name": "status",
+            "keyPath": "status"
+          }
+        ]
+      },
+      {
+        "name": "settings",
+        "keyPath": "key",
+        "autoIncrement": false,
+        "indexes": []
+      }
+    ],
+    "source": {
+      "exists": true,
+      "version": 70,
+      "stores": [
+        "adjustments",
+        "batches",
+        "conflicts",
+        "lines",
+        "orders",
+        "outbox",
+        "products",
+        "remoteOrderUndo",
+        "remotePendingLines",
+        "sessions",
+        "settings"
+      ],
+      "rows": {
+        "adjustments": [],
+        "batches": [],
+        "conflicts": [],
+        "lines": [
+          {
+            "id": "probe-line-v7",
+            "orderId": "probe-order-v7",
+            "productId": "probe-product-v7",
+            "qtyBase": 2,
+            "unit": "base",
+            "qty": 2,
+            "listUnitPriceFen": 7319,
+            "unitPriceFen": 7319,
+            "amountFen": 14638,
+            "discountFen": 0
+          }
+        ],
+        "orders": [
+          {
+            "id": "probe-order-v7",
+            "deviceId": "probe-device-v7",
+            "operator": "probe-operator-73",
+            "createdAt": "2026-01-09T10:11:12.000Z",
+            "updatedAt": "2026-01-09T10:11:12.000Z",
+            "payMethod": "cash",
+            "totalFen": 14638,
+            "note": "ORIGINAL-ORDER-7319"
+          }
+        ],
+        "outbox": [],
+        "products": [
+          {
+            "id": "probe-product-v7",
+            "name": "BOOT-PROBE-NATIVE70-7319",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 19,
+            "priceList": 7319,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 7319,
+            "createdAt": "2026-01-09T10:11:12.000Z",
+            "updatedAt": "2026-01-09T10:11:12.000Z"
+          }
+        ],
+        "remoteOrderUndo": [],
+        "remotePendingLines": [],
+        "sessions": [],
+        "settings": [
+          {
+            "key": "deviceId",
+            "value": "probe-device-v7"
+          },
+          {
+            "key": "sampleNoticeDismissed",
+            "value": "1"
+          },
+          {
+            "key": "seeded",
+            "value": "yes"
+          }
+        ]
+      }
+    },
+    "backup": {
+      "exists": false,
+      "rows": {}
+    }
+  },
+  "http": {
+    "status": 200,
+    "url": "http://127.0.0.1:5173/"
+  },
+  "after": {
+    "exists": true,
+    "version": 80,
+    "stores": [
+      "adjustments",
+      "batches",
+      "conflicts",
+      "lines",
+      "orders",
+      "outbox",
+      "products",
+      "remoteOrderUndo",
+      "remotePendingLines",
+      "sessions",
+      "settings",
+      "syncMeta"
+    ],
+    "rows": {
+      "adjustments": [],
+      "batches": [],
+      "conflicts": [],
+      "lines": [
+        {
+          "id": "probe-line-v7",
+          "orderId": "probe-order-v7",
+          "productId": "probe-product-v7",
+          "qtyBase": 2,
+          "unit": "base",
+          "qty": 2,
+          "listUnitPriceFen": 7319,
+          "unitPriceFen": 7319,
+          "amountFen": 14638,
+          "discountFen": 0
+        }
+      ],
+      "orders": [
+        {
+          "id": "probe-order-v7",
+          "deviceId": "probe-device-v7",
+          "operator": "probe-operator-73",
+          "createdAt": "2026-01-09T10:11:12.000Z",
+          "updatedAt": "2026-01-09T10:11:12.000Z",
+          "payMethod": "cash",
+          "totalFen": 14638,
+          "note": "ORIGINAL-ORDER-7319",
+          "sessionId": "56de81e7-ee0c-47cd-9731-ccabf66418f3"
+        }
+      ],
+      "outbox": [
+        {
+          "id": "order:probe-order-v7",
+          "kind": "order",
+          "recordId": "probe-order-v7",
+          "op": "upsert",
+          "queuedAt": 1796630632107,
+          "revision": "ce507bf3-4b0c-410b-8203-417a40271339",
+          "clearEpoch": 0
+        },
+        {
+          "id": "session:56de81e7-ee0c-47cd-9731-ccabf66418f3",
+          "kind": "session",
+          "recordId": "56de81e7-ee0c-47cd-9731-ccabf66418f3",
+          "op": "upsert",
+          "queuedAt": 1796630632106,
+          "revision": "7843265a-313d-4f3a-9e0b-8d7cedd3f028",
+          "clearEpoch": 0
+        },
+        {
+          "id": "session:8dfe09bf-cf62-4ebc-b0a9-bfd2b739e8c8",
+          "kind": "session",
+          "recordId": "8dfe09bf-cf62-4ebc-b0a9-bfd2b739e8c8",
+          "op": "upsert",
+          "queuedAt": 1796630632104,
+          "revision": "8559a5a1-d248-44d3-a43b-d8934b9bb286",
+          "clearEpoch": 0
+        },
+        {
+          "id": "setting:expiryWarnDays",
+          "kind": "setting",
+          "recordId": "expiryWarnDays",
+          "op": "upsert",
+          "queuedAt": 1796630632093,
+          "revision": "91fef733-a4fa-4fe2-a2de-04797587d566",
+          "clearEpoch": 0
+        },
+        {
+          "id": "setting:operatorA",
+          "kind": "setting",
+          "recordId": "operatorA",
+          "op": "upsert",
+          "queuedAt": 1796630632091,
+          "revision": "b3941824-4a41-47a8-9e22-f979c99c3439",
+          "clearEpoch": 0
+        },
+        {
+          "id": "setting:operatorB",
+          "kind": "setting",
+          "recordId": "operatorB",
+          "op": "upsert",
+          "queuedAt": 1796630632092,
+          "revision": "77cd1b60-d052-4e17-9a0d-b78e7eb08506",
+          "clearEpoch": 0
+        }
+      ],
+      "products": [
+        {
+          "id": "probe-product-v7",
+          "name": "BOOT-PROBE-NATIVE70-7319",
+          "category": "炮",
+          "unitBase": "挂",
+          "boxQty": 19,
+          "priceList": 7319,
+          "negotiable": true,
+          "archived": false,
+          "sortOrder": 7319,
+          "createdAt": "2026-01-09T10:11:12.000Z",
+          "updatedAt": "2026-01-09T10:11:12.000Z"
+        }
+      ],
+      "remoteOrderUndo": [],
+      "remotePendingLines": [],
+      "sessions": [
+        {
+          "id": "56de81e7-ee0c-47cd-9731-ccabf66418f3",
+          "deviceId": "probe-device-v7",
+          "startedAt": "2026-01-09T10:11:12.000Z",
+          "closedAt": "2026-01-09T10:11:12.000Z",
+          "status": "closed",
+          "openedBy": "probe-operator-73",
+          "closedBy": "probe-operator-73",
+          "patchedCount": 0,
+          "updatedAt": "2026-12-07T08:03:52.101Z",
+          "summary": {
+            "orderCount": 1,
+            "lineCount": 1,
+            "revenueFen": 14638,
+            "cashFen": 14638,
+            "wechatFen": 0,
+            "alipayFen": 0,
+            "costFen": 0,
+            "grossFen": 14638,
+            "discountFen": 0,
+            "giftCostFen": 0,
+            "giftQty": 0,
+            "voidedCount": 0,
+            "voidedFen": 0,
+            "uncoveredQty": 2
+          }
+        },
+        {
+          "id": "8dfe09bf-cf62-4ebc-b0a9-bfd2b739e8c8",
+          "deviceId": "probe-device-v7",
+          "startedAt": "2026-01-09T10:11:12.000Z",
+          "closedAt": "2026-01-09T10:11:12.000Z",
+          "status": "closed",
+          "openedBy": "probe-operator-73",
+          "closedBy": "probe-operator-73",
+          "patchedCount": 0,
+          "updatedAt": "2026-12-07T08:03:52.100Z",
+          "summary": {
+            "orderCount": 1,
+            "lineCount": 1,
+            "revenueFen": 14638,
+            "cashFen": 14638,
+            "wechatFen": 0,
+            "alipayFen": 0,
+            "costFen": 0,
+            "grossFen": 14638,
+            "discountFen": 0,
+            "giftCostFen": 0,
+            "giftQty": 0,
+            "voidedCount": 0,
+            "voidedFen": 0,
+            "uncoveredQty": 2
+          }
+        }
+      ],
+      "settings": [
+        {
+          "key": "deviceId",
+          "value": "probe-device-v7"
+        },
+        {
+          "key": "deviceName",
+          "value": "本机"
+        },
+        {
+          "key": "expiryWarnDays",
+          "value": "30"
+        },
+        {
+          "key": "operatorA",
+          "value": "我"
+        },
+        {
+          "key": "operatorB",
+          "value": "老婆"
+        },
+        {
+          "key": "sampleNoticeDismissed",
+          "value": "1"
+        },
+        {
+          "key": "seeded",
+          "value": "yes"
+        },
+        {
+          "key": "sessionsMigrated",
+          "value": "1"
+        }
+      ],
+      "syncMeta": []
+    }
+  },
+  "backup": {
+    "exists": true,
+    "version": 10,
+    "stores": [
+      "snapshots"
+    ],
+    "rows": {
+      "snapshots": [
+        {
+          "at": "2026-12-07T08:03:52.062Z",
+          "reason": "pre-migrate",
+          "schemaVersion": 70,
+          "deviceId": "probe-device-v7",
+          "file": {
+            "app": "yanhuo-erp",
+            "version": 2,
+            "exportedAt": "2026-12-07T08:03:52.062Z",
+            "deviceId": "probe-device-v7",
+            "data": {
+              "products": [
+                {
+                  "id": "probe-product-v7",
+                  "name": "BOOT-PROBE-NATIVE70-7319",
+                  "category": "炮",
+                  "unitBase": "挂",
+                  "boxQty": 19,
+                  "priceList": 7319,
+                  "negotiable": true,
+                  "archived": false,
+                  "sortOrder": 7319,
+                  "createdAt": "2026-01-09T10:11:12.000Z",
+                  "updatedAt": "2026-01-09T10:11:12.000Z"
+                }
+              ],
+              "batches": [],
+              "orders": [
+                {
+                  "id": "probe-order-v7",
+                  "deviceId": "probe-device-v7",
+                  "operator": "probe-operator-73",
+                  "createdAt": "2026-01-09T10:11:12.000Z",
+                  "updatedAt": "2026-01-09T10:11:12.000Z",
+                  "payMethod": "cash",
+                  "totalFen": 14638,
+                  "note": "ORIGINAL-ORDER-7319"
+                }
+              ],
+              "lines": [
+                {
+                  "id": "probe-line-v7",
+                  "orderId": "probe-order-v7",
+                  "productId": "probe-product-v7",
+                  "qtyBase": 2,
+                  "unit": "base",
+                  "qty": 2,
+                  "listUnitPriceFen": 7319,
+                  "unitPriceFen": 7319,
+                  "amountFen": 14638,
+                  "discountFen": 0
+                }
+              ],
+              "adjustments": [],
+              "sessions": [],
+              "settings": [
+                {
+                  "key": "deviceId",
+                  "value": "probe-device-v7"
+                },
+                {
+                  "key": "sampleNoticeDismissed",
+                  "value": "1"
+                },
+                {
+                  "key": "seeded",
+                  "value": "yes"
+                }
+              ]
+            }
+          },
+          "id": 2
+        }
+      ]
+    }
+  },
+  "visibleText": "记账\n—\n\n还没开张\n\n记一笔就开始这一场；第一单会自动开场\n\n本场流水\n看全部\n\n这一场还没有单据\n\n记一笔\n本场已记 0 单\n¥0.00\n记一笔\n记账\n进货\n库存\n报表\n更多",
+  "outcome": "app-migration-backup-preserved",
+  "events": [
+    {
+      "seq": 0,
+      "ms": 429.1000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 1,
+      "ms": 430.79999999981374,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 2,
+      "ms": 431,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 3,
+      "ms": 434.90000000037253,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 70
+    },
+    {
+      "seq": 4,
+      "ms": 447.6000000005588,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 70
+    },
+    {
+      "seq": 5,
+      "ms": 449.1000000005588,
+      "type": "open-blocked",
+      "name": "yanhuo-erp"
+    },
+    {
+      "seq": 6,
+      "ms": 454.6000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp-backup",
+      "version": 10
+    },
+    {
+      "seq": 7,
+      "ms": 454.90000000037253,
+      "type": "upgrade",
+      "name": "yanhuo-erp-backup",
+      "oldVersion": 0,
+      "newVersion": 10
+    },
+    {
+      "seq": 8,
+      "ms": 457,
+      "type": "open-success",
+      "name": "yanhuo-erp-backup",
+      "version": 10
+    },
+    {
+      "seq": 9,
+      "ms": 459.20000000018626,
+      "type": "backup-write-request",
+      "method": "add",
+      "row": {
+        "at": "2026-12-07T08:03:52.062Z",
+        "reason": "pre-migrate",
+        "schemaVersion": 70,
+        "deviceId": "probe-device-v7",
+        "file": {
+          "app": "yanhuo-erp",
+          "version": 2,
+          "exportedAt": "2026-12-07T08:03:52.062Z",
+          "deviceId": "probe-device-v7",
+          "data": {
+            "products": [
+              {
+                "id": "probe-product-v7",
+                "name": "BOOT-PROBE-NATIVE70-7319",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 19,
+                "priceList": 7319,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 7319,
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z"
+              }
+            ],
+            "batches": [],
+            "orders": [
+              {
+                "id": "probe-order-v7",
+                "deviceId": "probe-device-v7",
+                "operator": "probe-operator-73",
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z",
+                "payMethod": "cash",
+                "totalFen": 14638,
+                "note": "ORIGINAL-ORDER-7319"
+              }
+            ],
+            "lines": [
+              {
+                "id": "probe-line-v7",
+                "orderId": "probe-order-v7",
+                "productId": "probe-product-v7",
+                "qtyBase": 2,
+                "unit": "base",
+                "qty": 2,
+                "listUnitPriceFen": 7319,
+                "unitPriceFen": 7319,
+                "amountFen": 14638,
+                "discountFen": 0
+              }
+            ],
+            "adjustments": [],
+            "sessions": [],
+            "settings": [
+              {
+                "key": "deviceId",
+                "value": "probe-device-v7"
+              },
+              {
+                "key": "sampleNoticeDismissed",
+                "value": "1"
+              },
+              {
+                "key": "seeded",
+                "value": "yes"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "ms": 459.5,
+      "type": "backup-write-request",
+      "method": "add",
+      "row": {
+        "at": "2026-12-07T08:03:52.062Z",
+        "reason": "pre-migrate",
+        "schemaVersion": 70,
+        "deviceId": "probe-device-v7",
+        "file": {
+          "app": "yanhuo-erp",
+          "version": 2,
+          "exportedAt": "2026-12-07T08:03:52.062Z",
+          "deviceId": "probe-device-v7",
+          "data": {
+            "products": [
+              {
+                "id": "probe-product-v7",
+                "name": "BOOT-PROBE-NATIVE70-7319",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 19,
+                "priceList": 7319,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 7319,
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z"
+              }
+            ],
+            "batches": [],
+            "orders": [
+              {
+                "id": "probe-order-v7",
+                "deviceId": "probe-device-v7",
+                "operator": "probe-operator-73",
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z",
+                "payMethod": "cash",
+                "totalFen": 14638,
+                "note": "ORIGINAL-ORDER-7319"
+              }
+            ],
+            "lines": [
+              {
+                "id": "probe-line-v7",
+                "orderId": "probe-order-v7",
+                "productId": "probe-product-v7",
+                "qtyBase": 2,
+                "unit": "base",
+                "qty": 2,
+                "listUnitPriceFen": 7319,
+                "unitPriceFen": 7319,
+                "amountFen": 14638,
+                "discountFen": 0
+              }
+            ],
+            "adjustments": [],
+            "sessions": [],
+            "settings": [
+              {
+                "key": "deviceId",
+                "value": "probe-device-v7"
+              },
+              {
+                "key": "sampleNoticeDismissed",
+                "value": "1"
+              },
+              {
+                "key": "seeded",
+                "value": "yes"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "ms": 461.29999999981374,
+      "type": "backup-write-committed",
+      "row": {
+        "at": "2026-12-07T08:03:52.062Z",
+        "reason": "pre-migrate",
+        "schemaVersion": 70,
+        "deviceId": "probe-device-v7",
+        "file": {
+          "app": "yanhuo-erp",
+          "version": 2,
+          "exportedAt": "2026-12-07T08:03:52.062Z",
+          "deviceId": "probe-device-v7",
+          "data": {
+            "products": [
+              {
+                "id": "probe-product-v7",
+                "name": "BOOT-PROBE-NATIVE70-7319",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 19,
+                "priceList": 7319,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 7319,
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z"
+              }
+            ],
+            "batches": [],
+            "orders": [
+              {
+                "id": "probe-order-v7",
+                "deviceId": "probe-device-v7",
+                "operator": "probe-operator-73",
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z",
+                "payMethod": "cash",
+                "totalFen": 14638,
+                "note": "ORIGINAL-ORDER-7319"
+              }
+            ],
+            "lines": [
+              {
+                "id": "probe-line-v7",
+                "orderId": "probe-order-v7",
+                "productId": "probe-product-v7",
+                "qtyBase": 2,
+                "unit": "base",
+                "qty": 2,
+                "listUnitPriceFen": 7319,
+                "unitPriceFen": 7319,
+                "amountFen": 14638,
+                "discountFen": 0
+              }
+            ],
+            "adjustments": [],
+            "sessions": [],
+            "settings": [
+              {
+                "key": "deviceId",
+                "value": "probe-device-v7"
+              },
+              {
+                "key": "sampleNoticeDismissed",
+                "value": "1"
+              },
+              {
+                "key": "seeded",
+                "value": "yes"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "ms": 462.20000000018626,
+      "type": "backup-write-committed",
+      "row": {
+        "at": "2026-12-07T08:03:52.062Z",
+        "reason": "pre-migrate",
+        "schemaVersion": 70,
+        "deviceId": "probe-device-v7",
+        "file": {
+          "app": "yanhuo-erp",
+          "version": 2,
+          "exportedAt": "2026-12-07T08:03:52.062Z",
+          "deviceId": "probe-device-v7",
+          "data": {
+            "products": [
+              {
+                "id": "probe-product-v7",
+                "name": "BOOT-PROBE-NATIVE70-7319",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 19,
+                "priceList": 7319,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 7319,
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z"
+              }
+            ],
+            "batches": [],
+            "orders": [
+              {
+                "id": "probe-order-v7",
+                "deviceId": "probe-device-v7",
+                "operator": "probe-operator-73",
+                "createdAt": "2026-01-09T10:11:12.000Z",
+                "updatedAt": "2026-01-09T10:11:12.000Z",
+                "payMethod": "cash",
+                "totalFen": 14638,
+                "note": "ORIGINAL-ORDER-7319"
+              }
+            ],
+            "lines": [
+              {
+                "id": "probe-line-v7",
+                "orderId": "probe-order-v7",
+                "productId": "probe-product-v7",
+                "qtyBase": 2,
+                "unit": "base",
+                "qty": 2,
+                "listUnitPriceFen": 7319,
+                "unitPriceFen": 7319,
+                "amountFen": 14638,
+                "discountFen": 0
+              }
+            ],
+            "adjustments": [],
+            "sessions": [],
+            "settings": [
+              {
+                "key": "deviceId",
+                "value": "probe-device-v7"
+              },
+              {
+                "key": "sampleNoticeDismissed",
+                "value": "1"
+              },
+              {
+                "key": "seeded",
+                "value": "yes"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "seq": 13,
+      "ms": 464.6000000005588,
+      "type": "upgrade",
+      "name": "yanhuo-erp",
+      "oldVersion": 70,
+      "newVersion": 80
+    },
+    {
+      "seq": 14,
+      "ms": 466.20000000018626,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 15,
+      "ms": 494.79999999981374,
+      "type": "business-write-request",
+      "method": "put",
+      "store": "sessions",
+      "row": {
+        "id": "8dfe09bf-cf62-4ebc-b0a9-bfd2b739e8c8",
+        "deviceId": "probe-device-v7",
+        "startedAt": "2026-01-09T10:11:12.000Z",
+        "closedAt": "2026-01-09T10:11:12.000Z",
+        "status": "closed",
+        "openedBy": "probe-operator-73",
+        "closedBy": "probe-operator-73",
+        "patchedCount": 0,
+        "updatedAt": "2026-12-07T08:03:52.100Z",
+        "summary": {
+          "orderCount": 1,
+          "lineCount": 1,
+          "revenueFen": 14638,
+          "cashFen": 14638,
+          "wechatFen": 0,
+          "alipayFen": 0,
+          "costFen": 0,
+          "grossFen": 14638,
+          "discountFen": 0,
+          "giftCostFen": 0,
+          "giftQty": 0,
+          "voidedCount": 0,
+          "voidedFen": 0,
+          "uncoveredQty": 2
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "ms": 495.20000000018626,
+      "type": "business-write-request",
+      "method": "put",
+      "store": "orders",
+      "row": {
+        "id": "probe-order-v7",
+        "deviceId": "probe-device-v7",
+        "operator": "probe-operator-73",
+        "createdAt": "2026-01-09T10:11:12.000Z",
+        "updatedAt": "2026-01-09T10:11:12.000Z",
+        "payMethod": "cash",
+        "totalFen": 14638,
+        "note": "ORIGINAL-ORDER-7319",
+        "sessionId": "8dfe09bf-cf62-4ebc-b0a9-bfd2b739e8c8"
+      }
+    },
+    {
+      "seq": 17,
+      "ms": 497.40000000037253,
+      "type": "business-write-request",
+      "method": "put",
+      "store": "sessions",
+      "row": {
+        "id": "56de81e7-ee0c-47cd-9731-ccabf66418f3",
+        "deviceId": "probe-device-v7",
+        "startedAt": "2026-01-09T10:11:12.000Z",
+        "closedAt": "2026-01-09T10:11:12.000Z",
+        "status": "closed",
+        "openedBy": "probe-operator-73",
+        "closedBy": "probe-operator-73",
+        "patchedCount": 0,
+        "updatedAt": "2026-12-07T08:03:52.101Z",
+        "summary": {
+          "orderCount": 1,
+          "lineCount": 1,
+          "revenueFen": 14638,
+          "cashFen": 14638,
+          "wechatFen": 0,
+          "alipayFen": 0,
+          "costFen": 0,
+          "grossFen": 14638,
+          "discountFen": 0,
+          "giftCostFen": 0,
+          "giftQty": 0,
+          "voidedCount": 0,
+          "voidedFen": 0,
+          "uncoveredQty": 2
+        }
+      }
+    },
+    {
+      "seq": 18,
+      "ms": 497.70000000018626,
+      "type": "business-write-request",
+      "method": "put",
+      "store": "orders",
+      "row": {
+        "id": "probe-order-v7",
+        "deviceId": "probe-device-v7",
+        "operator": "probe-operator-73",
+        "createdAt": "2026-01-09T10:11:12.000Z",
+        "updatedAt": "2026-01-09T10:11:12.000Z",
+        "payMethod": "cash",
+        "totalFen": 14638,
+        "note": "ORIGINAL-ORDER-7319",
+        "sessionId": "56de81e7-ee0c-47cd-9731-ccabf66418f3"
+      }
+    },
+    {
+      "seq": 19,
+      "ms": 603.6000000005588,
+      "type": "open-request",
+      "name": "yanhuo-erp",
+      "version": null
+    },
+    {
+      "seq": 20,
+      "ms": 603.9000000003725,
+      "type": "open-success",
+      "name": "yanhuo-erp",
+      "version": 80
+    },
+    {
+      "seq": 21,
+      "ms": 621.9000000003725,
+      "type": "open-request",
+      "name": "yanhuo-erp-backup",
+      "version": null
+    },
+    {
+      "seq": 22,
+      "ms": 622.1000000005588,
+      "type": "open-success",
+      "name": "yanhuo-erp-backup",
+      "version": 10
+    }
+  ],
+  "status": "observed"
+}

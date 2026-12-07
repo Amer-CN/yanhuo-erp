@@ -1,0 +1,32 @@
+{
+  "sourceHead": "3e0b19db27ea806ff7fc860660ca2ff4b65d77f0",
+  "runtimeFix": "d6a1bb9",
+  "modelCommit": "9be8051",
+  "tests": {
+    "files": 35,
+    "skipped": 0,
+    "passed": 636,
+    "raw": "tests-post4e.log",
+    "failed": 0
+  },
+  "build": {
+    "steps": [
+      "tsc --noEmit",
+      "vite build",
+      "PWA generateSW"
+    ],
+    "raw": "build-post4e.log",
+    "exit": 0
+  },
+  "tlc": {
+    "unchangedInputs": true,
+    "summary": "formal/tla/results/final-audit-20261207-2200-frozen48-v2/matrix-summary.json",
+    "accepted": 48,
+    "total": 48
+  },
+  "sourceFiles": 52,
+  "sourceHashes": "source-sha256.json",
+  "externalAcceptance": "not performed",
+  "productionWrites": false,
+  "pushOrDeploy": false
+}

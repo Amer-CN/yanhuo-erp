@@ -1,0 +1,302 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 58 and seed -2294906415928443161 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 28680] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\DraftLifecycleIdentity.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Parsing file E:\Temp\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module DraftLifecycleIdentity
+Starting... (2026-12-07 22:25:11)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:25:11.
+Progress(3) at 2026-12-07 22:25:14: 6,700 states generated (6,700 s/min), 6,682 distinct states found (6,682 ds/min), 4,049 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.9E-12
+The coverage statistics at 2026-12-07 22:25:30
+<Init line 17, col 1 to line 17, col 4 of module DraftLifecycleIdentity>: 1:1
+  line 18, col 2 to line 22, col 54 of module DraftLifecycleIdentity: 1
+<StoreRow line 23, col 1 to line 23, col 23 of module DraftLifecycleIdentity>: 4050:4050
+  line 24, col 5 to line 24, col 19 of module DraftLifecycleIdentity: 66347100
+  |line 24, col 5 to line 24, col 9 of module DraftLifecycleIdentity: 66343050
+  line 24, col 24 to line 24, col 36 of module DraftLifecycleIdentity: 4050
+  line 24, col 41 to line 24, col 47 of module DraftLifecycleIdentity: 4050
+  line 24, col 52 to line 24, col 62 of module DraftLifecycleIdentity: 4050
+  line 24, col 67 to line 24, col 76 of module DraftLifecycleIdentity: 4050
+  line 24, col 81 to line 24, col 88 of module DraftLifecycleIdentity: 4050
+  line 25, col 5 to line 25, col 56 of module DraftLifecycleIdentity: 4050
+  line 26, col 5 to line 26, col 122 of module DraftLifecycleIdentity: 4050
+<LoadMatch line 28, col 1 to line 28, col 9 of module DraftLifecycleIdentity>: 252:288
+  line 29, col 5 to line 29, col 16 of module DraftLifecycleIdentity: 16633
+  |line 29, col 5 to line 29, col 9 of module DraftLifecycleIdentity: 16381
+  line 27, col 12 to line 27, col 24 of module DraftLifecycleIdentity: 4302
+  |line 27, col 12 to line 27, col 15 of module DraftLifecycleIdentity: 4050
+  |line 27, col 17 to line 27, col 24 of module DraftLifecycleIdentity: 4050
+  line 27, col 29 to line 27, col 35 of module DraftLifecycleIdentity: 252
+  |line 27, col 29 to line 27, col 33 of module DraftLifecycleIdentity: 810
+  line 27, col 41 to line 27, col 54 of module DraftLifecycleIdentity: 648
+  |line 27, col 41 to line 27, col 48 of module DraftLifecycleIdentity: 540
+  line 27, col 59 to line 27, col 70 of module DraftLifecycleIdentity: 540
+  line 27, col 75 to line 27, col 98 of module DraftLifecycleIdentity: 720
+  |line 27, col 75 to line 27, col 81 of module DraftLifecycleIdentity: 540
+  |line 27, col 83 to line 27, col 98 of module DraftLifecycleIdentity: 540
+  ||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 540
+  |||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 540
+  ||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 540
+  ||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 432
+  |||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 324
+  ||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 324
+  ||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 216
+  ||line 27, col 90 to line 27, col 97 of module DraftLifecycleIdentity: 540
+  line 29, col 32 to line 29, col 48 of module DraftLifecycleIdentity: 288
+  line 29, col 53 to line 29, col 66 of module DraftLifecycleIdentity: 288
+  line 29, col 71 to line 29, col 91 of module DraftLifecycleIdentity: 288
+  line 30, col 5 to line 30, col 166 of module DraftLifecycleIdentity: 288
+<LoadMismatch line 31, col 1 to line 31, col 12 of module DraftLifecycleIdentity>: 3798:3798
+  line 32, col 5 to line 32, col 16 of module DraftLifecycleIdentity: 20179
+  |line 32, col 5 to line 32, col 9 of module DraftLifecycleIdentity: 16381
+  line 32, col 21 to line 32, col 28 of module DraftLifecycleIdentity: 7848
+  |line 32, col 22 to line 32, col 28 of module DraftLifecycleIdentity: 4050
+  ||line 27, col 12 to line 27, col 99 of module DraftLifecycleIdentity: 4050
+  |||line 27, col 12 to line 27, col 35 of module DraftLifecycleIdentity: 4050
+  ||||line 27, col 12 to line 27, col 24 of module DraftLifecycleIdentity: 4050
+  ||||line 27, col 29 to line 27, col 35 of module DraftLifecycleIdentity: 810
+  |||line 27, col 41 to line 27, col 98 of module DraftLifecycleIdentity: 540
+  ||||line 27, col 41 to line 27, col 70 of module DraftLifecycleIdentity: 540
+  |||||line 27, col 41 to line 27, col 54 of module DraftLifecycleIdentity: 540
+  |||||line 27, col 59 to line 27, col 70 of module DraftLifecycleIdentity: 432
+  ||||line 27, col 75 to line 27, col 98 of module DraftLifecycleIdentity: 432
+  |||||line 27, col 75 to line 27, col 81 of module DraftLifecycleIdentity: 432
+  |||||line 27, col 83 to line 27, col 98 of module DraftLifecycleIdentity: 432
+  ||||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 432
+  |||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 432
+  ||||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 432
+  ||||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 324
+  |||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 216
+  ||||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 216
+  ||||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 108
+  ||||||line 27, col 90 to line 27, col 97 of module DraftLifecycleIdentity: 432
+  line 32, col 33 to line 32, col 49 of module DraftLifecycleIdentity: 3798
+  line 32, col 54 to line 32, col 67 of module DraftLifecycleIdentity: 3798
+  line 33, col 5 to line 33, col 179 of module DraftLifecycleIdentity: 3798
+<NoRecovery line 38, col 1 to line 38, col 10 of module DraftLifecycleIdentity>: 1350:1350
+  line 39, col 5 to line 39, col 20 of module DraftLifecycleIdentity: 17731
+  |line 39, col 5 to line 39, col 9 of module DraftLifecycleIdentity: 16381
+  line 39, col 25 to line 39, col 39 of module DraftLifecycleIdentity: 5400
+  |line 39, col 25 to line 39, col 32 of module DraftLifecycleIdentity: 4050
+  line 39, col 44 to line 39, col 58 of module DraftLifecycleIdentity: 1350
+  line 40, col 5 to line 40, col 188 of module DraftLifecycleIdentity: 1350
+<RecoveryAccept line 41, col 1 to line 41, col 14 of module DraftLifecycleIdentity>: 180:180
+  line 42, col 5 to line 42, col 20 of module DraftLifecycleIdentity: 16561
+  |line 42, col 5 to line 42, col 9 of module DraftLifecycleIdentity: 16381
+  line 42, col 25 to line 42, col 39 of module DraftLifecycleIdentity: 4230
+  |line 42, col 25 to line 42, col 32 of module DraftLifecycleIdentity: 4050
+  line 37, col 18 to line 37, col 30 of module DraftLifecycleIdentity: 2700
+  line 34, col 23 to line 34, col 36 of module DraftLifecycleIdentity: 2880
+  |line 34, col 23 to line 34, col 30 of module DraftLifecycleIdentity: 2700
+  line 34, col 41 to line 34, col 55 of module DraftLifecycleIdentity: 2340
+  |line 34, col 41 to line 34, col 48 of module DraftLifecycleIdentity: 2160
+  line 35, col 5 to line 35, col 31 of module DraftLifecycleIdentity: 2340
+  |line 35, col 5 to line 35, col 16 of module DraftLifecycleIdentity: 2160
+  |line 35, col 18 to line 35, col 31 of module DraftLifecycleIdentity: 2160
+  ||line 10, col 12 to line 12, col 33 of module DraftLifecycleIdentity: 2160
+  |||line 10, col 17 to line 10, col 40 of module DraftLifecycleIdentity: 2160
+  ||||line 10, col 17 to line 10, col 26 of module DraftLifecycleIdentity: 2160
+  ||||line 10, col 31 to line 10, col 40 of module DraftLifecycleIdentity: 1620
+  |||line 11, col 19 to line 11, col 44 of module DraftLifecycleIdentity: 1080
+  ||||line 11, col 19 to line 11, col 29 of module DraftLifecycleIdentity: 1080
+  ||||line 11, col 34 to line 11, col 44 of module DraftLifecycleIdentity: 540
+  ||line 35, col 23 to line 35, col 30 of module DraftLifecycleIdentity: 2160
+  line 35, col 36 to line 35, col 60 of module DraftLifecycleIdentity: 1260
+  |line 35, col 36 to line 35, col 43 of module DraftLifecycleIdentity: 1080
+  |line 35, col 45 to line 35, col 60 of module DraftLifecycleIdentity: 1080
+  ||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 1080
+  |||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 1080
+  ||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 1080
+  ||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 810
+  |||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 540
+  ||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 540
+  ||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 270
+  ||line 35, col 52 to line 35, col 59 of module DraftLifecycleIdentity: 1080
+  line 36, col 5 to line 36, col 28 of module DraftLifecycleIdentity: 720
+  |line 36, col 5 to line 36, col 19 of module DraftLifecycleIdentity: 540
+  |line 36, col 21 to line 36, col 28 of module DraftLifecycleIdentity: 540
+  line 36, col 33 to line 36, col 64 of module DraftLifecycleIdentity: 360
+  |line 36, col 33 to line 36, col 47 of module DraftLifecycleIdentity: 180
+  |line 36, col 49 to line 36, col 64 of module DraftLifecycleIdentity: 180
+  ||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 180
+  |||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 180
+  ||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 180
+  ||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 135
+  |||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 90
+  ||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 90
+  ||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 45
+  ||line 36, col 56 to line 36, col 63 of module DraftLifecycleIdentity: 180
+  line 44, col 5 to line 44, col 45 of module DraftLifecycleIdentity: 180
+  line 45, col 5 to line 45, col 171 of module DraftLifecycleIdentity: 180
+<RecoveryMismatch line 46, col 1 to line 46, col 16 of module DraftLifecycleIdentity>: 2520:2520
+  line 47, col 5 to line 47, col 20 of module DraftLifecycleIdentity: 18901
+  |line 47, col 5 to line 47, col 9 of module DraftLifecycleIdentity: 16381
+  line 47, col 25 to line 47, col 39 of module DraftLifecycleIdentity: 6570
+  |line 47, col 25 to line 47, col 32 of module DraftLifecycleIdentity: 4050
+  line 47, col 44 to line 47, col 57 of module DraftLifecycleIdentity: 5220
+  |line 47, col 45 to line 47, col 57 of module DraftLifecycleIdentity: 2700
+  ||line 37, col 18 to line 37, col 52 of module DraftLifecycleIdentity: 2700
+  |||line 37, col 18 to line 37, col 30 of module DraftLifecycleIdentity: 2700
+  |||line 37, col 35 to line 37, col 52 of module DraftLifecycleIdentity: 2700
+  ||||line 34, col 23 to line 36, col 64 of module DraftLifecycleIdentity: 2700
+  |||||line 34, col 23 to line 36, col 28 of module DraftLifecycleIdentity: 2700
+  ||||||line 34, col 23 to line 35, col 60 of module DraftLifecycleIdentity: 2700
+  |||||||line 34, col 23 to line 35, col 31 of module DraftLifecycleIdentity: 2700
+  ||||||||line 34, col 23 to line 34, col 55 of module DraftLifecycleIdentity: 2700
+  |||||||||line 34, col 23 to line 34, col 36 of module DraftLifecycleIdentity: 2700
+  |||||||||line 34, col 41 to line 34, col 55 of module DraftLifecycleIdentity: 2160
+  ||||||||line 35, col 5 to line 35, col 31 of module DraftLifecycleIdentity: 2160
+  |||||||||line 35, col 5 to line 35, col 16 of module DraftLifecycleIdentity: 2160
+  |||||||||line 35, col 18 to line 35, col 31 of module DraftLifecycleIdentity: 2160
+  ||||||||||line 10, col 12 to line 12, col 33 of module DraftLifecycleIdentity: 2160
+  |||||||||||line 10, col 17 to line 10, col 40 of module DraftLifecycleIdentity: 2160
+  ||||||||||||line 10, col 17 to line 10, col 26 of module DraftLifecycleIdentity: 2160
+  ||||||||||||line 10, col 31 to line 10, col 40 of module DraftLifecycleIdentity: 1620
+  |||||||||||line 11, col 19 to line 11, col 44 of module DraftLifecycleIdentity: 1080
+  ||||||||||||line 11, col 19 to line 11, col 29 of module DraftLifecycleIdentity: 1080
+  ||||||||||||line 11, col 34 to line 11, col 44 of module DraftLifecycleIdentity: 540
+  ||||||||||line 35, col 23 to line 35, col 30 of module DraftLifecycleIdentity: 2160
+  |||||||line 35, col 36 to line 35, col 60 of module DraftLifecycleIdentity: 1080
+  ||||||||line 35, col 36 to line 35, col 43 of module DraftLifecycleIdentity: 1080
+  ||||||||line 35, col 45 to line 35, col 60 of module DraftLifecycleIdentity: 1080
+  |||||||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 1080
+  ||||||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 1080
+  |||||||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 1080
+  |||||||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 810
+  ||||||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 540
+  |||||||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 540
+  |||||||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 270
+  |||||||||line 35, col 52 to line 35, col 59 of module DraftLifecycleIdentity: 1080
+  ||||||line 36, col 5 to line 36, col 28 of module DraftLifecycleIdentity: 540
+  |||||line 36, col 33 to line 36, col 64 of module DraftLifecycleIdentity: 180
+  ||||||line 36, col 33 to line 36, col 47 of module DraftLifecycleIdentity: 180
+  ||||||line 36, col 49 to line 36, col 64 of module DraftLifecycleIdentity: 180
+  |||||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 180
+  ||||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 180
+  |||||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 180
+  |||||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 135
+  ||||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 90
+  |||||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 90
+  |||||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 45
+  |||||||line 36, col 56 to line 36, col 63 of module DraftLifecycleIdentity: 180
+  line 48, col 5 to line 48, col 62 of module DraftLifecycleIdentity: 2520
+  line 49, col 5 to line 49, col 163 of module DraftLifecycleIdentity: 2520
+<ReviewRecovery line 50, col 1 to line 50, col 14 of module DraftLifecycleIdentity>: 180:180
+  line 51, col 5 to line 51, col 18 of module DraftLifecycleIdentity: 16561
+  |line 51, col 5 to line 51, col 9 of module DraftLifecycleIdentity: 16381
+  line 51, col 23 to line 51, col 38 of module DraftLifecycleIdentity: 180
+  line 51, col 43 to line 51, col 57 of module DraftLifecycleIdentity: 180
+  line 51, col 62 to line 51, col 83 of module DraftLifecycleIdentity: 180
+  line 51, col 88 to line 51, col 100 of module DraftLifecycleIdentity: 180
+  line 52, col 5 to line 52, col 167 of module DraftLifecycleIdentity: 180
+<Submit line 53, col 1 to line 53, col 6 of module DraftLifecycleIdentity>: 84:84
+  line 54, col 5 to line 54, col 18 of module DraftLifecycleIdentity: 16465
+  |line 54, col 5 to line 54, col 9 of module DraftLifecycleIdentity: 16381
+  line 54, col 23 to line 54, col 30 of module DraftLifecycleIdentity: 4134
+  |line 54, col 24 to line 54, col 30 of module DraftLifecycleIdentity: 4050
+  line 54, col 35 to line 54, col 42 of module DraftLifecycleIdentity: 84
+  line 54, col 47 to line 54, col 59 of module DraftLifecycleIdentity: 84
+  line 54, col 64 to line 54, col 78 of module DraftLifecycleIdentity: 84
+  line 55, col 5 to line 55, col 178 of module DraftLifecycleIdentity: 84
+<BlockedSubmit line 56, col 1 to line 56, col 13 of module DraftLifecycleIdentity>: 3966:6498
+  line 57, col 5 to line 57, col 18 of module DraftLifecycleIdentity: 20347
+  |line 57, col 5 to line 57, col 9 of module DraftLifecycleIdentity: 16381
+  line 57, col 24 to line 57, col 30 of module DraftLifecycleIdentity: 2700
+  line 57, col 35 to line 57, col 43 of module DraftLifecycleIdentity: 7848
+  |line 57, col 36 to line 57, col 43 of module DraftLifecycleIdentity: 4050
+  line 57, col 49 to line 57, col 61 of module DraftLifecycleIdentity: 6498
+  line 57, col 66 to line 57, col 79 of module DraftLifecycleIdentity: 6498
+  line 58, col 5 to line 58, col 179 of module DraftLifecycleIdentity: 6498
+<Next line 59, col 1 to line 59, col 4 of module DraftLifecycleIdentity (62 6 62 35)>: 0:4050
+  line 62, col 6 to line 62, col 17 of module DraftLifecycleIdentity: 20431
+  |line 62, col 6 to line 62, col 10 of module DraftLifecycleIdentity: 16381
+  line 62, col 22 to line 62, col 35 of module DraftLifecycleIdentity: 4050
+<TypeOK line 63, col 1 to line 63, col 6 of module DraftLifecycleIdentity>
+  line 63, col 11 to line 65, col 89 of module DraftLifecycleIdentity: 16381
+<LoadedIdentity line 66, col 1 to line 66, col 14 of module DraftLifecycleIdentity>
+  line 66, col 19 to line 66, col 98 of module DraftLifecycleIdentity: 16381
+  |line 66, col 19 to line 66, col 26 of module DraftLifecycleIdentity: 16381
+  |line 66, col 32 to line 66, col 97 of module DraftLifecycleIdentity: 764
+  ||line 66, col 32 to line 66, col 44 of module DraftLifecycleIdentity: 764
+  ||line 66, col 50 to line 66, col 96 of module DraftLifecycleIdentity: 764
+  |||line 66, col 50 to line 66, col 63 of module DraftLifecycleIdentity: 764
+  |||line 66, col 68 to line 66, col 96 of module DraftLifecycleIdentity: 440
+  ||||line 66, col 68 to line 66, col 79 of module DraftLifecycleIdentity: 440
+  ||||line 66, col 81 to line 66, col 96 of module DraftLifecycleIdentity: 440
+  |||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 440
+  ||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 440
+  |||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 440
+  |||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 330
+  ||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 220
+  |||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 220
+  |||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 110
+  |||||line 66, col 88 to line 66, col 95 of module DraftLifecycleIdentity: 440
+<RecoveryIdentity line 67, col 1 to line 67, col 16 of module DraftLifecycleIdentity>
+  line 67, col 21 to line 67, col 58 of module DraftLifecycleIdentity: 16381
+  |line 67, col 21 to line 67, col 36 of module DraftLifecycleIdentity: 16381
+  |line 67, col 41 to line 67, col 58 of module DraftLifecycleIdentity: 540
+  ||line 34, col 23 to line 36, col 64 of module DraftLifecycleIdentity: 540
+  |||line 34, col 23 to line 36, col 28 of module DraftLifecycleIdentity: 540
+  ||||line 34, col 23 to line 35, col 60 of module DraftLifecycleIdentity: 540
+  |||||line 34, col 23 to line 35, col 31 of module DraftLifecycleIdentity: 540
+  ||||||line 34, col 23 to line 34, col 55 of module DraftLifecycleIdentity: 540
+  ||||||line 35, col 5 to line 35, col 31 of module DraftLifecycleIdentity: 540
+  |||||||line 35, col 5 to line 35, col 16 of module DraftLifecycleIdentity: 540
+  |||||||line 35, col 18 to line 35, col 31 of module DraftLifecycleIdentity: 540
+  ||||||||line 10, col 12 to line 12, col 33 of module DraftLifecycleIdentity: 540
+  |||||||||line 10, col 17 to line 10, col 40 of module DraftLifecycleIdentity: 540
+  ||||||||||line 10, col 17 to line 10, col 26 of module DraftLifecycleIdentity: 540
+  ||||||||||line 10, col 31 to line 10, col 40 of module DraftLifecycleIdentity: 405
+  |||||||||line 11, col 19 to line 11, col 44 of module DraftLifecycleIdentity: 270
+  ||||||||||line 11, col 19 to line 11, col 29 of module DraftLifecycleIdentity: 270
+  ||||||||||line 11, col 34 to line 11, col 44 of module DraftLifecycleIdentity: 135
+  ||||||||line 35, col 23 to line 35, col 30 of module DraftLifecycleIdentity: 540
+  |||||line 35, col 36 to line 35, col 60 of module DraftLifecycleIdentity: 540
+  ||||||line 35, col 36 to line 35, col 43 of module DraftLifecycleIdentity: 540
+  ||||||line 35, col 45 to line 35, col 60 of module DraftLifecycleIdentity: 540
+  |||||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 540
+  ||||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 540
+  |||||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 540
+  |||||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 405
+  ||||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 270
+  |||||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 270
+  |||||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 135
+  |||||||line 35, col 52 to line 35, col 59 of module DraftLifecycleIdentity: 540
+  ||||line 36, col 5 to line 36, col 28 of module DraftLifecycleIdentity: 540
+  |||line 36, col 33 to line 36, col 64 of module DraftLifecycleIdentity: 540
+  ||||line 36, col 33 to line 36, col 47 of module DraftLifecycleIdentity: 540
+  ||||line 36, col 49 to line 36, col 64 of module DraftLifecycleIdentity: 540
+  |||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 540
+  ||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 540
+  |||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 540
+  |||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 405
+  ||||||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 270
+  |||||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 270
+  |||||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 135
+  |||||line 36, col 56 to line 36, col 63 of module DraftLifecycleIdentity: 540
+<RecoveryCannotSubmit line 68, col 1 to line 68, col 20 of module DraftLifecycleIdentity>
+  line 68, col 25 to line 68, col 67 of module DraftLifecycleIdentity: 16381
+  |line 68, col 26 to line 68, col 52 of module DraftLifecycleIdentity: 16381
+  ||line 68, col 26 to line 68, col 32 of module DraftLifecycleIdentity: 16381
+  ||line 68, col 37 to line 68, col 52 of module DraftLifecycleIdentity: 10981
+  |line 68, col 58 to line 68, col 67 of module DraftLifecycleIdentity: 5580
+End of statistics.
+22999 states generated, 16381 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 31 and the 95th percentile is 1).
+Finished in 19s at (2026-12-07 22:25:30)
+
+
