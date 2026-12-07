@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ✓ tests/backup-validation.test.ts (36 tests) 444ms
+ ✓ tests/merge.test.ts (32 tests) 838ms
+ ✓ tests/data-recovery.test.ts (19 tests) 964ms
+
+ Test Files  3 passed (3)
+      Tests  87 passed (87)
+   Start at  21:11:36
+   Duration  4.22s (transform 1.03s, setup 3.00s, collect 482ms, tests 2.25s, environment 1ms, prepare 1.26s)
+
+exit code: 0

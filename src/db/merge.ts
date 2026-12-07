@@ -99,6 +99,15 @@ export function parseBackup(text: string): BackupFile {
   };
 }
 
+function assertSafeDerivedSummary(sessionId: string, report: ReturnType<typeof sessionReport>): void {
+  // Only the freshly computed report is checked; preserved summary metadata is not numeric input.
+  for (const [field, value] of Object.entries(report)) {
+    if (!Number.isSafeInteger(value)) {
+      throw new Error(`场次 ${sessionId} 的派生摘要 ${field} 超出有限安全整数范围，未合并任何数据；本机原账本已保留。请核对场次合计后重试。`);
+    }
+  }
+}
+
 /** 流水只增：按 id 取差集写入，返回实际新增行供同事务入队。 */
 async function addOnly<T extends { id: string }>(
   table: Table<T, string>,
@@ -199,7 +208,9 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
       const sessionFifo = ledger ? fifoAllocate(ledger[2], ledger[0], ledger[1]) : undefined;
       const derive = (session: Session, current?: Session): Session => {
         if (session.status !== 'closed' || !ledger || !sessionFifo) return session;
-        const summary = { ...session.summary, ...sessionReport(session.id, ledger[0], ledger[1], sessionFifo) };
+        const report = sessionReport(session.id, ledger[0], ledger[1], sessionFifo);
+        assertSafeDerivedSummary(session.id, report);
+        const summary = { ...session.summary, ...report };
         if (canonicalJson(summary) === canonicalJson(session.summary)) return session;
         const corrected = { ...session, summary };
         if (current && canonicalJson({ ...corrected, updatedAt: current.updatedAt }) === canonicalJson(current)) return current;
@@ -244,7 +255,9 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
         const fifo = fifoAllocate(allBatches, allOrders, allLines);
         for (const session of closed) {
           if (!affected.has(session.id)) continue;
-          const summary = { ...session.summary, ...sessionReport(session.id, allOrders, allLines, fifo) };
+          const report = sessionReport(session.id, allOrders, allLines, fifo);
+          assertSafeDerivedSummary(session.id, report);
+          const summary = { ...session.summary, ...report };
           if (canonicalJson(summary) === canonicalJson(session.summary)) continue;
           await db.sessions.put({ ...session, summary, updatedAt: nowIso() });
           changed.push({ kind: 'session', recordId: session.id });

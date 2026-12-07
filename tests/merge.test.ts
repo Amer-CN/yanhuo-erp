@@ -8,7 +8,7 @@ import {
   type BackupFile
 } from '../src/db/merge';
 import { mergeSessionPair } from '../src/db/sessionLogic';
-import { closeSession } from '../src/db/repo';
+import { addPatchedRecord, closeSession, saveRecord } from '../src/db/repo';
 import { EMPTY_DATA } from '../src/db/types';
 import {
   DEVICE,
@@ -32,9 +32,88 @@ function makeBackup(data: Partial<BackupFile['data']> = {}, extra: Partial<Backu
   };
 }
 
+async function mergeState() {
+  return Object.fromEntries(await Promise.all(db.tables.map(async (table) => [table.name, await table.toArray()])));
+}
+
 beforeEach(resetDb);
 
 describe('importMerge', () => {
+  it('拒绝两份合法离线分支合并后派生出不安全摘要并完整回滚', async () => {
+    await db.products.put(makeProduct('p1'));
+    await saveRecord({ deviceId: DEVICE, operator: '我', payMethod: 'cash', lines: [
+      { productId: 'p1', qtyBase: 1, unit: 'base', listUnitPriceFen: 1, unitPriceFen: 1, amountFen: 1 }
+    ] });
+    const openSession = (await db.sessions.toArray())[0];
+    await closeSession(openSession.id, '我');
+    const common = await exportBackup(DEVICE);
+    const sessionId = common.data.sessions[0].id;
+
+    const addPatch = async (amountFen: number) => addPatchedRecord({
+      deviceId: DEVICE, operator: '我', sessionId, payMethod: 'cash', lines: [
+        { productId: 'p1', qtyBase: 1, unit: 'base', listUnitPriceFen: amountFen,
+          unitPriceFen: amountFen, amountFen }
+      ]
+    });
+    await addPatch(Number.MAX_SAFE_INTEGER - 1);
+    const branchA = parseBackup(JSON.stringify(await exportBackup(DEVICE)));
+    await resetDb();
+    await importMerge(parseBackup(JSON.stringify(common)));
+    await addPatch(2);
+    const branchB = parseBackup(JSON.stringify(await exportBackup(DEVICE)));
+    expect(branchA.data.orders.every((row) => Number.isSafeInteger(row.totalFen))).toBe(true);
+    expect(branchB.data.orders.every((row) => Number.isSafeInteger(row.totalFen))).toBe(true);
+    expect(branchA.data.sessions[0].summary?.revenueFen).toBe(Number.MAX_SAFE_INTEGER);
+    expect(branchB.data.sessions[0].summary?.revenueFen).toBe(3);
+
+    await resetDb();
+    await importMerge(branchA);
+    const before = await mergeState();
+    const failure = await importMerge(parseBackup(JSON.stringify(branchB))).then(() => undefined, (error: unknown) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect(failure).toMatchObject({ message: expect.stringContaining(`场次 ${sessionId}`) });
+    expect(failure).toMatchObject({ message: expect.stringMatching(/派生摘要 .*有限安全整数.*本机原账本已保留/) });
+    expect((failure as Error).message).not.toMatch(/备份数据无效/);
+    expect(await mergeState()).toEqual(before);
+  });
+
+  it('拒绝追加行重算既有 closed session 时的派生摘要溢出并完整回滚', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.sessions.put(makeSession('s1', { status: 'closed', closedAt: T0,
+      summary: { orderCount: 1, lineCount: 1, revenueFen: Number.MAX_SAFE_INTEGER - 1, cashFen: Number.MAX_SAFE_INTEGER - 1,
+        wechatFen: 0, alipayFen: 0, costFen: 0, grossFen: Number.MAX_SAFE_INTEGER - 1,
+        discountFen: 0, giftCostFen: 0, giftQty: 0 } }));
+    await db.orders.put(makeOrder('local-order', Number.MAX_SAFE_INTEGER - 1, 's1'));
+    await db.lines.put(makeLine('local-line', 'local-order', 'p1', 1, Number.MAX_SAFE_INTEGER - 1));
+    await db.outbox.put({ id: 'setting:keep', kind: 'setting', recordId: 'keep', op: 'upsert', queuedAt: 4 });
+    const before = await mergeState();
+    const incoming = parseBackup(JSON.stringify(makeBackup({
+      orders: [makeOrder('append-order', 2, 's1')], lines: [makeLine('append-line', 'append-order', 'p1', 1, 2)]
+    })));
+    await expect(importMerge(incoming)).rejects.toThrow(/场次 s1.*派生摘要 .*有限安全整数.*本机原账本已保留/);
+    expect(await mergeState()).toEqual(before);
+  });
+
+  it('拒绝 session-only winner 的既有安全行聚合溢出并完整回滚', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.sessions.put(makeSession('s1', { status: 'closed', closedAt: T0 }));
+    await db.orders.bulkPut([
+      makeOrder('local-near-limit', Number.MAX_SAFE_INTEGER - 1, 's1'),
+      makeOrder('local-two', 2, 's1')
+    ]);
+    await db.lines.bulkPut([
+      makeLine('local-near-limit-line', 'local-near-limit', 'p1', 1, Number.MAX_SAFE_INTEGER - 1),
+      makeLine('local-two-line', 'local-two', 'p1', 1, 2)
+    ]);
+    await db.outbox.put({ id: 'order:local-near-limit', kind: 'order', recordId: 'local-near-limit', op: 'upsert', queuedAt: 1 });
+    const before = await mergeState();
+    const incoming = parseBackup(JSON.stringify(makeBackup({ sessions: [makeSession('s1', {
+      status: 'closed', closedAt: T0, updatedAt: '2026-11-02T00:00:00.000Z'
+    })] })));
+    await expect(importMerge(incoming)).rejects.toThrow(/场次 .*派生摘要 .*有限安全整数.*本机原账本已保留/);
+    expect(await mergeState()).toEqual(before);
+  });
+
   it('追加早单后按并集重算已结账后场快照并入队，重复导入无快照抖动', async () => {
     await db.batches.bulkPut([makeBatch('cheap', 'p1', 1, 100), makeBatch('dear', 'p1', 2, 300, '2026-11-02')]);
     await db.sessions.put(makeSession('s1'));
