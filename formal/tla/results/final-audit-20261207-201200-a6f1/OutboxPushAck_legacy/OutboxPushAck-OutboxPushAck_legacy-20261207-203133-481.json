@@ -1,0 +1,17 @@
+{
+  "model": "OutboxPushAck",
+  "config": "OutboxPushAck_legacy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 0,
+  "status": "exhaustive-success",
+  "timedOut": false,
+  "expectedViolation": "",
+  "matchedViolation": null,
+  "statesGenerated": 40,
+  "distinctStates": 30,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\OutboxPushAck_legacy\\OutboxPushAck-OutboxPushAck_legacy-20261207-203133-481.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\OutboxPushAck_legacy\\OutboxPushAck-OutboxPushAck_legacy-20261207-203133-481.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\OutboxPushAck_legacy\\OutboxPushAck-OutboxPushAck_legacy-20261207-203133-481.log.stderr.txt"
+}

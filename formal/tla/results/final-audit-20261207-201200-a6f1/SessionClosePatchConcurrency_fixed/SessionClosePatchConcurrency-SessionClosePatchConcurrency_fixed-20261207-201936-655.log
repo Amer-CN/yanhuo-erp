@@ -1,0 +1,63 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 97 and seed -8643876901627526111 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 27432] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SessionClosePatchConcurrency.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SessionClosePatchConcurrency
+Starting... (2026-12-07 20:19:37)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 20:19:37.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-18
+The coverage statistics at 2026-12-07 20:19:37
+<Init line 11, col 1 to line 11, col 4 of module SessionClosePatchConcurrency>: 1:1
+  line 11, col 9 to line 14, col 49 of module SessionClosePatchConcurrency: 1
+<Read line 15, col 1 to line 15, col 7 of module SessionClosePatchConcurrency>: 0:0
+  line 15, col 12 to line 15, col 66 of module SessionClosePatchConcurrency: 8
+  line 16, col 12 to line 16, col 48 of module SessionClosePatchConcurrency: 0
+  line 17, col 12 to line 17, col 70 of module SessionClosePatchConcurrency: 0
+  line 18, col 12 to line 18, col 71 of module SessionClosePatchConcurrency: 0
+  line 19, col 12 to line 19, col 57 of module SessionClosePatchConcurrency: 0
+<Commit line 20, col 1 to line 20, col 11 of module SessionClosePatchConcurrency>: 0:0
+  line 20, col 16 to line 20, col 76 of module SessionClosePatchConcurrency: 16
+  line 21, col 15 to line 21, col 45 of module SessionClosePatchConcurrency: 0
+  line 22, col 15 to line 22, col 52 of module SessionClosePatchConcurrency: 0
+  line 23, col 15 to line 23, col 50 of module SessionClosePatchConcurrency: 0
+  line 24, col 15 to line 24, col 51 of module SessionClosePatchConcurrency: 0
+  line 25, col 15 to line 25, col 58 of module SessionClosePatchConcurrency: 0
+<AtomicPatch line 26, col 1 to line 26, col 16 of module SessionClosePatchConcurrency>: 3:8
+  line 26, col 24 to line 26, col 29 of module SessionClosePatchConcurrency: 8
+  line 26, col 34 to line 26, col 50 of module SessionClosePatchConcurrency: 24
+  |line 26, col 34 to line 26, col 41 of module SessionClosePatchConcurrency: 16
+  line 26, col 55 to line 26, col 80 of module SessionClosePatchConcurrency: 24
+  |line 26, col 55 to line 26, col 55 of module SessionClosePatchConcurrency: 16
+  |line 26, col 61 to line 26, col 80 of module SessionClosePatchConcurrency: 16
+  line 27, col 20 to line 27, col 50 of module SessionClosePatchConcurrency: 8
+  line 27, col 55 to line 27, col 83 of module SessionClosePatchConcurrency: 8
+  line 28, col 20 to line 28, col 51 of module SessionClosePatchConcurrency: 8
+  line 28, col 56 to line 28, col 69 of module SessionClosePatchConcurrency: 8
+  line 29, col 20 to line 29, col 63 of module SessionClosePatchConcurrency: 8
+<Next line 30, col 1 to line 30, col 4 of module SessionClosePatchConcurrency (32 10 32 47)>: 0:1
+  line 32, col 10 to line 32, col 29 of module SessionClosePatchConcurrency: 5
+  |line 32, col 10 to line 32, col 18 of module SessionClosePatchConcurrency: 4
+  |line 32, col 22 to line 32, col 29 of module SessionClosePatchConcurrency: 4
+  line 32, col 34 to line 32, col 47 of module SessionClosePatchConcurrency: 1
+<InvPatchRowsRepresented line 34, col 1 to line 34, col 23 of module SessionClosePatchConcurrency>
+  line 34, col 28 to line 34, col 46 of module SessionClosePatchConcurrency: 4
+<InvLifetimeCount line 35, col 1 to line 35, col 16 of module SessionClosePatchConcurrency>
+  line 35, col 21 to line 35, col 57 of module SessionClosePatchConcurrency: 4
+End of statistics.
+10 states generated, 4 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).
+Finished in 00s at (2026-12-07 20:19:37)
+
+

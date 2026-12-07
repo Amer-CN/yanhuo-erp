@@ -1,0 +1,17 @@
+{
+  "model": "SessionClosePatchConcurrency",
+  "config": "SessionClosePatchConcurrency_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvLifetimeCount",
+  "matchedViolation": "InvLifetimeCount",
+  "statesGenerated": 19,
+  "distinctStates": 16,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\SessionClosePatchConcurrency_buggy\\SessionClosePatchConcurrency-SessionClosePatchConcurrency_buggy-20261207-201934-713.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\SessionClosePatchConcurrency_buggy\\SessionClosePatchConcurrency-SessionClosePatchConcurrency_buggy-20261207-201934-713.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\SessionClosePatchConcurrency_buggy\\SessionClosePatchConcurrency-SessionClosePatchConcurrency_buggy-20261207-201934-713.log.stderr.txt"
+}

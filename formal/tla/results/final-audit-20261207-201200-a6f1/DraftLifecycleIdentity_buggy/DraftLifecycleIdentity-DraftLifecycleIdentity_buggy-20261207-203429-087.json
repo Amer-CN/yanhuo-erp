@@ -1,0 +1,17 @@
+{
+  "model": "DraftLifecycleIdentity",
+  "config": "DraftLifecycleIdentity_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 151,
+  "status": "runtime-error",
+  "timedOut": false,
+  "expectedViolation": "LoadedIdentity",
+  "matchedViolation": null,
+  "statesGenerated": null,
+  "distinctStates": null,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\DraftLifecycleIdentity_buggy\\DraftLifecycleIdentity-DraftLifecycleIdentity_buggy-20261207-203429-087.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\DraftLifecycleIdentity_buggy\\DraftLifecycleIdentity-DraftLifecycleIdentity_buggy-20261207-203429-087.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-201200-a6f1\\DraftLifecycleIdentity_buggy\\DraftLifecycleIdentity-DraftLifecycleIdentity_buggy-20261207-203429-087.log.stderr.txt"
+}
