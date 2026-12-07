@@ -112,10 +112,13 @@ describe('sync reconnect', () => {
     await metadata.bulkPut(rows);
     await db.products.put(localProduct('local', 100));
     let preview = await prepareReconnect(CFG);
-    const fail = () => { throw new Error('outbox unavailable'); };
-    db.outbox.hook('creating', fail);
-    try { await expect(confirmReconnect(preview, {})).rejects.toThrow('outbox unavailable'); }
-    finally { db.outbox.hook('creating').unsubscribe(fail); }
+    const failAfterScanInvalidation = (primaryKey: string) => {
+      if (primaryKey === `reconnect-recovery:${scope}`) throw new Error('recovery marker unavailable');
+    };
+    metadata.hook('deleting', failAfterScanInvalidation);
+    try { await expect(confirmReconnect(preview, {})).rejects.toThrow('recovery marker unavailable'); }
+    finally { metadata.hook('deleting').unsubscribe(failAfterScanInvalidation); }
+    // The hook fires after both scan/replay deletes have been attempted inside the same tx.
     expect(await metadata.bulkGet(rows.map(row => row.key))).toEqual(rows);
     preview = await prepareReconnect(CFG);
     await confirmReconnect(preview, {});
@@ -210,14 +213,26 @@ describe('sync reconnect', () => {
     expect(await readSyncControl()).toMatchObject({ paused: true });
   });
 
-  it('preserves the pause when config storage fails after the atomic database commit', async () => {
+  it('repreviews and confirms fresh choices after config storage fails following the atomic commit', async () => {
     await db.products.put(localProduct('local', 100));
     const preview = await prepareReconnect(CFG);
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('storage blocked'); });
+    const blocked = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('storage blocked'); });
     await expect(confirmReconnect(preview, {})).rejects.toThrow('storage blocked');
     expect(await readSyncControl()).toMatchObject({ paused: true, generation: preview.generation + 1 });
     expect(await db.outbox.get('product:local')).toMatchObject({ op: 'upsert', revision: expect.any(String) });
     expect(store.get('yh-sync-disabled')).toBe('1');
+    const queued = await db.outbox.toArray();
+    blocked.mockRestore();
+    cloud = [remote('product', 'local', product('local', 200), NOW + 10)];
+    const retry = await prepareReconnect(CFG);
+    expect(retry.token).not.toBe(preview.token);
+    expect(await db.outbox.toArray()).toEqual(queued);
+    await expect(confirmReconnect(retry, {})).rejects.toThrow(/choice/);
+    await confirmReconnect(retry, { 'product:local': 'remote' });
+    expect(await db.products.get('local')).toMatchObject({ priceList: 200 });
+    expect(await db.outbox.count()).toBe(0);
+    expect(await readSyncControl()).toMatchObject({ paused: false, generation: retry.generation + 1 });
+    expect(store.has('yh-sync-disabled')).toBe(false);
   });
 
   it('rejects changed generation and modified preview scope before applying anything', async () => {

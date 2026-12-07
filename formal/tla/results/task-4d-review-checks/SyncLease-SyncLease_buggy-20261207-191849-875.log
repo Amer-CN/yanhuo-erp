@@ -1,0 +1,153 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 47 and seed -2619405585281088277 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 21708] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SyncLease.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SyncLease
+Starting... (2026-12-07 19:18:50)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 19:18:50.
+Error: Invariant InvLeaseCommit is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seen = {}
+/\ row = [ g |-> 0,
+  f |-> 0,
+  owner |-> "none",
+  maint |-> FALSE,
+  paused |-> FALSE,
+  expiry |-> 0 ]
+/\ leases = [ a |->
+      [ g |-> 0,
+        f |-> 0,
+        owner |-> "none",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 0 ],
+  b |->
+      [ g |-> 0,
+        f |-> 0,
+        owner |-> "none",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 0 ] ]
+/\ badCommit = FALSE
+/\ used = {}
+/\ phase = [a |-> "idle", b |-> "idle"]
+/\ tick = 0
+/\ badWrite = FALSE
+
+State 2: <Acquire line 16, col 17 to line 24, col 56 of module SyncLease>
+/\ seen = {"acquire"}
+/\ row = [ g |-> 0,
+  f |-> 1,
+  owner |-> "a",
+  maint |-> FALSE,
+  paused |-> FALSE,
+  expiry |-> 1 ]
+/\ leases = [ a |->
+      [ g |-> 0,
+        f |-> 1,
+        owner |-> "a",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 1 ],
+  b |->
+      [ g |-> 0,
+        f |-> 0,
+        owner |-> "none",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 0 ] ]
+/\ badCommit = FALSE
+/\ used = {"a"}
+/\ phase = [a |-> "read", b |-> "idle"]
+/\ tick = 0
+/\ badWrite = FALSE
+
+State 3: <Read line 25, col 12 to line 26, col 95 of module SyncLease>
+/\ seen = {"read", "acquire"}
+/\ row = [ g |-> 0,
+  f |-> 1,
+  owner |-> "a",
+  maint |-> FALSE,
+  paused |-> FALSE,
+  expiry |-> 1 ]
+/\ leases = [ a |->
+      [ g |-> 0,
+        f |-> 1,
+        owner |-> "a",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 1 ],
+  b |->
+      [ g |-> 0,
+        f |-> 0,
+        owner |-> "none",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 0 ] ]
+/\ badCommit = FALSE
+/\ used = {"a"}
+/\ phase = [a |-> "commit", b |-> "idle"]
+/\ tick = 0
+/\ badWrite = FALSE
+
+State 4: <Acquire line 16, col 17 to line 24, col 56 of module SyncLease>
+/\ seen = {"read", "maintenance", "acquire"}
+/\ row = [g |-> 1, f |-> 2, owner |-> "b", maint |-> TRUE, paused |-> TRUE, expiry |-> 1]
+/\ leases = [ a |->
+      [ g |-> 0,
+        f |-> 1,
+        owner |-> "a",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 1 ],
+  b |->
+      [ g |-> 1,
+        f |-> 2,
+        owner |-> "b",
+        maint |-> TRUE,
+        paused |-> TRUE,
+        expiry |-> 1 ] ]
+/\ badCommit = FALSE
+/\ used = {"a", "b"}
+/\ phase = [a |-> "commit", b |-> "read"]
+/\ tick = 0
+/\ badWrite = FALSE
+
+State 5: <Commit line 27, col 14 to line 29, col 89 of module SyncLease>
+/\ seen = {"read", "maintenance", "acquire", "commit"}
+/\ row = [g |-> 1, f |-> 2, owner |-> "b", maint |-> TRUE, paused |-> TRUE, expiry |-> 1]
+/\ leases = [ a |->
+      [ g |-> 0,
+        f |-> 1,
+        owner |-> "a",
+        maint |-> FALSE,
+        paused |-> FALSE,
+        expiry |-> 1 ],
+  b |->
+      [ g |-> 1,
+        f |-> 2,
+        owner |-> "b",
+        maint |-> TRUE,
+        paused |-> TRUE,
+        expiry |-> 1 ] ]
+/\ badCommit = TRUE
+/\ used = {"a", "b"}
+/\ phase = [a |-> "release", b |-> "read"]
+/\ tick = 0
+/\ badWrite = FALSE
+
+236 states generated, 178 distinct states found, 132 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 7 and the 95th percentile is 6).
+Finished in 00s at (2026-12-07 19:18:50)
+
+
