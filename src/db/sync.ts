@@ -2297,8 +2297,8 @@ async function readClearMark(cfg: SyncConfig): Promise<number> {
  * 「已清空」就被悄悄撤销了。这里在 push 之前丢掉这些旧改动；
  * 清空**之后**产生的新改动 `queuedAt >= clearedAt` 不受影响，照常推送（本地优先不破）。
  *
- * 这一步只在本地水位 > 0 时打探针（水位为 0 时本来就要全量拉，不需要标记），
- * 且 syncNow 会把返回值直接交给 `pull`，一轮同步只探一次。
+ * 游标为 0 且发件箱为空、又没有持久重放义务时才跳过探针；若仍有本机待推送行，必须先检查远端清空标记。
+ * syncNow 会把返回值直接交给 `pull`，一轮同步只探一次。
  */
 async function resolvePullStart(
   cfg: SyncConfig
