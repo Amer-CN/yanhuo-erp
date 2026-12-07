@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Adjustment, Batch, SaleLine, SalesOrder } from '../src/db/types';
-import { expiryWarnings, fifoAllocate, inventoryMap, productMarginsBySession, sessionReport } from '../src/db/calc';
+import { expiryWarnings, fifoAllocate, inventoryMap, productAvgCostFen, productMarginsBySession, sessionReport } from '../src/db/calc';
 import { fenToStr, qtyToStr, strToFen } from '../src/db/util';
 
 function batch(id: string, qty: number, cost: number, date: string): Batch {
@@ -117,6 +117,34 @@ describe('取整口径（负数半入方向）', () => {
     // 一旦有人「顺手改成四舍五入」，负数方向会静默变化 —— 这里把方向钉死
     expect(Math.round(-2.4)).toBe(-2);
     expect(Math.round(-2.6)).toBe(-3);
+  });
+});
+
+describe('exact weighted batch average', () => {
+  it.each([false, true])('rounds exact M−0.5 up to M regardless row order (%s)', (reverse) => {
+    const M = Number.MAX_SAFE_INTEGER;
+    const rows = [batch('a', 1, M, '2026-01-01'), batch('b', 1, M - 1, '2026-01-02')];
+    expect(productAvgCostFen(reverse ? rows.reverse() : rows).get('p1')).toBe(M);
+  });
+  it('handles quantity sum overflow and exact quotient rounding without precision loss', () => {
+    const M = Number.MAX_SAFE_INTEGER;
+    expect(productAvgCostFen([batch('a', M, 2, '2026-01-01'), batch('b', M - 1, 3, '2026-01-02')]).get('p1')).toBe(2);
+  });
+  it.each([[1, 2, 2], [1, 1, 1], [1, 0, 1], [2, 1, 2]])('keeps nonnegative half-up rounding %s/%s', (a, b, want) => {
+    expect(productAvgCostFen([batch('a', 1, a, '2026-01-01'), batch('b', 1, b, '2026-01-02')]).get('p1')).toBe(want);
+  });
+  it('retains opening effective-time filter with exact large costs', () => {
+    const M = Number.MAX_SAFE_INTEGER;
+    const opening = { ...batch('opening', 1, 0, '2026-01-02'), origin: 'opening' as const };
+    const purchase = batch('purchase', 1, M, '2026-01-01');
+    expect(productAvgCostFen([purchase, opening], '2026-01-01T12:00:00Z').get('p1')).toBe(M);
+    expect(productAvgCostFen([opening, purchase], '2026-01-02T00:00:00.001Z').get('p1')).toBe(4503599627370496);
+  });
+  it('keeps nonthrowing legacy behavior for fractional, negative and nonfinite fields', () => {
+    expect(productAvgCostFen([batch('fractional', 1.5, 2.5, '2026-01-01')]).get('p1')).toBe(3);
+    expect(productAvgCostFen([batch('negative', 1, -2.5, '2026-01-01')]).get('p1')).toBe(-2);
+    expect(productAvgCostFen([batch('nan', 1, NaN, '2026-01-01')]).get('p1')).toBeNaN();
+    expect(productAvgCostFen([batch('infinite', 1, Infinity, '2026-01-01')]).get('p1')).toBe(Infinity);
   });
 });
 

@@ -73,13 +73,34 @@ export function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolea
 export function productAvgCostFen(batches: Batch[], orderCreatedAt?: string): Map<string, number> {
   const qty = new Map<string, number>();
   const cost = new Map<string, number>();
+  const exact = new Map<string, { qty: bigint; cost: bigint }>();
+  const legacy = new Set<string>();
   for (const b of batches) {
     if (orderCreatedAt !== undefined && !isBatchEffectiveAt(b, orderCreatedAt)) continue;
     qty.set(b.productId, (qty.get(b.productId) ?? 0) + b.qtyBase);
     cost.set(b.productId, (cost.get(b.productId) ?? 0) + b.qtyBase * b.unitCostFen);
+    if (Number.isSafeInteger(b.qtyBase) && b.qtyBase >= 0 && Number.isSafeInteger(b.unitCostFen) && b.unitCostFen >= 0) {
+      const total = exact.get(b.productId) ?? { qty: 0n, cost: 0n };
+      total.qty += BigInt(b.qtyBase);
+      total.cost += BigInt(b.qtyBase) * BigInt(b.unitCostFen);
+      exact.set(b.productId, total);
+    } else {
+      // Retain the nonthrowing historical calculation for malformed/fractional legacy products.
+      legacy.add(b.productId);
+    }
   }
   const avg = new Map<string, number>();
-  for (const [pid, q] of qty) avg.set(pid, q > 0 ? Math.round((cost.get(pid) ?? 0) / q) : 0);
+  for (const [pid, q] of qty) {
+    const total = exact.get(pid);
+    if (total && !legacy.has(pid)) {
+      // Exact nonnegative half-up rounding; conversion stays safe because an average
+      // is bounded by the individual safe unit costs, even when either sum is huge.
+      const rounded = total.qty > 0n ? (2n * total.cost + total.qty) / (2n * total.qty) : 0n;
+      avg.set(pid, Number(rounded));
+    } else {
+      avg.set(pid, q > 0 ? Math.round((cost.get(pid) ?? 0) / q) : 0);
+    }
+  }
   return avg;
 }
 

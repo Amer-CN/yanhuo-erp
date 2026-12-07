@@ -78,6 +78,16 @@ describe('public numeric writer boundaries', () => {
     await expect(closeSession(first.sessionId!, '我')).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
     expect(await state()).toEqual(before);
   });
+  it('uses exact weighted FIFO fallback when source cost sum exceeds safe integer range', async () => {
+    const M = MAX;
+    await createBatch({ productId: 'p1', qtyBase: 1, unitCostFen: M, receivedAt: '2026-01-01' }, DEVICE);
+    await createBatch({ productId: 'p1', qtyBase: 1, unitCostFen: M - 1, receivedAt: '2026-01-02' }, DEVICE);
+    for (let i = 0; i < 3; i += 1) {
+      const order = await saveRecord(input([line({ qtyBase: 1, amountFen: M, listUnitPriceFen: 0 })]));
+      await closeSession(order.sessionId!, '我');
+      if (i === 2) expect((await db.sessions.get(order.sessionId!))?.summary?.costFen).toBe(M);
+    }
+  });
   it('close rejects unsafe FIFO cost derived from safe batch and sale fields', async () => {
     await createBatch({ productId: 'p1', qtyBase: 1, unitCostFen: MAX }, DEVICE);
     const order = await saveRecord(input([line({ qtyBase: 2 })]));
