@@ -1,0 +1,244 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 101 and seed 2533463843592415096 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 28304] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\ClearRecovery.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ClearRecovery
+Starting... (2026-12-07 18:43:54)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 18:43:54.
+Error: Invariant InvMarkerOwnership is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "idle",
+  token |-> 0,
+  marker |-> 0,
+  revision |-> 0,
+  queue |-> TRUE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {} ]
+
+State 2: <BeginRecovery line 32, col 18 to line 33, col 83 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "snapshot",
+  token |-> 0,
+  marker |-> 0,
+  revision |-> 0,
+  queue |-> TRUE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read"} ]
+
+State 3: <BackupSaved line 36, col 16 to line 37, col 79 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "replace",
+  token |-> 0,
+  marker |-> 0,
+  revision |-> 0,
+  queue |-> TRUE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "backup-saved"} ]
+
+State 4: <RecoverReplace line 38, col 19 to line 40, col 79 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "cleanup",
+  token |-> 1,
+  marker |-> 1,
+  revision |-> 1,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "replace", "backup-saved"} ]
+
+State 5: <BeginRecovery line 32, col 18 to line 33, col 83 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "snapshot",
+  token |-> 1,
+  marker |-> 1,
+  revision |-> 1,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "replace", "backup-saved"} ]
+
+State 6: <BackupSaved line 36, col 16 to line 37, col 79 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "replace",
+  token |-> 1,
+  marker |-> 1,
+  revision |-> 1,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "replace", "backup-saved"} ]
+
+State 7: <ReadCleanupMutant line 51, col 22 to line 52, col 91 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "replace",
+  token |-> 1,
+  marker |-> 1,
+  revision |-> 1,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 1,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "replace", "backup-saved", "mutant-read"} ]
+
+State 8: <RecoverReplace line 38, col 19 to line 40, col 79 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "cleanup",
+  token |-> 2,
+  marker |-> 2,
+  revision |-> 2,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 1,
+  badMarker |-> FALSE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |-> {"snapshot-read", "replace", "backup-saved", "mutant-read"} ]
+
+State 9: <DeleteCleanupMutant line 53, col 24 to line 55, col 87 of module ClearRecovery>
+s = [ phase |-> "idle",
+  op |-> 0,
+  scope |-> 1,
+  attempts |-> 0,
+  accepted |-> {},
+  epochs |-> <<0, 0>>,
+  opEpoch |-> <<0, 0>>,
+  binding |-> <<0, 0>>,
+  receipt |-> 0,
+  completion |-> 0,
+  rec |-> "cleanup",
+  token |-> 2,
+  marker |-> 0,
+  revision |-> 2,
+  queue |-> FALSE,
+  paused |-> TRUE,
+  cleanupRead |-> 0,
+  badMarker |-> TRUE,
+  lost |-> 0,
+  snapshotFailures |-> 0,
+  cleanupFailures |-> 0,
+  seen |->
+      { "snapshot-read",
+        "replace",
+        "backup-saved",
+        "mutant-read",
+        "mutant-delete" } ]
+
+1201 states generated, 526 distinct states found, 223 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 4).
+Finished in 00s at (2026-12-07 18:43:54)
+
+

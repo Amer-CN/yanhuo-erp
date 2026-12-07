@@ -323,6 +323,22 @@ export async function confirmReconnect(preview: ReconnectPreview,
         await db.remotePendingLines.clear();
         await db.remoteOrderUndo.clear();
         const baselineKey = `reconnect-baseline:${preview.scope}`;
+        const previous = await meta.get(baselineKey);
+        if (previous) {
+          if (previous.kind !== 'reconnect-baseline' || previous.scope !== preview.scope)
+            fail('stored baseline scope changed');
+          if (previous.sentPayload !== undefined || previous.sentRows !== undefined) {
+            // A lost response may already have committed remotely. Fresh choices supersede its
+            // active obligation, but must retain the immutable request/operation as evidence.
+            if (!Array.isArray(previous.sentPayload) || !Array.isArray(previous.sentRows) ||
+              typeof previous.operationId !== 'string') fail('invalid sent baseline snapshot');
+            const key = `reconnect-operation:${preview.scope}:${previous.operationId}`;
+            const archived = { ...previous, key };
+            const existing = await meta.get(key);
+            if (existing && canonicalJson(existing) !== canonicalJson(archived)) fail('operation snapshot changed');
+            await meta.put(archived);
+          }
+        }
         if (queue.length > 0) {
           if (!remote.expectedRows || remote.expectedRows.length > 10_000 || queue.length > 10_000)
             fail('reconnect snapshot exceeds 10000 row limit');
@@ -330,6 +346,9 @@ export async function confirmReconnect(preview: ReconnectPreview,
             operationId: crypto.randomUUID(), expectedRows: remote.expectedRows, generation: lease.generation,
             localFingerprint: preview.localFingerprint, remoteFingerprint: preview.remoteFingerprint, counts: preview.counts });
         } else await meta.delete(baselineKey);
+        // Epoch alone does not identify a confirmed same-scope restore/rebind.
+        await meta.delete(`clear-replay:${preview.scope}`);
+        await meta.delete(`pull-scan:${preview.scope}`);
         await meta.delete(`reconnect-recovery:${preview.scope}`);
         await meta.delete('recovery-pending');
         await assertLeaseCurrent(lease);

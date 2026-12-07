@@ -99,6 +99,31 @@ afterEach(async () => {
 });
 
 describe('sync reconnect', () => {
+  it('confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations', async () => {
+    const scope = protocolScope(CFG);
+    const metadata = db.table<{ key: string; [field: string]: unknown }, string>('syncMeta');
+    const rows = [
+      { key: `clear-replay:${scope}`, scope, clearEpoch: 0, cursor: { ts: NOW, id: 'product:tail' } },
+      { key: `pull-scan:${scope}`, scope, clearEpoch: 0, cursor: { ts: NOW, id: 'product:tail' } },
+      { key: 'clear-replay:other', scope: 'other', clearEpoch: 0 },
+      { key: 'pull-scan:other', scope: 'other', clearEpoch: 0 },
+      { key: `clear:${scope}`, scope, state: 'unknown', operationId: 'preserve-receipt' }
+    ];
+    await metadata.bulkPut(rows);
+    await db.products.put(localProduct('local', 100));
+    let preview = await prepareReconnect(CFG);
+    const fail = () => { throw new Error('outbox unavailable'); };
+    db.outbox.hook('creating', fail);
+    try { await expect(confirmReconnect(preview, {})).rejects.toThrow('outbox unavailable'); }
+    finally { db.outbox.hook('creating').unsubscribe(fail); }
+    expect(await metadata.bulkGet(rows.map(row => row.key))).toEqual(rows);
+    preview = await prepareReconnect(CFG);
+    await confirmReconnect(preview, {});
+    expect(await metadata.get(rows[0].key)).toBeUndefined();
+    expect(await metadata.get(rows[1].key)).toBeUndefined();
+    expect(await metadata.bulkGet(rows.slice(2).map(row => row.key))).toEqual(rows.slice(2));
+  });
+
   it('copies confirmed choices before network work so caller mutation cannot skip a conflict', async () => {
     await db.products.put(localProduct('p1', 100));
     cloud = [remote('product', 'p1', product('p1', 200))];

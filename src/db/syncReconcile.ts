@@ -43,17 +43,35 @@ const tables = {
 const LIMIT = 10_000;
 const PAUSE_REASON = '重新连接基线已变化或云端尚未支持安全核对，请重新预览并确认；本地记录和待推送队列已保留';
 
+class ReconnectBaselineError extends Error {}
+
 function validateBaseline(row: Baseline, scope: string, lease: SyncLease): void {
   if (row.kind !== 'reconnect-baseline' || row.scope !== scope || row.generation !== lease.generation ||
     !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(row.operationId) ||
     !Array.isArray(row.expectedRows) || row.expectedRows.length > LIMIT ||
     ((row.sentPayload === undefined) !== (row.sentRows === undefined))) {
-    throw new Error('重新连接基线缺失或已失效，请重新预览并确认');
+    throw new ReconnectBaselineError('重新连接基线缺失或已失效，请重新预览并确认');
   }
 }
 
 /** One immutable request per operation, stored before transport; no network runs in an IDB transaction. */
 export async function pushReconnectBaseline(cfg: SyncConfig, lease: SyncLease): Promise<number | undefined> {
+  try {
+    return await pushBaseline(cfg, lease);
+  } catch (error) {
+    if (!(error instanceof ReconnectBaselineError)) throw error;
+    // The refusal must become a durable reconnect gate, including errors before transport starts.
+    // Serialize the lease check and pause so a late refusal cannot pause a newer generation.
+    await db.transaction('rw', db.syncMeta, async () => {
+      await assertLeaseCurrent(lease);
+      await pauseSync(PAUSE_REASON);
+    });
+    localStorage.setItem('yh-sync-disabled', '1');
+    throw new Error(PAUSE_REASON);
+  }
+}
+
+async function pushBaseline(cfg: SyncConfig, lease: SyncLease): Promise<number | undefined> {
   const scope = protocolScope(cfg);
   const key = `reconnect-baseline:${scope}`;
   const [url, ledger] = JSON.parse(scope) as [string, string];

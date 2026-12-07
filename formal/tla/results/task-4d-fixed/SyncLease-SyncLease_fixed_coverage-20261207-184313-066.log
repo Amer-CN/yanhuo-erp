@@ -1,0 +1,249 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 121 and seed 6334525204170624837 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 29240] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SyncLease.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SyncLease
+Starting... (2026-12-07 18:43:13)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 18:43:14.
+Progress(13) at 2026-12-07 18:43:17: 162,530 states generated (162,530 s/min), 63,492 distinct states found (63,492 ds/min), 12,185 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 6.0E-10
+  based on the actual fingerprints:  val = 2.9E-9
+The coverage statistics at 2026-12-07 18:43:18
+<Init line 10, col 1 to line 10, col 4 of module SyncLease>: 1:1
+  line 10, col 9 to line 12, col 55 of module SyncLease: 1
+<Acquire line 16, col 1 to line 16, col 12 of module SyncLease>: 2013:3208
+  line 16, col 20 to line 16, col 32 of module SyncLease: 315976
+  |line 16, col 20 to line 16, col 20 of module SyncLease: 312768
+  |line 16, col 29 to line 16, col 32 of module SyncLease: 312768
+  line 16, col 37 to line 16, col 55 of module SyncLease: 3208
+  |line 16, col 37 to line 16, col 53 of module SyncLease: 10352
+  line 17, col 23 to line 17, col 23 of module SyncLease: 10352
+  line 17, col 30 to line 17, col 36 of module SyncLease: 1540
+  |line 17, col 30 to line 17, col 34 of module SyncLease: 5176
+  line 17, col 41 to line 17, col 91 of module SyncLease: 3368
+  |line 17, col 43 to line 17, col 90 of module SyncLease: 1828
+  ||line 17, col 43 to line 17, col 71 of module SyncLease: 1828
+  |||line 17, col 43 to line 17, col 51 of module SyncLease: 1828
+  |||line 17, col 56 to line 17, col 71 of module SyncLease: 416
+  ||line 17, col 76 to line 17, col 90 of module SyncLease: 416
+  line 18, col 25 to line 18, col 35 of module SyncLease: 6844
+  |line 18, col 26 to line 18, col 35 of module SyncLease: 5176
+  line 18, col 40 to line 18, col 49 of module SyncLease: 3768
+  |line 18, col 41 to line 18, col 49 of module SyncLease: 2100
+  line 18, col 54 to line 18, col 91 of module SyncLease: 3768
+  |line 18, col 56 to line 18, col 90 of module SyncLease: 2100
+  ||line 18, col 56 to line 18, col 71 of module SyncLease: 2100
+  ||line 18, col 76 to line 18, col 90 of module SyncLease: 624
+  line 21, col 23 to line 21, col 31 of module SyncLease: 3208
+  |line 21, col 28 to line 21, col 31 of module SyncLease: 3208
+  ||line 19, col 32 to line 20, col 108 of module SyncLease: 3208
+  |||line 19, col 33 to line 19, col 62 of module SyncLease: 3208
+  |||line 19, col 65 to line 19, col 77 of module SyncLease: 3208
+  |||line 20, col 22 to line 20, col 32 of module SyncLease: 3208
+  |||line 20, col 35 to line 20, col 45 of module SyncLease: 3208
+  |||line 20, col 59 to line 20, col 88 of module SyncLease: 3208
+  ||||line 20, col 62 to line 20, col 62 of module SyncLease: 3208
+  ||||line 20, col 69 to line 20, col 72 of module SyncLease: 1540
+  ||||line 20, col 79 to line 20, col 88 of module SyncLease: 1668
+  |||line 20, col 91 to line 20, col 107 of module SyncLease: 3208
+  line 21, col 36 to line 21, col 68 of module SyncLease: 3208
+  |line 21, col 44 to line 21, col 68 of module SyncLease: 3208
+  ||line 21, col 45 to line 21, col 50 of module SyncLease: 3208
+  ||line 21, col 59 to line 21, col 67 of module SyncLease: 3208
+  ||line 21, col 64 to line 21, col 67 of module SyncLease: 3208
+  |||line 19, col 32 to line 20, col 108 of module SyncLease: 3208
+  ||||line 19, col 33 to line 19, col 62 of module SyncLease: 3208
+  ||||line 19, col 65 to line 19, col 77 of module SyncLease: 3208
+  ||||line 20, col 22 to line 20, col 32 of module SyncLease: 3208
+  ||||line 20, col 35 to line 20, col 45 of module SyncLease: 3208
+  ||||line 20, col 59 to line 20, col 88 of module SyncLease: 3208
+  |||||line 20, col 62 to line 20, col 62 of module SyncLease: 3208
+  |||||line 20, col 69 to line 20, col 72 of module SyncLease: 1540
+  |||||line 20, col 79 to line 20, col 88 of module SyncLease: 1668
+  ||||line 20, col 91 to line 20, col 107 of module SyncLease: 3208
+  line 22, col 20 to line 22, col 75 of module SyncLease: 3208
+  line 23, col 20 to line 23, col 75 of module SyncLease: 3208
+  line 24, col 20 to line 24, col 56 of module SyncLease: 3208
+<Read line 25, col 1 to line 25, col 7 of module SyncLease>: 2125:27148
+  line 25, col 15 to line 25, col 29 of module SyncLease: 183532
+  |line 25, col 15 to line 25, col 22 of module SyncLease: 156384
+  line 25, col 34 to line 25, col 68 of module SyncLease: 27148
+  line 26, col 15 to line 26, col 38 of module SyncLease: 27148
+  line 26, col 43 to line 26, col 95 of module SyncLease: 27148
+<Commit line 27, col 1 to line 27, col 9 of module SyncLease>: 3961:9836
+  line 27, col 17 to line 27, col 33 of module SyncLease: 166220
+  |line 27, col 17 to line 27, col 24 of module SyncLease: 156384
+  line 13, col 18 to line 13, col 34 of module SyncLease: 36984
+  |line 13, col 18 to line 13, col 22 of module SyncLease: 27148
+  |line 13, col 24 to line 13, col 34 of module SyncLease: 27148
+  line 13, col 39 to line 13, col 55 of module SyncLease: 23272
+  |line 13, col 39 to line 13, col 43 of module SyncLease: 13436
+  |line 13, col 45 to line 13, col 55 of module SyncLease: 13436
+  line 13, col 60 to line 13, col 70 of module SyncLease: 22792
+  |line 13, col 60 to line 13, col 68 of module SyncLease: 12956
+  |line 13, col 70 to line 13, col 70 of module SyncLease: 12956
+  line 14, col 18 to line 14, col 32 of module SyncLease: 9836
+  |line 14, col 18 to line 14, col 27 of module SyncLease: 12956
+  |line 14, col 29 to line 14, col 32 of module SyncLease: 12956
+  line 14, col 37 to line 14, col 61 of module SyncLease: 19672
+  |line 14, col 37 to line 14, col 45 of module SyncLease: 9836
+  |line 14, col 47 to line 14, col 61 of module SyncLease: 9836
+  line 15, col 19 to line 15, col 33 of module SyncLease: 15964
+  |line 15, col 19 to line 15, col 27 of module SyncLease: 9836
+  line 15, col 38 to line 15, col 48 of module SyncLease: 13544
+  |line 15, col 39 to line 15, col 48 of module SyncLease: 9836
+  line 27, col 47 to line 27, col 47 of module SyncLease: 27148
+  line 27, col 53 to line 27, col 63 of module SyncLease: 27148
+  line 28, col 17 to line 28, col 53 of module SyncLease: 9836
+  |line 28, col 29 to line 28, col 52 of module SyncLease: 9836
+  ||line 28, col 29 to line 28, col 37 of module SyncLease: 9836
+  ||line 28, col 42 to line 28, col 52 of module SyncLease: 9836
+  |||line 28, col 43 to line 28, col 52 of module SyncLease: 9836
+  ||||line 13, col 15 to line 15, col 49 of module SyncLease: 9836
+  |||||line 13, col 18 to line 13, col 70 of module SyncLease: 9836
+  |||||line 14, col 18 to line 14, col 61 of module SyncLease: 9836
+  |||||line 15, col 19 to line 15, col 48 of module SyncLease: 9836
+  ||||||line 15, col 19 to line 15, col 33 of module SyncLease: 9836
+  ||||||line 15, col 38 to line 15, col 48 of module SyncLease: 3708
+  ||||line 28, col 51 to line 28, col 51 of module SyncLease: 9836
+  line 28, col 58 to line 28, col 93 of module SyncLease: 9836
+  line 29, col 17 to line 29, col 42 of module SyncLease: 9836
+  line 29, col 47 to line 29, col 89 of module SyncLease: 9836
+<Reject line 30, col 1 to line 30, col 9 of module SyncLease>: 2034:17312
+  line 30, col 17 to line 30, col 33 of module SyncLease: 173696
+  |line 30, col 17 to line 30, col 24 of module SyncLease: 156384
+  line 30, col 38 to line 30, col 48 of module SyncLease: 44460
+  |line 30, col 39 to line 30, col 48 of module SyncLease: 27148
+  ||line 13, col 15 to line 15, col 49 of module SyncLease: 27148
+  |||line 13, col 18 to line 13, col 70 of module SyncLease: 27148
+  ||||line 13, col 18 to line 13, col 55 of module SyncLease: 27148
+  |||||line 13, col 18 to line 13, col 34 of module SyncLease: 27148
+  |||||line 13, col 39 to line 13, col 55 of module SyncLease: 13436
+  ||||line 13, col 60 to line 13, col 70 of module SyncLease: 12956
+  |||line 14, col 18 to line 14, col 61 of module SyncLease: 12956
+  ||||line 14, col 18 to line 14, col 32 of module SyncLease: 12956
+  ||||line 14, col 37 to line 14, col 61 of module SyncLease: 9836
+  |||line 15, col 19 to line 15, col 48 of module SyncLease: 9836
+  ||||line 15, col 19 to line 15, col 33 of module SyncLease: 9836
+  ||||line 15, col 38 to line 15, col 48 of module SyncLease: 3708
+  ||line 30, col 47 to line 30, col 47 of module SyncLease: 27148
+  line 30, col 53 to line 30, col 88 of module SyncLease: 17312
+  line 31, col 17 to line 31, col 42 of module SyncLease: 17312
+  line 31, col 47 to line 31, col 99 of module SyncLease: 17312
+<Release line 32, col 1 to line 32, col 10 of module SyncLease>: 4709:40752
+  line 32, col 18 to line 32, col 35 of module SyncLease: 197136
+  |line 32, col 18 to line 32, col 25 of module SyncLease: 156384
+  line 33, col 18 to line 35, col 82 of module SyncLease: 40752
+  |line 33, col 23 to line 35, col 82 of module SyncLease: 40752
+  ||line 33, col 26 to line 33, col 57 of module SyncLease: 40752
+  |||line 33, col 26 to line 33, col 36 of module SyncLease: 40752
+  |||line 33, col 41 to line 33, col 57 of module SyncLease: 15212
+  ||line 34, col 29 to line 35, col 73 of module SyncLease: 15212
+  |||line 34, col 30 to line 34, col 32 of module SyncLease: 15212
+  |||line 34, col 69 to line 34, col 81 of module SyncLease: 15212
+  |||line 35, col 38 to line 35, col 72 of module SyncLease: 15212
+  ||||line 35, col 41 to line 35, col 55 of module SyncLease: 15212
+  ||||line 35, col 62 to line 35, col 65 of module SyncLease: 9560
+  ||line 35, col 80 to line 35, col 82 of module SyncLease: 25540
+  line 36, col 18 to line 36, col 81 of module SyncLease: 40752
+  line 37, col 18 to line 37, col 66 of module SyncLease: 40752
+<Heartbeat line 38, col 1 to line 38, col 12 of module SyncLease>: 3768:11864
+  line 38, col 20 to line 38, col 49 of module SyncLease: 168248
+  |line 38, col 20 to line 38, col 27 of module SyncLease: 156384
+  |line 38, col 33 to line 38, col 49 of module SyncLease: 156384
+  line 13, col 18 to line 13, col 34 of module SyncLease: 66160
+  |line 13, col 18 to line 13, col 22 of module SyncLease: 54296
+  |line 13, col 24 to line 13, col 34 of module SyncLease: 54296
+  line 13, col 39 to line 13, col 55 of module SyncLease: 38736
+  |line 13, col 39 to line 13, col 43 of module SyncLease: 26872
+  |line 13, col 45 to line 13, col 55 of module SyncLease: 26872
+  line 13, col 60 to line 13, col 70 of module SyncLease: 37776
+  |line 13, col 60 to line 13, col 68 of module SyncLease: 25912
+  |line 13, col 70 to line 13, col 70 of module SyncLease: 25912
+  line 14, col 18 to line 14, col 32 of module SyncLease: 11864
+  |line 14, col 18 to line 14, col 27 of module SyncLease: 25912
+  |line 14, col 29 to line 14, col 32 of module SyncLease: 25912
+  line 14, col 37 to line 14, col 61 of module SyncLease: 31536
+  |line 14, col 37 to line 14, col 45 of module SyncLease: 19672
+  |line 14, col 47 to line 14, col 61 of module SyncLease: 19672
+  line 15, col 19 to line 15, col 33 of module SyncLease: 27096
+  |line 15, col 19 to line 15, col 27 of module SyncLease: 19672
+  line 15, col 38 to line 15, col 48 of module SyncLease: 24112
+  |line 15, col 39 to line 15, col 48 of module SyncLease: 19672
+  line 38, col 62 to line 38, col 62 of module SyncLease: 54296
+  line 38, col 68 to line 38, col 84 of module SyncLease: 11864
+  |line 38, col 68 to line 38, col 77 of module SyncLease: 19672
+  |line 38, col 79 to line 38, col 84 of module SyncLease: 19672
+  line 39, col 20 to line 39, col 85 of module SyncLease: 11864
+  line 40, col 20 to line 40, col 74 of module SyncLease: 11864
+<Expire line 41, col 1 to line 41, col 6 of module SyncLease>: 7798:27768
+  line 41, col 14 to line 41, col 19 of module SyncLease: 27768
+  |line 41, col 14 to line 41, col 17 of module SyncLease: 78192
+  line 41, col 24 to line 41, col 35 of module SyncLease: 27768
+  line 41, col 40 to line 41, col 65 of module SyncLease: 27768
+  line 42, col 14 to line 42, col 67 of module SyncLease: 27768
+<Pause line 43, col 1 to line 43, col 5 of module SyncLease>: 5489:13850
+  line 43, col 13 to line 43, col 22 of module SyncLease: 92042
+  |line 43, col 14 to line 43, col 22 of module SyncLease: 78192
+  line 43, col 27 to line 43, col 33 of module SyncLease: 13850
+  |line 43, col 27 to line 43, col 31 of module SyncLease: 52344
+  line 44, col 13 to line 44, col 80 of module SyncLease: 13850
+  line 45, col 13 to line 45, col 37 of module SyncLease: 13850
+  line 45, col 42 to line 45, col 96 of module SyncLease: 13850
+<Resume line 46, col 1 to line 46, col 6 of module SyncLease>: 7198:18970
+  line 46, col 14 to line 46, col 23 of module SyncLease: 97162
+  |line 46, col 14 to line 46, col 16 of module SyncLease: 78192
+  line 46, col 28 to line 46, col 37 of module SyncLease: 63788
+  |line 46, col 29 to line 46, col 37 of module SyncLease: 44818
+  line 46, col 42 to line 46, col 73 of module SyncLease: 18970
+  line 47, col 14 to line 47, col 39 of module SyncLease: 18970
+  line 47, col 44 to line 47, col 98 of module SyncLease: 18970
+<LocalWrite line 48, col 1 to line 48, col 10 of module SyncLease>: 26172:26172
+  line 48, col 18 to line 48, col 27 of module SyncLease: 104364
+  |line 48, col 19 to line 48, col 27 of module SyncLease: 78192
+  line 48, col 32 to line 48, col 56 of module SyncLease: 78516
+  |line 48, col 53 to line 48, col 56 of module SyncLease: 52344
+  line 49, col 18 to line 49, col 85 of module SyncLease: 26172
+  line 50, col 18 to line 50, col 67 of module SyncLease: 26172
+<RefuseWrite line 51, col 1 to line 51, col 11 of module SyncLease>: 12924:12924
+  line 51, col 19 to line 51, col 27 of module SyncLease: 91116
+  |line 51, col 19 to line 51, col 21 of module SyncLease: 78192
+  line 51, col 32 to line 51, col 57 of module SyncLease: 38772
+  |line 51, col 54 to line 51, col 57 of module SyncLease: 25848
+  line 51, col 62 to line 51, col 93 of module SyncLease: 12924
+  line 52, col 19 to line 52, col 77 of module SyncLease: 12924
+<Done line 53, col 1 to line 53, col 4 of module SyncLease>: 0:11032
+  line 53, col 29 to line 53, col 74 of module SyncLease: 30668
+  |line 53, col 29 to line 53, col 56 of module SyncLease: 119892
+  ||line 53, col 29 to line 53, col 36 of module SyncLease: 108860
+  ||line 53, col 42 to line 53, col 56 of module SyncLease: 108860
+  |line 53, col 61 to line 53, col 74 of module SyncLease: 22064
+  line 53, col 21 to line 53, col 26 of module SyncLease: 78192
+<InvLeaseCommit line 57, col 1 to line 57, col 14 of module SyncLease>
+  line 57, col 19 to line 57, col 28 of module SyncLease: 78192
+<InvMaintenanceWrites line 58, col 1 to line 58, col 20 of module SyncLease>
+  line 58, col 25 to line 58, col 62 of module SyncLease: 78192
+  |line 58, col 25 to line 58, col 33 of module SyncLease: 78192
+  |line 58, col 39 to line 58, col 61 of module SyncLease: 78192
+  ||line 58, col 39 to line 58, col 47 of module SyncLease: 78192
+  ||line 58, col 52 to line 58, col 61 of module SyncLease: 25848
+<InvBounded line 59, col 1 to line 59, col 10 of module SyncLease>
+  line 59, col 15 to line 59, col 63 of module SyncLease: 78192
+End of statistics.
+220837 states generated, 78192 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 18.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-07 18:43:18)
+
+
