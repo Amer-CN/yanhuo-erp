@@ -3,6 +3,7 @@
 
 import { db } from './db';
 import { enqueueInTx, syncWanted } from './outbox';
+import { assertWritable } from './syncControl';
 import type { Category, Product } from './types';
 import { SETTING_KEYS } from './types';
 import { nowIso } from './util';
@@ -34,6 +35,7 @@ const SAMPLE: SeedProduct[] = [
  * 不进发件箱 —— 否则另一台手机会被别人的「已种入」标记挡住自己的示例数据。
  */
 export async function seedIfEmpty(): Promise<boolean> {
+  await assertWritable();
   const t = nowIso();
   // 固定 ID：两台设备各自初始化出来的示例商品是同一批记录，导入合并时不会变成两套
   const products: Product[] = SAMPLE.map((s, i) => ({
@@ -54,6 +56,7 @@ export async function seedIfEmpty(): Promise<boolean> {
   let planted = false;
   // 事务内再检查一次：StrictMode 会把 effect 跑两遍，避免重复种入
   await db.transaction('rw', [db.products, db.settings, db.outbox, db.syncMeta], async () => {
+    await assertWritable();
     const seeded = await db.settings.get(SETTING_KEYS.seeded);
     if (seeded?.value === 'yes') return;
     const count = await db.products.count();
