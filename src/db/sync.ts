@@ -1598,6 +1598,9 @@ function planRemoteChanges(
       const prev = current.get(`${row.kind}:${row.record_id}`);
       collectRemoved(plan.impact, row.kind, row.record_id, prev);
       if (row.kind === 'order') dropLinesOfOrder(row.record_id);
+      if (row.kind === 'line') plan.lineRows.set(row.record_id, {
+        ...row, kind: 'line', data: isPlainObject(row.data) ? row.data : {}
+      });
       deleteRow(row.kind, row.record_id);
       continue;
     }
@@ -1713,20 +1716,36 @@ async function drainPendingLines(parentIds?: string[]): Promise<number> {
   const ids = [...new Set(waiting.map((line) => line.orderId))];
   const parents = await db.orders.bulkGet(ids);
   const parentQueues = await db.outbox.bulkGet(ids.map((id) => `order:${id}`));
-  const alive = new Set(ids.filter((_, i) => parents[i] && parentQueues[i]?.op !== 'delete'));
+  const parentById = new Map(ids.map((id, i) => [id, parents[i]]));
+  const alive = new Set(ids.filter((_, i) => parents[i] && parentQueues[i]?.op !== 'delete' && parentQueues[i]?.op !== 'upsert'));
   const locals = await db.lines.bulkGet(waiting.map((line) => line.id));
   const queued = await db.outbox.bulkGet(waiting.map((line) => `line:${line.id}`));
   const put: SaleLine[] = [];
   const done: string[] = [];
+  const repush: { kind: 'line'; recordId: string }[] = [];
+  const deleteIds: string[] = [];
   waiting.forEach((pending, i) => {
     if (!alive.has(pending.orderId) || queued[i]) return;
-    if (resolveRemote('line', locals[i], pending.row.data, Number(pending.row.record_updated_at) || 0) === 'take-remote') {
-      put.push({ ...pending.row.data, id: pending.id } as unknown as SaleLine);
+    const parent = parentById.get(pending.orderId);
+    if (pending.row.deleted) {
+      if (parent?.lineIds?.includes(pending.id)) return;
+      if (locals[i]) deleteIds.push(pending.id);
+      done.push(pending.id);
+      return;
     }
-    // 已有更新/相同本地明细也已解决：不能把旧待决留到未来再覆盖。
+    if (parent?.lineIds && !parent.lineIds.includes(pending.id)) return;
+    const decision = resolveRemote('line', locals[i], pending.row.data, Number(pending.row.record_updated_at) || 0);
+    if (decision === 'take-remote') {
+      put.push({ ...pending.row.data, id: pending.id } as unknown as SaleLine);
+    } else if (locals[i] && !sameContentAsRemote(locals[i], pending.row.data, pending.id)) {
+      repush.push({ kind: 'line', recordId: pending.id });
+    }
+    // 先在本事务中安排本机胜出版本的重推，再清待决，避免本机值悬空。
     done.push(pending.id);
   });
   if (put.length > 0) await db.lines.bulkPut(put);
+  if (deleteIds.length > 0) await db.lines.bulkDelete(deleteIds);
+  if (repush.length > 0) await enqueueInTx(repush);
   if (done.length > 0) await db.remotePendingLines.bulkDelete(done);
   return put.length;
 }
@@ -1747,10 +1766,36 @@ async function applyPlannedChanges(
     plan.deletes.delete('order');
   }
   for (const [kind, set] of plan.deletes) {
-    if (set.size > 0) {
+    if (set.size === 0) continue;
+    if (kind !== 'line') {
       await TABLE_BY_KIND[kind].bulkDelete([...set]);
-      if (kind === 'line') await db.remotePendingLines.bulkDelete([...set]);
       applied += set.size;
+      continue;
+    }
+    const ids = [...set];
+    const currentLines = await db.lines.bulkGet(ids);
+    const parentIds = [...new Set(currentLines.filter((line): line is SaleLine => Boolean(line)).map((line) => line.orderId))];
+    const parentQueues = await db.outbox.bulkGet(parentIds.map((id) => `order:${id}`));
+    const queueById = new Map(parentIds.map((id, i) => [id, parentQueues[i]]));
+    const deferred: RemotePendingLine[] = [];
+    const deletable: string[] = [];
+    ids.forEach((id, i) => {
+      const line = currentLines[i];
+      if (line && queueById.get(line.orderId)?.op === 'upsert') {
+        const row = plan.lineRows.get(id);
+        if (row) deferred.push({ id, orderId: line.orderId, row, receivedAt: Date.now() });
+      } else {
+        deletable.push(id);
+      }
+    });
+    if (deletable.length > 0) {
+      await db.lines.bulkDelete(deletable);
+      await db.remotePendingLines.bulkDelete(deletable);
+      applied += deletable.length;
+    }
+    if (deferred.length > 0) {
+      await db.remotePendingLines.bulkPut(deferred);
+      for (const item of deferred) set.delete(item.id);
     }
   }
 
@@ -1762,12 +1807,29 @@ async function applyPlannedChanges(
     const parentQueues = await db.outbox.bulkGet(parentIds.map((id) => `order:${id}`));
     const alive = new Set(parentIds.filter((id, i) =>
       (createdOrders.has(id) || parents[i]) && parentQueues[i]?.op !== 'delete'));
+    const currentLines = await db.lines.bulkGet([...linePuts.keys()]);
+    const currentLineById = new Map([...linePuts.keys()].map((id, i) => [id, currentLines[i]]));
+    const parentById = new Map(parentIds.map((id, i) => [id, parents[i]]));
+    const parentQueueById = new Map(parentIds.map((id, i) => [id, parentQueues[i]]));
     const pending: RemotePendingLine[] = [];
     const resolved: string[] = [];
     for (const [id, value] of linePuts) {
       const line = value as SaleLine;
-      if (alive.has(line.orderId)) {
+      const parent = parentById.get(line.orderId);
+      const parentQueue = parentQueueById.get(line.orderId);
+      const existingLine = currentLineById.get(id);
+      const protectedByManifestOrQueue = !createdOrders.has(line.orderId) && Boolean(parent) && (
+        (Array.isArray(parent?.lineIds) && !parent.lineIds.includes(id)) ||
+        (parentQueue?.op === 'upsert' && (!Array.isArray(parent?.lineIds) || !parent.lineIds.includes(id) ||
+          !existingLine || canonicalJson(existingLine) !== canonicalJson(line)))
+      );
+      if (alive.has(line.orderId) && !protectedByManifestOrQueue) {
         resolved.push(id);
+        continue;
+      }
+      if (protectedByManifestOrQueue) {
+        linePuts.delete(id);
+        pending.push({ id, orderId: line.orderId, row: plan.lineRows.get(id)!, receivedAt: Date.now() });
         continue;
       }
       linePuts.delete(id);
@@ -2703,7 +2765,8 @@ export async function loadConflicts(): Promise<ConflictView[]> {
 /**
  * 采用云端版本（设置页「用云端」）：把冲突行里的 `remote` 快照写回本地，然后删掉这条冲突。
  *
- * 为什么直接写库而不是复用 pull：冲突行已经保存了完整的远端快照，单条重放要重造
+ * 冲突行只保存该记录快照，订单没有子行快照，因此采用前必须核对本机明细清单/金额。
+ * 为什么直接写库而不是复用 pull：单条重放要重造
  * 分页/游标/校验一整套上下文；这里走与入站落库**同一套**校验（parseRemoteRecord）
  * 和字段投影，既简单又不会把脏字段写进业务表。
  *
@@ -2721,9 +2784,23 @@ export async function adoptRemoteConflict(id: number): Promise<void> {
   const parsed = parseRemoteRecord(kind, remote);
   if (!parsed) throw new Error('云端快照没通过校验，没有采用');
 
-  await db.transaction('rw', [TABLE_BY_KIND[kind], db.conflicts, db.syncMeta], async () => {
+  await db.transaction('rw', [TABLE_BY_KIND[kind], db.lines, db.conflicts, db.syncMeta], async () => {
     await assertWritable();
     if (canonicalJson(await db.conflicts.get(id)) !== canonicalJson(row)) throw new Error('冲突快照已变化，请重新核对');
+    if (kind === 'order') {
+      const remoteOrder = { ...projectDeclaredFields('order', parsed), id: row.recordId } as SalesOrder;
+      const localLines = await db.lines.where('orderId').equals(row.recordId).toArray();
+      if (remoteOrder.lineIds !== undefined) {
+        if (!compareLineSetAndTotal(remoteOrder, localLines, remoteOrder.lineIds, remoteOrder.totalFen)) {
+          throw new Error('云端订单明细清单与本机明细不一致；请先同步完整明细后重试采用');
+        }
+      } else if (!Number.isFinite(remoteOrder.totalFen) ||
+        localLines.some((line) => line.orderId !== row.recordId || !Number.isFinite(line.qtyBase) || line.qtyBase <= 0 ||
+          !Number.isFinite(line.amountFen) || line.amountFen < 0) ||
+        localLines.reduce((sum, line) => sum + line.amountFen, 0) !== remoteOrder.totalFen) {
+        throw new Error('云端旧版订单总额与本机明细不一致；请先核对明细后重试采用');
+      }
+    }
     if (kind === 'setting') {
       const value = parsed.value;
       if (typeof value !== 'string') throw new Error('云端设置值不合法，没有采用');
@@ -2770,6 +2847,22 @@ export function initialSyncPending(): boolean {
   return !lastSyncAt() || localStorage.getItem(LS.initialPending) === '1' || Boolean(localStorage.getItem(LS.lastReplayCursor));
 }
 
+async function countIncompleteManifestOrders(): Promise<number> {
+  const orders = await db.orders.toArray();
+  const manifested = orders.filter((order) => Array.isArray(order.lineIds));
+  if (manifested.length === 0) return 0;
+  const lines = await db.lines.where('orderId').anyOf(manifested.map((order) => order.id)).toArray();
+  const byOrder = new Map<string, SaleLine[]>();
+  for (const line of lines) {
+    if (!line) continue;
+    const group = byOrder.get(line.orderId) ?? [];
+    group.push(line);
+    byOrder.set(line.orderId, group);
+  }
+  return manifested.filter((order) =>
+    !compareLineSetAndTotal(order, byOrder.get(order.id) ?? [], order.lineIds, order.totalFen)).length;
+}
+
 export async function syncNow(
   cfg: SyncConfig,
   onPull?: (pulled: number) => void
@@ -2792,10 +2885,14 @@ export async function syncNow(
   const pushed = reconciled ?? await pushOutbox(cfg, deviceId);
   const { pulled, pulledOrders, impact, hasMore: capped } = await pull(cfg, start.cursor, start.cleared, onPull);
   const deferredLines = await db.remotePendingLines.count();
-  const hasMore = capped || deferredLines > 0;
+  const incompleteOrders = await countIncompleteManifestOrders();
+  const hasMore = capped || deferredLines > 0 || incompleteOrders > 0;
   const waitingPrefix = '明细等待主单同步';
-  if (deferredLines > 0) replaceWarnByPrefix(waitingPrefix, `${waitingPrefix}：${deferredLines} 条，后续同步会继续补查`);
+  if (deferredLines > 0) replaceWarnByPrefix(waitingPrefix, `${waitingPrefix}：${deferredLines} 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对`);
   else clearWarnByPrefix(waitingPrefix);
+  const incompletePrefix = '订单明细不完整';
+  if (incompleteOrders > 0) replaceWarnByPrefix(incompletePrefix, `${incompletePrefix}：${incompleteOrders} 单的清单/金额与本机明细不符；首次同步保持未完成，请检查云端分页或该订单`);
+  else clearWarnByPrefix(incompletePrefix);
   await writeRunMarkers(lease, () => {
     if (initialSyncPending()) {
       if (hasMore) localStorage.setItem(LS.initialPending, '1');

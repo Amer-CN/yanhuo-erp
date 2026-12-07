@@ -2,7 +2,7 @@
 import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppDB, db, SCHEMA_VERSION } from '../src/db/db';
-import { initialSyncPending, syncNow, type Kind } from '../src/db/sync';
+import { adoptRemoteConflict, initialSyncPending, syncNow, type Kind } from '../src/db/sync';
 import { localDate } from '../src/db/util';
 import { makeLine, makeOrder, resetDb, T0 } from './helpers';
 
@@ -25,6 +25,7 @@ let lookups: URL[];
 let lookupFailure: string | null;
 let lookupMissingColumn: boolean;
 let onLookup: (() => Promise<void>) | undefined;
+let onPost: (() => Promise<void>) | undefined;
 
 function remote(kind: Kind, id: string, data: object, updated = BASE, deleted = false): CloudRow {
   return { id: `${kind}:${id}`, record_id: id, kind, data: { ...data }, updated_at: updated,
@@ -101,6 +102,7 @@ beforeEach(async () => {
   lookupFailure = null;
   lookupMissingColumn = false;
   onLookup = undefined;
+  onPost = undefined;
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, String(value)),
@@ -113,7 +115,7 @@ beforeEach(async () => {
     const headers = new Headers(init?.headers);
     expect(url.origin).toBe(CFG.url);
     expect(headers.get('x-ledger-key')).toBe(CFG.ledgerKey);
-    if (init?.method === 'POST') return new Response(null, { status: 201 });
+    if (init?.method === 'POST') { await onPost?.(); return new Response(null, { status: 201 }); }
     requests.push(url);
     if (url.searchParams.get('kind') === 'eq.order') {
       lookups.push(url);
@@ -135,6 +137,114 @@ afterEach(async () => {
 });
 
 describe('跨页父子与持久待决', () => {
+  it('冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据', async () => {
+    const localOrder = { ...makeOrder('conflict-order', 500), lineIds: ['local-line'] };
+    const localLine = makeLine('local-line', 'conflict-order', 'p1', 1, 500);
+    await db.orders.put(localOrder);
+    await db.lines.put(localLine);
+    await db.outbox.put({ id: 'order:conflict-order', kind: 'order', recordId: 'conflict-order', op: 'upsert', queuedAt: 1, revision: 'local-order' });
+    const conflictId = await db.conflicts.add({
+      at: new Date(BASE).toISOString(), kind: 'order', recordId: 'conflict-order',
+      local: JSON.stringify(localOrder),
+      remote: JSON.stringify({ ...makeOrder('conflict-order', 900), lineIds: ['remote-line'] })
+    });
+
+    await expect(adoptRemoteConflict(conflictId)).rejects.toThrow(/明细|清单|一致/);
+
+    expect(await db.orders.get('conflict-order')).toEqual(localOrder);
+    expect(await db.lines.get('local-line')).toEqual(localLine);
+    expect(await db.outbox.get('order:conflict-order')).toMatchObject({ revision: 'local-order' });
+    expect(await db.conflicts.get(conflictId)).toBeTruthy();
+  });
+
+  it('完整且金额相等的 remote order 可被安全采用', async () => {
+    const localOrder = { ...makeOrder('adoptable', 500), lineIds: ['adopt-line'] };
+    const localLine = makeLine('adopt-line', 'adoptable', 'p1', 1, 500);
+    await db.orders.put(localOrder);
+    await db.lines.put(localLine);
+    const conflictId = await db.conflicts.add({
+      at: new Date(BASE).toISOString(), kind: 'order', recordId: 'adoptable',
+      local: JSON.stringify(localOrder),
+      remote: JSON.stringify({ ...localOrder, operator: 'remote-user' })
+    });
+
+    await adoptRemoteConflict(conflictId);
+
+    expect(await db.orders.get('adoptable')).toMatchObject({ operator: 'remote-user', lineIds: ['adopt-line'], totalFen: 500 });
+    expect(await db.lines.get('adopt-line')).toEqual(localLine);
+    expect(await db.conflicts.get(conflictId)).toBeUndefined();
+  });
+
+  it('待决 drain 保留本机胜出的 line 并原子排队，之后可重推', async () => {
+    cloud = [lineRow('pending-local', 'arriving-parent')];
+    await syncNow(CFG);
+    const localLine = makeLine('pending-local', 'arriving-parent', 'p1', 1, 700, { updatedAt: '2026-11-04T10:00:00Z' });
+    await db.lines.put(localLine);
+    cloud = [remote('order', 'arriving-parent', { ...makeOrder('arriving-parent', 700), lineIds: ['pending-local'] }, BASE + 86_400_000)];
+
+    await syncNow(CFG);
+
+    expect(await db.lines.get('pending-local')).toEqual(localLine);
+    expect(await db.remotePendingLines.get('pending-local')).toBeUndefined();
+    expect(await db.outbox.get('line:pending-local')).toMatchObject({ op: 'upsert' });
+  });
+
+  it('queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone', async () => {
+    const localOrder = { ...makeOrder('delete-parent', 500), lineIds: ['owned-line'] };
+    const localLine = makeLine('owned-line', 'delete-parent', 'p1', 1, 500);
+    await db.orders.put(localOrder);
+    await db.lines.put(localLine);
+    await db.outbox.put({ id: 'order:delete-parent', kind: 'order', recordId: 'delete-parent', op: 'upsert', queuedAt: 1, revision: 'before-post' });
+    onPost = async () => { await db.outbox.put({ id: 'order:delete-parent', kind: 'order', recordId: 'delete-parent', op: 'upsert', queuedAt: 2, revision: 'rewritten-in-flight' }); };
+    cloud = [{ ...remote('line', 'owned-line', {}, BASE + 1, true), kind: 'line', record_updated_at: 0 }];
+
+    await syncNow(CFG);
+
+    expect(await db.lines.get('owned-line')).toEqual(localLine);
+    expect(await db.remotePendingLines.get('owned-line')).toMatchObject({ orderId: 'delete-parent', row: { deleted: true } });
+    expect(await db.outbox.get('order:delete-parent')).toMatchObject({ revision: 'rewritten-in-flight' });
+  });
+
+  it('本机胜出 line 的 outbox 失败时父页与待决状态一同回滚', async () => {
+    cloud = [lineRow('rollback-local', 'rollback-parent')];
+    await syncNow(CFG);
+    const localLine = makeLine('rollback-local', 'rollback-parent', 'p1', 1, 700, { updatedAt: '2026-11-04T10:00:00Z' });
+    await db.lines.put(localLine);
+    cloud = [remote('order', 'rollback-parent', { ...makeOrder('rollback-parent', 700), lineIds: ['rollback-local'] }, BASE + 86_400_000)];
+    vi.spyOn(db.outbox, 'bulkPut').mockRejectedValueOnce(new Error('injected enqueue failure'));
+
+    await expect(syncNow(CFG)).rejects.toThrow('injected enqueue failure');
+
+    expect(await db.orders.get('rollback-parent')).toBeUndefined();
+    expect(await db.lines.get('rollback-local')).toEqual(localLine);
+    expect(await db.remotePendingLines.get('rollback-local')).toBeTruthy();
+    expect(await db.outbox.get('line:rollback-local')).toBeUndefined();
+  });
+
+  it('外来 line 不得并入本机订单 manifest，且留存待决证据', async () => {
+    const localOrder = { ...makeOrder('queued-parent', 500), lineIds: ['owned-line'] };
+    const ownedLine = makeLine('owned-line', 'queued-parent', 'p1', 1, 500);
+    await db.orders.put(localOrder);
+    await db.lines.put(ownedLine);
+    await db.outbox.put({ id: 'order:queued-parent', kind: 'order', recordId: 'queued-parent', op: 'upsert', queuedAt: 1, revision: 'local-order' });
+    onPost = async () => { await db.outbox.put({ id: 'order:queued-parent', kind: 'order', recordId: 'queued-parent', op: 'upsert', queuedAt: 2, revision: 'in-flight-local-order' }); };
+    cloud = [lineRow('foreign-line', 'queued-parent', BASE + 1)];
+
+    const result = await syncNow(CFG);
+
+    expect(await db.orders.get('queued-parent')).toEqual(localOrder);
+    expect(await db.lines.where('orderId').equals('queued-parent').toArray()).toEqual([ownedLine]);
+    expect(await db.remotePendingLines.get('foreign-line')).toMatchObject({ orderId: 'queued-parent' });
+    expect(await db.outbox.get('order:queued-parent')).toMatchObject({ revision: 'in-flight-local-order' });
+    expect(result).toMatchObject({ deferredLines: 1, hasMore: true });
+    onPost = undefined;
+    await db.outbox.delete('order:queued-parent');
+    cloud = [remote('order', 'queued-parent', { ...localOrder, totalFen: 1000, lineIds: ['owned-line', 'foreign-line'], updatedAt: '2026-11-05T10:00:00Z' }, BASE + 2)];
+    await syncNow(CFG);
+    expect(await db.lines.get('foreign-line')).toMatchObject({ orderId: 'queued-parent', amountFen: 500 });
+    expect(await db.remotePendingLines.get('foreign-line')).toBeUndefined();
+  });
+
   it('501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整', async () => {
     cloud = [lineRow('early', 'later'), ...fillers(499), orderRow('later')];
     const first = await syncNow(CFG);
@@ -146,6 +256,23 @@ describe('跨页父子与持久待决', () => {
     expect(await db.lines.where('orderId').equals('later').count()).toBe(1);
     expect(second).toMatchObject({ deferredLines: 0, hasMore: false });
     expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('header manifest 缺子行时报告 initial pending 与 hasMore', async () => {
+    cloud = [remote('order', 'incomplete', { ...makeOrder('incomplete', 500), lineIds: ['expected-line'] })];
+
+    const result = await syncNow(CFG);
+
+    expect(await db.orders.get('incomplete')).toBeTruthy();
+    expect(await db.lines.get('expected-line')).toBeUndefined();
+    expect(result.hasMore).toBe(true);
+    expect(initialSyncPending()).toBe(true);
+    expect(store.get('yh-sync-warn')).toContain('明细不完整');
+    cloud.push(lineRow('expected-line', 'incomplete', BASE + 1));
+    const completed = await syncNow(CFG);
+    expect(completed.hasMore).toBe(false);
+    expect(initialSyncPending()).toBe(false);
+    expect(store.get('yh-sync-warn') ?? '').not.toContain('明细不完整');
   });
 
   it('父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待', async () => {
