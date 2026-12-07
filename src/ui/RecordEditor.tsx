@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   Plus,
@@ -129,6 +129,7 @@ export default function RecordEditor({
     totals,
     resetDraft,
     discardDraft,
+    ownsDraft,
     persistDraftNow
   } = useRecordDraft({ mode, products, avgCost, operators, deviceId, sessionId, orderId, initial, resumeDraft });
 
@@ -146,6 +147,12 @@ export default function RecordEditor({
   const [receiptBusy, setReceiptBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
+  const mountedRef = useRef(false);
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const originalRef = useRef<RecordDraft | null>(mode === 'edit' && initial ? initial : null);
   /** 自动开层 / 入场锁的计时器：卸载要清，否则会打到已卸载的组件上 */
@@ -238,7 +245,7 @@ export default function RecordEditor({
 
   const submit = async (andNext: boolean) => {
     const effectiveNext = mode !== 'edit' && andNext;
-    if (busy || swallowSubmitRef.current || saveBlockedReason) return;
+    if (submittingRef.current || busy || swallowSubmitRef.current || saveBlockedReason) return;
     if (
       !validate(() => {
         onDone('先加一个商品', 'error');
@@ -246,6 +253,7 @@ export default function RecordEditor({
       })
     )
       return;
+    submittingRef.current = true;
     setBusy(true);
     try {
       writeLastPay(draft.payMethod);
@@ -253,6 +261,10 @@ export default function RecordEditor({
       if (mode === 'edit' && orderId) order = await updateRecord(orderId, buildInput());
       else if (mode === 'patch' && sessionId) order = await addPatchedRecord({ ...buildInput(), sessionId });
       else order = await saveRecord(buildInput());
+
+      // The durable write still counts after leaving. Only its originating live
+      // editor may clear a draft or publish callbacks that can close an editor.
+      if (!mountedRef.current || !ownsDraft()) return;
 
       const original = originalRef.current;
       const undo =
@@ -306,6 +318,7 @@ export default function RecordEditor({
       }
       onSaved(order, effectiveNext, undo);
     } catch (e) {
+      if (!mountedRef.current || !ownsDraft()) return;
       const msg =
         e instanceof RecordError
           ? e.message
@@ -314,7 +327,8 @@ export default function RecordEditor({
             : String(e);
       onDone(`没记上：${msg}`, 'error');
     } finally {
-      setBusy(false);
+      submittingRef.current = false;
+      if (mountedRef.current && ownsDraft()) setBusy(false);
     }
   };
 

@@ -134,11 +134,11 @@ export default function App() {
     if (openSession || !data) return null;
     const today = localDate();
     const closed = data.sessions
-      .filter((s) => s.status === 'closed' && s.closedAt && isoToLocalDate(s.closedAt) === today)
+      .filter((s) => s.deviceId === deviceId && s.status === 'closed' && s.closedAt && isoToLocalDate(s.closedAt) === today)
       .sort((a, b) => ((a.closedAt ?? '') < (b.closedAt ?? '') ? 1 : -1));
     const s = closed[0];
     return s ? { session: s, summary: s.summary ?? emptySessionSummary() } : null;
-  }, [data, openSession]);
+  }, [data, openSession, deviceId]);
 
   const editorInitial = useMemo<RecordDraft | undefined>(() => {
     if (!editingOrder || !data) return undefined;
@@ -278,7 +278,7 @@ export default function App() {
       },
       /*
        * P5：撤销最近一场结账。db 层的 reopenSession 只认「下一场开始前可撤」
-       * （repo.ts:683 会抛 NEXT_SESSION_STARTED），跨设备/补记等边界都在它那里兜着，
+       * （会抛 NEXT_SESSION_STARTED）；这里的 lastClosed 已限定为本机今天结账的场次，
        * 这里**不重复判断、也不吞错**：失败就把原始原因原样弹出来，用户才知道
        * 到底是「下一场已经开始了」还是数据已经不在本机。
        */

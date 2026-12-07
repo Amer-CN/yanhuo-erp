@@ -75,6 +75,7 @@ export default function PurchasePage({
   const hintTimer = useRef<number | undefined>(undefined);
   // 写库中禁止再点：同一批货录两遍会直接改写 FIFO 成本
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [delConfirmError, setDelConfirmError] = useState('');
   const [deleting, setDeleting] = useState(false);
 
@@ -147,7 +148,7 @@ export default function PurchasePage({
   };
 
   const save = async () => {
-    if (saving) return;
+    if (savingRef.current || saving) return;
     const next: typeof errors = {};
     if (!product) next.product = '先选一个商品';
     if (qtyBase <= 0) next.qty = '数量要大于 0';
@@ -162,6 +163,7 @@ export default function PurchasePage({
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
+    savingRef.current = true;
     setSaving(true);
     try {
       await createBatch(
@@ -183,6 +185,7 @@ export default function PurchasePage({
       // 没存上必须说清楚：否则用户以为录过了，第二遍会改写 FIFO 成本
       onDone(`没存上：${e instanceof Error ? e.message : '未知错误'}`, 'error');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };

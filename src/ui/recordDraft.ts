@@ -96,6 +96,28 @@ export function draftKey(mode: DraftMode, orderId?: string, sessionId?: string):
   return `${DRAFT_KEY}:new`;
 }
 
+// Ownership is realm-local: a refreshed page cannot retain an old submit continuation.
+const draftOwners = new Map<string, symbol>();
+
+export function claimDraftOwner(key: string, owner: symbol = Symbol('record draft')): symbol {
+  draftOwners.set(key, owner);
+  return owner;
+}
+
+export function isDraftOwner(key: string, owner: symbol): boolean {
+  return draftOwners.get(key) === owner;
+}
+
+export function releaseDraftOwner(key: string, owner: symbol): void {
+  if (isDraftOwner(key, owner)) draftOwners.delete(key);
+}
+
+export function clearDraftForOwner(key: string, owner: symbol): boolean {
+  if (!isDraftOwner(key, owner)) return false;
+  clearDraft(key);
+  return true;
+}
+
 function legacyKeyFor(key: string): string | null {
   return key === `${DRAFT_KEY}:new` ? DRAFT_KEY : null;
 }
