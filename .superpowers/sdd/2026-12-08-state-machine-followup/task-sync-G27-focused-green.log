@@ -1,0 +1,115 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 远端版本键必须包含 lineIds，即使写入与业务毫秒相同也分成不同快照组 31ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > saveRecord 的 POST 等待响应时 deleteRecord 同 id：删除仍 pending，下一轮发墓碑 167ms
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone 220ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 同一毫秒连续两次 updateRecord：旧确认不清最新 upsert，下一轮发送最新金额 60ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 同毫秒 upsert → delete → upsert：op 与 queuedAt 相同仍保留最后一次恢复 42ms
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=false preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":false,"missingUpsertReachable":false,"deleteWasQueued":false,"finalDeletedPayload":false}
+
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 失败 POST 保留当前版本及业务数据，下一轮成功后才清除 61ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 旧行没有 revision 且未被替换：成功后正常清除 27ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 旧无 revision upsert 被同毫秒新 revision upsert 替代：旧确认不能清新行 62ms
+ ✓ tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=false preserves the actual business intent 359ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 真实 syncNow 改成 20元/2件后撤销为 10元/1件，删除新明细并用新业务版本回推 357ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 两端均无 revision 但 queuedAt 已变：旧确认保留替换行 45ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 两端均无 revision 但 op 已变：旧确认保留替换行 52ms
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=true preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":true,"missingUpsertReachable":true,"deleteWasQueued":true,"finalDeletedPayload":true}
+
+ ✓ tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=true preserves the actual business intent 278ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > DB close/reopen 后新 revision 仍存活，迟到的旧确认不能清掉它 52ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 另一路已清走当前行时，迟到的成功响应仍可完成 15ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > outbox 与业务快照共用只读事务，等待 HTTP 时事务已经结束 27ms
+ ✓ tests/sync-ack.test.ts > 入站应用的 pending 事务边界 > 排队等待应用事务时提交的业务编辑必须被 pending 过滤，不被更晚远端覆盖 66ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > Toast 后本地再次改动时拒绝撤销并完整保留当前账本 210ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注 132ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 订单在第一页、明细第二页时，累计改动在组完整后可撤销 150ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同时间戳换行清单必须开启新撤销组，撤销只回退到紧邻的前一版 104ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照 84ms
+stderr | tests/remote-order-undo.test.ts > 完整订单远端撤销 > closed 汇总重算失败不回滚或伪报整单撤销失败
+[sync] 订单撤销已完成，但场次汇总重算失败（s1） Error: summary storage failed
+    at Object.hook (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\remote-order-undo.test.ts:236:32)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > closed 汇总重算失败不回滚或伪报整单撤销失败 216ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 撤销 closed 场订单后重算本地场次汇总 77ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 旧明细墓碑早一轮到达，重开数据库后仍恢复首次变更前的完整订单 93ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 后续远端页面替换订单撤销能力后，旧能力拒绝覆盖最新账本
+{"candidate":"sync/G19","staleCapability":true,"staleKeyStillStored":false,"oldRestoreRejected":true,"latestLedgerPreserved":true}
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 本地旧单明细不完整时不能制造可撤销快照 21ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 指纹核验与恢复同事务：应用前已提交的本地编辑不能被撤销覆盖 24ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 后续远端页面替换订单撤销能力后，旧能力拒绝覆盖最新账本 35ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 仅最新20份完整撤销组占容量，不完整记录不挤掉可用快照 147ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > legacy 无 manifest 仍同步明细，但提示仅查看核对且撤销明确拒绝 24ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据 62ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用 98ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推 157ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone 39ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚 57ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据 80ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 58ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：false） 28ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：true） 12ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整 143ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore 23ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待 27ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失 57ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿 43ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表 20ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决 101ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决 44ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余 91ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本 68ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库 12ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复 55ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标 972ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功 49ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成 61ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接 23ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全 758ms
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决 29ms
+
+ Test Files  5 passed (5)
+      Tests  57 passed (57)
+   Start at  03:07:12
+   Duration  15.16s (transform 1.41s, setup 4.66s, collect 9.07s, tests 6.41s, environment 1ms, prepare 3.34s)
+

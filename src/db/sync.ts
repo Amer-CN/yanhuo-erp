@@ -1707,6 +1707,29 @@ function compareRemoteLineVersion(a: RemoteRow, b: RemoteRow): number {
   return business || Number(a.updated_at) - Number(b.updated_at);
 }
 
+/** A newer live row selected to keep the local line must supersede older deferred intent before draining it. */
+async function advancePendingLineForLocalWinner(
+  plan: RemotePlan,
+  rows: RemoteRow[],
+  current: Map<string, unknown>
+): Promise<void> {
+  const plannedLinePuts = plan.puts.get('line');
+  const plannedLineDeletes = plan.deletes.get('line');
+  for (const row of rows) {
+    if (row.kind !== 'line' || row.deleted || plannedLinePuts?.has(row.record_id) ||
+      plannedLineDeletes?.has(row.record_id) || !current.get(`line:${row.record_id}`)) continue;
+    const pending = await db.remotePendingLines.get(row.record_id);
+    if (!pending || compareRemoteLineVersion(row, pending.row) <= 0) continue;
+    const parsed = parseRemoteRecord('line', row.data);
+    if (!parsed) continue;
+    await db.remotePendingLines.put({
+      ...pending,
+      row: { ...row, kind: 'line', data: projectDeclaredFields('line', parsed) },
+      receivedAt: Date.now()
+    });
+  }
+}
+
 /** 父已落库时在同一事务排空待决；本机待推版本始终受 outbox 保护。 */
 async function drainPendingLines(parentIds?: string[]): Promise<number> {
   const waiting = parentIds
@@ -2029,6 +2052,8 @@ async function applyRemoteBatch(
           .map((line) => toSnapshot(line))
           .filter((line): line is Record<string, unknown> => Boolean(line));
       }
+      // Reconcile a newer live line against deferred intent before drainPendingLines can apply an older tombstone.
+      await advancePendingLineForLocalWinner(planned, knownRows, current);
       const appliedCount = await applyPlannedChanges(planned, parentTombstones, opts.drainAll);
       await finalizeRemoteOrderUndo(orderRows.keys(), planned.impact);
       await pruneRemoteOrderUndo();

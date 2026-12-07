@@ -1,0 +1,18 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/outbox.test.ts (7 tests) 62ms
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=false preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":false,"missingUpsertReachable":false,"deleteWasQueued":false,"finalDeletedPayload":false}
+
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=true preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":true,"missingUpsertReachable":true,"deleteWasQueued":true,"finalDeletedPayload":true}
+
+ ✓ tests/sync-missing-upsert.test.ts (2 tests) 135ms
+ ✓ tests/sync-ack.test.ts (12 tests) 355ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  02:50:52
+   Duration  1.77s (transform 276ms, setup 1.12s, collect 92ms, tests 552ms, environment 1ms, prepare 478ms)
+

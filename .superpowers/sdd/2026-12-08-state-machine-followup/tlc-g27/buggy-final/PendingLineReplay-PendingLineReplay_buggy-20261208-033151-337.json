@@ -1,0 +1,17 @@
+{
+  "model": "PendingLineReplay",
+  "config": "PendingLineReplay_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvLocalWinnerPreserved",
+  "matchedViolation": "InvLocalWinnerPreserved",
+  "statesGenerated": 9,
+  "distinctStates": 9,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\tlc-g27\\buggy-final\\PendingLineReplay-PendingLineReplay_buggy-20261208-033151-337.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\tlc-g27\\buggy-final\\PendingLineReplay-PendingLineReplay_buggy-20261208-033151-337.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\tlc-g27\\buggy-final\\PendingLineReplay-PendingLineReplay_buggy-20261208-033151-337.log.stderr.txt"
+}

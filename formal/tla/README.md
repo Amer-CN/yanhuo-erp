@@ -17,6 +17,8 @@ The runner rejects literal constant-FALSE state/action constraints and `CHECK_DE
 
 `*_buggy_coverage.cfg` files omit the deliberately false invariant and are coverage-only exploratory runs, never proofs of that invariant. Buggy invariant configurations should stop at their counterexample. No global deadlock switch or unbounded counter is used. `PatchIds` is finite; batch quantity is finite. Each fixed config's source-refinement status belongs to its task report; an abstract proposal alone is not product verification.
 
+`PendingLineReplay.tla` is a bounded follow-up model for one legal legacy parent without `lineIds`, one local line, a tombstone waiting during a parent upsert, and a later live row with newer transport time but **equal business time**. It distinguishes same-content and different-content local-wins branches and models the page RW transaction separately from post-commit repush. Fixed action coverage and the explicitly named old-behavior mutant are registered in `matrix.json`. The actual source defect was confirmed by the public fake-IDB/http regression, not by the model mutant. This does not prove strict-older business time, crashes, arbitrary parent/line schedules, external protocol behavior or whole-sync safety.
+
 ## Full frozen matrix
 
 ```powershell

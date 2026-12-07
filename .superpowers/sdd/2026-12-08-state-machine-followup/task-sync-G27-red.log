@@ -1,0 +1,45 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ × tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone 85ms
+   → expected undefined to deeply equal { id: 'legacy-line', …(10) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone
+AssertionError: expected undefined to deeply equal { id: 'legacy-line', …(10) }
+
+- Expected: 
+{
+  "amountFen": 100,
+  "discountFen": 0,
+  "id": "legacy-line",
+  "listUnitPriceFen": 100,
+  "orderId": "legacy-order",
+  "productId": "p1",
+  "qty": 1,
+  "qtyBase": 1,
+  "unit": "base",
+  "unitPriceFen": 100,
+  "updatedAt": "2026-11-01T10:00:00.000Z",
+}
+
++ Received: 
+undefined
+
+ ❯ tests/sync-legacy-parent-tombstone.test.ts:127:41
+    125| 
+    126|     expect(await db.orders.get(ORDER_ID)).toMatchObject({ voided: true…
+    127|     expect(await db.lines.get(LINE_ID)).toEqual(line);
+       |                                         ^
+    128|     expect(await db.remotePendingLines.get(LINE_ID)).toBeUndefined();
+    129|     expect(await db.outbox.get(`line:${LINE_ID}`)).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:00:43
+   Duration  1.71s (transform 289ms, setup 433ms, collect 31ms, tests 86ms, environment 0ms, prepare 212ms)
+
