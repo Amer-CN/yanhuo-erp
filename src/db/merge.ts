@@ -199,7 +199,7 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
       const sessionFifo = ledger ? fifoAllocate(ledger[2], ledger[0], ledger[1]) : undefined;
       const derive = (session: Session, current?: Session): Session => {
         if (session.status !== 'closed' || !ledger || !sessionFifo) return session;
-        const summary = sessionReport(session.id, ledger[0], ledger[1], sessionFifo);
+        const summary = { ...session.summary, ...sessionReport(session.id, ledger[0], ledger[1], sessionFifo) };
         if (canonicalJson(summary) === canonicalJson(session.summary)) return session;
         const corrected = { ...session, summary };
         if (current && canonicalJson({ ...corrected, updatedAt: current.updatedAt }) === canonicalJson(current)) return current;
@@ -244,7 +244,7 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
         const fifo = fifoAllocate(allBatches, allOrders, allLines);
         for (const session of closed) {
           if (!affected.has(session.id)) continue;
-          const summary = sessionReport(session.id, allOrders, allLines, fifo);
+          const summary = { ...session.summary, ...sessionReport(session.id, allOrders, allLines, fifo) };
           if (canonicalJson(summary) === canonicalJson(session.summary)) continue;
           await db.sessions.put({ ...session, summary, updatedAt: nowIso() });
           changed.push({ kind: 'session', recordId: session.id });

@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import { db } from '../src/db/db';
 import { exportBackup, importMerge, parseBackup, type BackupFile } from '../src/db/merge';
+import { restoreLocalBackup } from '../src/db/dataRecovery';
 import { EMPTY_DATA } from '../src/db/types';
 import { DEVICE, T0, makeAdjustment, makeBatch, makeLine, makeOrder, makeProduct, makeSession, resetDb } from './helpers';
 
@@ -72,6 +73,24 @@ it.each(['2026-02-30T10:00:00Z', '2026-04-31T10:00:00+08:00', '2026-13-01T10:00:
 
 it.each(['2024-02-29T10:00:00Z', '2026-11-01T10:00:00', '2026-11-01T10:00:00+08:00'])('valid historical timestamp %s is preserved', (closedAt) => {
   expect(parseBackup(raw({ sessions: [makeSession('s', { status: 'closed', closedAt })] })).data.sessions[0].closedAt).toBe(closedAt);
+});
+
+it('finite fractional sortOrder round-trips export, import and direct restore without truncation', async () => {
+  const fractional = makeProduct('fractional', { sortOrder: -0.25 });
+  await db.products.put(fractional);
+  const exported = await exportBackup(DEVICE);
+  const parsed = parseBackup(JSON.stringify(exported));
+  expect(parsed.data.products[0].sortOrder).toBe(-0.25);
+  await resetDb();
+  await importMerge(parsed);
+  expect((await db.products.get('fractional'))?.sortOrder).toBe(-0.25);
+  await restoreLocalBackup(parsed);
+  expect((await db.products.get('fractional'))?.sortOrder).toBe(-0.25);
+});
+
+it('nonfinite and unsafe-magnitude sortOrder reject', () => {
+  expect(() => parseBackup(raw({ products: [makeProduct('infinite', { sortOrder: Infinity })] }))).toThrow(/sortOrder/);
+  expect(() => parseBackup(raw({ products: [makeProduct('unsafe', { sortOrder: Number.MAX_SAFE_INTEGER + 1 })] }))).toThrow(/sortOrder/);
 });
 
 it('safe integer boundaries and omitted legacy display qty survive without filling fields', () => {

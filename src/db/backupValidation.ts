@@ -1,4 +1,17 @@
-import type { AppData } from './types';
+export interface ValidatedBackupShape {
+  app: 'yanhuo-erp';
+  data: {
+    products: unknown[];
+    orders: unknown[];
+    batches?: unknown[];
+    lines?: unknown[];
+    adjustments?: unknown[];
+    sessions?: unknown[];
+    settings?: unknown[];
+    [extraField: string]: unknown;
+  };
+  [extraField: string]: unknown;
+}
 
 const TABLES = ['products', 'batches', 'orders', 'lines', 'adjustments', 'sessions', 'settings'] as const;
 type TableName = (typeof TABLES)[number];
@@ -74,7 +87,10 @@ function validateRows(data: Row, table: TableName): void {
     switch (table) {
       case 'products':
         str('name'); str('category'); str('unitBase');
-        ints(['boxQty', 'priceList', 'sortOrder']);
+        ints(['boxQty', 'priceList']);
+        if (typeof row.sortOrder !== 'number' || !Number.isFinite(row.sortOrder) || Math.abs(row.sortOrder) > Number.MAX_SAFE_INTEGER) {
+          fail(table, id, 'sortOrder', '必须是有限且范围安全的数字');
+        }
         bool('negotiable'); bool('archived'); bool('sample', true);
         date('createdAt'); date('updatedAt');
         break;
@@ -136,7 +152,7 @@ function validateRows(data: Row, table: TableName): void {
 }
 
 /** Pure whole-file gate: validate every included collection, preserving the original rows and extra fields. */
-export function validateBackup(input: unknown): asserts input is { app: string; data: AppData } {
+export function validateBackup(input: unknown): void {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('backup', '', 'root', '必须是对象');
   const backup = input as Row;
   if (backup.app !== 'yanhuo-erp') fail('backup', '', 'app', '不受支持');

@@ -42,10 +42,14 @@ describe('importMerge', () => {
     await db.lines.put(makeLine('later-line', 'later', 'p1', 1, 1000));
     await closeSession('s1', '我');
     expect((await db.sessions.get('s1'))?.summary?.costFen).toBe(100);
+    const closed = (await db.sessions.get('s1'))!;
+    const extendedSummary = { ...closed.summary!, futureAudit: { retained: true, source: 'local' } };
+    await db.sessions.put({ ...closed, summary: extendedSummary });
     await db.outbox.clear();
     const incoming = makeBackup({ orders: [makeOrder('early', 500, 's2')], lines: [makeLine('early-line', 'early', 'p1', 1, 500)] });
     await importMerge(parseBackup(JSON.stringify(incoming)));
     expect((await db.sessions.get('s1'))?.summary?.costFen).toBe(300);
+    expect((await db.sessions.get('s1'))?.summary).toMatchObject({ futureAudit: { retained: true, source: 'local' } });
     expect(await db.outbox.get('session:s1')).toMatchObject({ op: 'upsert' });
     const session = await db.sessions.get('s1');
     await db.outbox.clear();
@@ -77,6 +81,30 @@ describe('importMerge', () => {
     await importMerge(incoming);
     expect(await db.sessions.get('s1')).toEqual(derived);
     expect(await db.outbox.count()).toBe(0);
+  });
+
+  it.each([false, true])('closed summary 扩展字段在 session-only 导入保留，已有场次=%s；重复无抖动且不修改输入', async (existing) => {
+    await db.orders.put(makeOrder('local-order', 1000, 's1'));
+    await db.lines.put(makeLine('local-line', 'local-order', 'p1', 1, 1000));
+    if (existing) await db.sessions.put(makeSession('s1'));
+    const staleSummary = { orderCount: 99, lineCount: 99, revenueFen: 999, cashFen: 999, wechatFen: 0,
+      alipayFen: 0, costFen: 999, grossFen: 0, discountFen: 0, giftCostFen: 0, giftQty: 0,
+      futureAudit: { retained: true, nested: ['source', { value: 7 }] } };
+    const parsed = parseBackup(JSON.stringify(makeBackup({ sessions: [makeSession('s1', {
+      status: 'closed', closedAt: T0, summary: staleSummary
+    })] })));
+    const original = structuredClone(parsed);
+    expect(parsed.data.sessions[0].summary).toMatchObject({ futureAudit: staleSummary.futureAudit });
+    await importMerge(parsed);
+    const derived = (await db.sessions.get('s1'))!;
+    expect(derived.summary).toMatchObject({ orderCount: 1, revenueFen: 1000, costFen: 0, futureAudit: staleSummary.futureAudit });
+    expect(parsed).toEqual(original);
+    await db.outbox.clear();
+    const result = await importMerge(parsed);
+    expect(result).toMatchObject({ sessionsAdded: 0, sessionsUpdated: 0 });
+    expect(await db.sessions.get('s1')).toEqual(derived);
+    expect(await db.outbox.count()).toBe(0);
+    expect(parsed).toEqual(original);
   });
 
   it('合并新订单与行入队失败时回滚并集和派生快照', async () => {

@@ -43,6 +43,12 @@ $env:Path = 'C:\Users\Admin\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\n
 
 Per the direct lead instruction, full pnpm test/build are reserved for the final combined run. Focused suites and a previous successful typecheck do not substitute for that gate. `git diff --check` found no whitespace errors (shared unrelated CRLF warnings were visible).
 
+## Review fix round 1 (review `task-4c-review.md`)
+
+Addressed Important I1 and Minor M1, plus adjacent writer compatibility confirmed with Task5b/lead. TDD RED for I1: `vitest run tests/merge.test.ts -t '扩展字段|追加早单'` produced **3 failures / 26 skipped**, concretely losing nested `summary.futureAudit` for (a) append-induced affected closed-session recomputation and (b) session-only imports with either an absent prior session or a present local session. Fixed both merge.ts recomputation paths by shallow-preserving winning/current summary extras and spreading the authoritative `sessionReport` fields last. Canonical comparison uses the combined object; regression confirms nested properties survive, parsed input remains unchanged, and repeat import creates no updatedAt/session/outbox churn. Focused GREEN: 3 files / 82 tests passed (merge, validation, recovery), after narrowing the validator function to return `void` so it does not claim a false TypeScript type refinement. `ValidatedBackupShape` documents the actual raw structure separately: products/orders required, known optional collections optional, row payloads unknown at the type level.
+
+Adjacent Task5b compatibility evidence exposed fractional Product.sortOrder as intentionally lawful. Added a regression which initially failed because a finite `-0.25` was rejected as non-integer; validator now accepts finite sortOrder within safe magnitude without truncation, while still rejecting Infinity and values beyond `Number.MAX_SAFE_INTEGER`. New test exercises actual export → JSON parse → import → direct restore round-trip and verifies `-0.25` each time. This changes only backup acceptance to match the persisted writer contract; money and quantity domains remain safe integers.
+
 ## Preservation and compatibility evidence
 
 - Actual JSON `1e999` is explicitly verified to parse to Infinity before asserting products.priceList, batches.unitCostFen and lines.amountFen refusals. Unsafe integer rejection, exact positive/negative safe boundaries, signed prices/adjustments, malformed collections/rows, malformed summary/strings and strict invalid dates are exercised.
