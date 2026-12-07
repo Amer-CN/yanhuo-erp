@@ -137,6 +137,25 @@ export interface ProductInput {
   sortOrder?: number;
 }
 
+// Reject poison inputs before normalization: finite negative values still use the existing clamp.
+function normalizedNumber(value: number, normalize: (value: number) => number, code: RecordErrorCode): number {
+  if (!Number.isFinite(value)) throw new RecordError(code, '数值要填个有限数字');
+  return safeInteger(normalize(value), code);
+}
+
+function safeInteger(value: number, code: RecordErrorCode = 'INVALID_AMOUNT'): number {
+  if (!Number.isSafeInteger(value)) throw new RecordError(code, '数值超出安全计算范围，请核对后重试');
+  return value;
+}
+
+function sortPosition(value: number): number {
+  // Sorting positions are not money/counts: fractional positions remain valid.
+  if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+    throw new RecordError('INVALID_QTY', '排序数值超出安全范围');
+  }
+  return value;
+}
+
 export async function createProduct(input: ProductInput): Promise<Product> {
   const t = nowIso();
   const p: Product = {
@@ -144,11 +163,11 @@ export async function createProduct(input: ProductInput): Promise<Product> {
     name: input.name.trim(),
     category: input.category,
     unitBase: input.unitBase.trim() || '个',
-    boxQty: Math.max(0, Math.floor(input.boxQty)),
-    priceList: Math.max(0, Math.round(input.priceList)),
+    boxQty: normalizedNumber(input.boxQty, (n) => Math.max(0, Math.floor(n)), 'INVALID_QTY'),
+    priceList: normalizedNumber(input.priceList, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT'),
     negotiable: input.negotiable,
     archived: false,
-    sortOrder: input.sortOrder ?? Date.now(),
+    sortOrder: sortPosition(input.sortOrder ?? Date.now()),
     createdAt: t,
     updatedAt: t
   };
@@ -173,8 +192,9 @@ export async function updateProduct(id: string, patch: Partial<ProductInput> & {
   if (touched) next.sample = false;
   if (patch.name !== undefined) next.name = patch.name.trim();
   if (patch.unitBase !== undefined) next.unitBase = patch.unitBase.trim() || '个';
-  if (patch.boxQty !== undefined) next.boxQty = Math.max(0, Math.floor(patch.boxQty));
-  if (patch.priceList !== undefined) next.priceList = Math.max(0, Math.round(patch.priceList));
+  if (patch.boxQty !== undefined) next.boxQty = normalizedNumber(patch.boxQty, (n) => Math.max(0, Math.floor(n)), 'INVALID_QTY');
+  if (patch.priceList !== undefined) next.priceList = normalizedNumber(patch.priceList, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT');
+  if (patch.sortOrder !== undefined) next.sortOrder = sortPosition(patch.sortOrder);
   await writeWithOutbox(
     [db.products],
     async () => {
@@ -235,7 +255,7 @@ async function writeBatch(
   // 进货页本身已有 qtyBase <= 0 的前置校验，这里防的是「同步 / 合并 / 脚本」这条旁路：
   // NaN 或负数批次会污染 inventoryMap 的库存累加、fifoAllocate 的兜底均价与已结账快照成本。
   const qty = origin === 'opening' ? input.qtyBase : Math.floor(input.qtyBase);
-  if (!Number.isFinite(qty) || qty <= 0 || (origin === 'opening' && !Number.isSafeInteger(qty))) {
+  if (!Number.isSafeInteger(qty) || qty <= 0) {
     throw new RecordError('INVALID_QTY', '数量要大于 0');
   }
   // 进价不合法（NaN / 无穷 / 负数）同样会污染成本；RecordErrorCode 是既有白名单枚举，
@@ -244,7 +264,8 @@ async function writeBatch(
     throw new RecordError('INVALID_AMOUNT', '进价要填个数字，且不能是负数');
   }
   // 合法值才取整（保留原来 Math.max(0, …) 的取值口径）
-  const unitCostFen = Math.max(0, Math.round(input.unitCostFen));
+  const unitCostFen = safeInteger(Math.max(0, Math.round(input.unitCostFen)));
+  safeInteger(qty * unitCostFen);
   const createdAt = nowIso();
   const b: Batch = {
     id: uuid(),
@@ -461,7 +482,22 @@ function summarize(
   lines: SaleLine[],
   batches: Batch[]
 ): SessionSummary {
-  return sessionReport(sessionId, orders, lines, fifoAllocate(batches, orders, lines));
+  return safeSummary(sessionReport(sessionId, orders, lines, fifoAllocate(batches, orders, lines)));
+}
+
+// Validate only at persistence boundaries; render-time calculations retain their existing behavior.
+function safeSummary<T extends SessionSummary>(summary: T): T {
+  for (const value of Object.values(summary)) safeInteger(value);
+  return summary;
+}
+
+function orderTotal(lines: SaleLine[]): number {
+  return lines.reduce((total, line) => safeInteger(total + line.amountFen), 0);
+}
+
+function patchCount(session: Session, delta: number): number {
+  const current = safeInteger(session.patchedCount ?? 0, 'INVALID_QTY');
+  return safeInteger(Math.max(0, current + delta), 'INVALID_QTY');
 }
 
 /* ------------------------------------------------------------------ 单据 */
@@ -470,7 +506,7 @@ export interface RecordLineInput {
   productId: string;
   qtyBase: number;
   unit: 'box' | 'base';
-  qty: number;
+  qty?: number;
   listUnitPriceFen: number;
   /** 展示用；以 amountFen 为准，repo 内会重算 */
   unitPriceFen: number;
@@ -492,29 +528,34 @@ function buildLines(orderId: string, input: RecordLineInput[], updatedAt: string
   if (input.length === 0) throw new RecordError('EMPTY_LINES', '先加一个商品');
   return input.map((l) => {
     const qtyBase = Math.round(l.qtyBase);
-    if (!Number.isFinite(qtyBase) || qtyBase <= 0) {
+    if (!Number.isSafeInteger(qtyBase) || qtyBase <= 0) {
       throw new RecordError('INVALID_QTY', '数量要大于 0');
     }
     if (!Number.isFinite(l.amountFen) || l.amountFen < 0) {
       throw new RecordError('INVALID_AMOUNT', '成交金额填个数字');
     }
+    const roundedAmount = safeInteger(Math.round(l.amountFen));
+    const listUnitPriceFen = normalizedNumber(l.listUnitPriceFen, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT');
+    // Only absence falls back. Present nonfinite/unsafe values must not be hidden by the fallback.
+    const displayQty = l.qty === undefined ? qtyBase : normalizedNumber(l.qty, Math.round, 'INVALID_QTY');
+    const qty = l.qty === undefined || l.qty <= 0 ? qtyBase : displayQty;
     const gift = Boolean(l.gift);
     if (!gift && Math.round(l.amountFen) === 0) {
       throw new RecordError('ZERO_AMOUNT_NOT_GIFT', '0 元，是赠品吗？');
     }
-    const amountFen = gift ? 0 : Math.round(l.amountFen);
-    const listAmount = Math.max(0, Math.round(l.listUnitPriceFen)) * qtyBase;
+    const amountFen = gift ? 0 : roundedAmount;
+    const listAmount = safeInteger(listUnitPriceFen * qtyBase);
     return {
       id: uuid(),
       orderId,
       productId: l.productId,
       qtyBase,
       unit: l.unit,
-      qty: Number.isFinite(l.qty) && l.qty > 0 ? Math.round(l.qty) : qtyBase,
-      listUnitPriceFen: Math.max(0, Math.round(l.listUnitPriceFen)),
-      unitPriceFen: gift ? 0 : Math.round(amountFen / qtyBase),
+      qty,
+      listUnitPriceFen,
+      unitPriceFen: gift ? 0 : safeInteger(Math.round(amountFen / qtyBase)),
       amountFen,
-      discountFen: gift ? 0 : Math.max(0, listAmount - amountFen),
+      discountFen: gift ? 0 : safeInteger(Math.max(0, listAmount - amountFen)),
       updatedAt,
       ...(gift ? { gift: true as const } : {})
     };
@@ -540,7 +581,7 @@ function buildOrder(args: BuildOrderArgs): SalesOrder {
     operator: args.operator,
     createdAt: args.createdAt,
     payMethod: args.payMethod,
-    totalFen: args.lines.reduce((s, l) => s + l.amountFen, 0),
+    totalFen: orderTotal(args.lines),
     sessionId: args.sessionId,
     note: args.note?.trim() || undefined,
     updatedAt: args.createdAt,
@@ -550,6 +591,10 @@ function buildOrder(args: BuildOrderArgs): SalesOrder {
 
 /** 保存一单：事务内写 order + lines；自动挂到本机 open 场次 */
 export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
+  const orderId = uuid();
+  const at = nowIso();
+  const lines = buildLines(orderId, input.lines, at);
+  orderTotal(lines); // Pure validation must precede ensureOpenSession's independent write.
   const session = input.sessionId
     ? await getSession(input.sessionId)
     : await ensureOpenSession(input.deviceId, input.operator);
@@ -558,9 +603,6 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
     throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
   }
 
-  const orderId = uuid();
-  const at = nowIso();
-  const lines = buildLines(orderId, input.lines, at);
   const order = buildOrder({
     orderId,
     deviceId: input.deviceId,
@@ -597,7 +639,7 @@ export async function updateRecord(id: string, input: RecordInput): Promise<Sale
   const items: OutboxItem[] = [];
   const at = nowIso();
   const lines = buildLines(id, input.lines, at);
-  const totalFen = lines.reduce((s, l) => s + l.amountFen, 0);
+  const totalFen = orderTotal(lines);
   await writeWithOutbox(
     [db.sessions, db.orders, db.lines],
     async () => {
@@ -675,7 +717,7 @@ export async function undoPatchedRecord(id: string): Promise<void> {
         ledger.lines.filter((l) => l.orderId !== id), ledger.batches);
       await db.lines.where('orderId').equals(id).delete();
       await db.orders.delete(id);
-      await db.sessions.put({ ...session, patchedCount: Math.max(0, (session.patchedCount ?? 0) - 1),
+      await db.sessions.put({ ...session, patchedCount: patchCount(session, -1),
         summary, updatedAt: nowIso() });
       items.push({ kind: 'order', recordId: id, op: 'delete' },
         ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
@@ -751,7 +793,7 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
       const nextOrders = [...ledger.orders, order];
       const nextLines = [...ledger.lines, ...lines];
       const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-      const nextSession: Session = { ...session, patchedCount: (session.patchedCount ?? 0) + 1, summary, updatedAt: createdAt };
+      const nextSession: Session = { ...session, patchedCount: patchCount(session, 1), summary, updatedAt: createdAt };
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
       await db.sessions.put(nextSession);
@@ -808,7 +850,7 @@ async function writeClosedSummaries(sessionIds: string[]): Promise<number> {
     const fifo = fifoAllocate(batches, orders, lines);
     // Re-compare within the same readwrite transaction; unchanged rows do not touch updatedAt/outbox.
     const changed = targets.flatMap((session) => {
-      const summary = sessionReport(session.id, orders, lines, fifo);
+      const summary = safeSummary(sessionReport(session.id, orders, lines, fifo));
       return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
     });
     if (changed.length === 0) return;
@@ -1007,7 +1049,7 @@ export async function migrateSessions(): Promise<number> {
   });
   // 例外：迁移在启动路径上，只重放一次 FIFO 供逐场复用；改用 summarize 会变成 N 次全量重放。
   const fifo = fifoAllocate(batches, migratedOrders, allLines);
-  for (const s of sessions) s.summary = sessionReport(s.id, migratedOrders, allLines, fifo);
+  for (const s of sessions) s.summary = safeSummary(sessionReport(s.id, migratedOrders, allLines, fifo));
 
   await writeWithOutbox(
     [db.sessions, db.orders, db.settings],
