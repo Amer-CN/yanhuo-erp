@@ -41,6 +41,7 @@ React 18 + TypeScript + Vite；Dexie（IndexedDB）；GlassKit 1.40 + lucide-rea
 5. 测试脚本默认 `localStorage['yh-sync-disabled']='1'`，别让测试数据写真实账本。
 6. 重构/改结构前先读[异味基线](docs/代码异味基线-20261110.md)的「已消除」「已关闭」两节——**不得重复报告或重复重构**；基线回写由本轮集成者负责，遵守各代理文件白名单。
 7. 恢复/撤销合并只恢复本机、清旧队列并持久暂停；重连先只读预览、逐订单组选择，不清整个云账本，不整库标脏。云端缺少所需 RPC 能力时拒绝危险操作并保留本机数据；清云结果未知必须重试同一 operationId。
+8. 形式化验收只通过 `formal/tla/run.ps1` 并要求实际成功/失败动作覆盖；交付 runner 改动须运行 `formal/tla/tests/test-runner.ps1`。曾有 `CHECK_DEADLOCK FALSE` 令未完成补记流程只探索两状态即报 exhaustive success，以及 `ACTION_CONSTRAINT FALSE` 禁用全部动作；runner 现对这些配置预检拒绝。状态数、恒定 FALSE 的错误标记和单独绿色日志不能代替模型保真审查。
 
 ## 当前状态
 

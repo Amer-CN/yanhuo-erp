@@ -11,12 +11,21 @@ param(
   [string[]]$RequireActions = @()
 )
 $ErrorActionPreference = 'Stop'
-function Fail([string]$Message) { Write-Error $Message; exit 2 }
+function Fail([string]$Message) { [Console]::Error.WriteLine($Message); exit 2 }
 $base = $PSScriptRoot
 $modelFile = Join-Path $base "$Model.tla"
 $configFile = Join-Path $base $Config
 if (!(Test-Path -LiteralPath $modelFile -PathType Leaf)) { Fail "Model not found: $modelFile" }
 if (!(Test-Path -LiteralPath $configFile -PathType Leaf)) { Fail "Config not found: $configFile" }
+# These literal switches previously hid unfinished work or disabled the entire graph.
+# Reject them before launching TLC; action coverage is still required for semantic vacuity.
+$configText = [IO.File]::ReadAllText($configFile) -replace '(?m)\\\*.*$', ''
+if ($configText -match '(?is)\b(?:ACTION_CONSTRAINT|CONSTRAINT)\s*(?:=\s*)?\(*\s*FALSE\b') {
+  Fail 'Invalid acceptance config: a constant FALSE state/action constraint disables exploration.'
+}
+if ($configText -match '(?is)\bCHECK_DEADLOCK\s*(?:=\s*)?FALSE\b') {
+  Fail 'Invalid acceptance config: CHECK_DEADLOCK FALSE hides unfinished operations.'
+}
 if ([string]::IsNullOrWhiteSpace($TlaJar) -or !(Test-Path -LiteralPath $TlaJar -PathType Leaf)) { Fail "TlaJar missing or not found: $TlaJar" }
 if (!(Test-Path -LiteralPath $Java -PathType Leaf) -and $Java -ne 'java') { Fail "Java not found: $Java" }
 $resolvedOut = [IO.Path]::GetFullPath($OutDir)

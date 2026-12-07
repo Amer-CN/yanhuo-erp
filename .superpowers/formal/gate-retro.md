@@ -1,0 +1,13 @@
+# Formal gate rework evidence and regression
+
+Measured from `git -c core.quotepath=false log c90348b..b7145d2 --format='%h %s'` and `git -c core.quotepath=false log c90348b..b7145d2 --format= --name-only --grep='fix'`:17 audit commits at this checkpoint; fix-log hotspots repo.ts4, merge.ts4, merge.test.ts4, sync.ts3 and cursor.test.ts3. These counts describe commit messages/paths, not distinct product defects.
+
+Repeated root causes were model fidelity errors (turning real read/commit phases atomic or disabling failure actions), static/unassigned invariant flags, and inconsistent evidence interpretation. Human review remains necessary for source fidelity. Existing runner already rejects parse/runtime/truncation/wrong-counterexample exits and enforces nonzero named action coverage. New automatic preflight directly prevents two observed switch failures: constant-FALSE ACTION_CONSTRAINT and global CHECK_DEADLOCK FALSE. This is syntax hygiene, not a TLA theorem checker or a proof all false-constraint aliases are detected.
+
+RED: `formal/tla/tests/test-runner.ps1` with new fixture tests against the old runner launched actual TLC on ExhaustedPatch with CHECK_DEADLOCK FALSE; raw0, exhaustive-success, generated3/distinct2 despite unfinished patch. Test failed because preflight exit2 was expected but got0. Evidence: `formal/tla/results/runner-tests-b705f030e02f44579cf7a0929796d873/ExhaustedPatch-DisabledDeadlock-20261207-190340-826.{log,json}`, root jobpwsh-13593ff0f6ba488e exit1.
+
+GREEN: after adding config-text preflight and stable preflight exit2, same script completed16/16 self-tests (jobpwsh-2de45cdf0d5649ba exit0). Both negative configs refused before TLC and no run JSON was written. Existing real disabled-action coverage, deadlock trace, successful finite search, expected buggy invariant and synthetic misleading-output cases remained passing. Evidence directory `formal/tla/results/runner-tests-52f12e3948f545bfbf274d0fad11e36e`.
+
+Repeat with external JDK tools on PATH and TLA_JAVA/TLA_JAR environment variables, as in formal/tla/README.md. New fixtures and script are version-controlled; another checkout can reproduce the rejection without hidden profile settings. A rule in AGENTS.md links the runnable gate to the real failure case.
+
+Still not automatic: source transaction refinement, independent arithmetic oracles, invariant nonvacuity when observers remain constant, all-path progress/fairness and browser/remote semantics. Final scoped reviews explicitly reject unassigned safety flags and unreachable recovery sequences. Do not add a regex claiming to certify those semantic properties.

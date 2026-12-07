@@ -30,7 +30,17 @@ function Check([string]$Name, [string[]]$Arguments, [string]$ExpectedStatus = ''
   if ($code -eq 0) { throw "Expected failure: $Name" }
   $script:passed++; Write-Output "PASS $Name (exit $code, status $ExpectedStatus)"
 }
+function CheckPreflight([string]$Name, [string[]]$Arguments) {
+  $code = Invoke-Runner $Arguments
+  if ($code -ne 2) { throw "$Name should be rejected by config preflight with exit 2; got $code" }
+  if ((Get-ChildItem -LiteralPath $out -Filter '*.json' -File).Count -ne 0) {
+    throw "$Name launched TLC and wrote run metadata instead of failing preflight"
+  }
+  $script:passed++; Write-Output "PASS $Name (preflight exit 2; no TLC metadata)"
+}
 $common = @('-Java',$java,'-TlaJar',$jar,'-OutDir',$out)
+CheckPreflight 'reject globally disabled deadlock checks' (@('-Model','tests/ExhaustedPatch','-Config','tests/DisabledDeadlock.cfg') + $common)
+CheckPreflight 'reject constant false action constraint' (@('-Model','tests/ExhaustedPatch','-Config','tests/DisabledActions.cfg') + $common)
 Check 'missing model' (@('-Model','MissingModel','-Config','SessionClose_fixed.cfg') + $common)
 Check 'missing config' (@('-Model','SessionClose','-Config','absent.cfg') + $common)
 Check 'missing jar' (@('-Model','SessionClose','-Config','SessionClose_fixed.cfg','-TlaJar',(Join-Path $out 'missing.jar'),'-OutDir',$out))
