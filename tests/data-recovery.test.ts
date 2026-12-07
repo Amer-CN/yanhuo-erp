@@ -268,6 +268,52 @@ describe('local recovery boundary', () => {
     expect(await readSyncControl()).toMatchObject({ generation: result.generation, paused: true, reason: 'clear-local' });
   });
 
+  it.each([
+    ['status', { sessions: [{ ...makeSession('bad'), status: 'mystery' }] }],
+    ['closedAt', { sessions: [makeSession('bad', { status: 'closed' })] }],
+    ['closedAt', { sessions: [makeSession('bad', { status: 'closed', closedAt: '2026-02-30T10:00:00Z' })] }],
+    ['row', { batches: [null] }],
+    ['priceList', { products: [{ ...makeProduct('bad'), priceList: Infinity }] }]
+  ])('invalid %s refuses raw import, typed restore and stored snapshot without any side effects', async (field, data) => {
+    await seedOldState();
+    await readSyncControl();
+    const invalid = { ...file(), data: { ...file().data, ...data } } as BackupFile;
+    const snapshot = await createSnapshot('manual', invalid);
+    const capture = async () => ({ tables: await localState(), syncMeta: await db.syncMeta.toArray(),
+      snapshots: await backupDb.snapshots.toArray(), storage: new Map(store) });
+    const before = await capture();
+    const text = JSON.stringify(invalid).replace('"priceList":null', '"priceList":1e999');
+    await expect(Promise.resolve().then(() => importMerge(parseBackup(text)))).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+    await expect(restoreLocalBackup(invalid)).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+    await expect(restoreSnapshot(snapshot.id!)).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+  });
+
+  it('direct typed restore rejects malformed data before safety snapshot, maintenance, or replacement', async () => {
+    await seedOldState();
+    const beforeState = await localState();
+    const beforeControl = await readSyncControl();
+    const beforeStore = new Map(store);
+    const beforeSnapshots = await backupDb.snapshots.count();
+    const invalid = file({ products: [makeProduct('not-added', { sortOrder: Number.MAX_SAFE_INTEGER + 1 })] }) as BackupFile;
+    await expect(restoreLocalBackup(invalid)).rejects.toThrow(/products.*sortOrder.*本机原数据已保留/);
+    expect(await localState()).toEqual(beforeState);
+    expect(await readSyncControl()).toEqual(beforeControl);
+    expect(store).toEqual(beforeStore);
+    expect(await backupDb.snapshots.count()).toBe(beforeSnapshots);
+
+    const snapshot = await createSnapshot('manual', invalid);
+    const afterSnapshot = await localState();
+    const afterControl = await readSyncControl();
+    const countBeforeRestore = await backupDb.snapshots.count();
+    await expect(restoreSnapshot(snapshot.id!)).rejects.toThrow(/products.*sortOrder.*本机原数据已保留/);
+    expect(await localState()).toEqual(afterSnapshot);
+    expect(await readSyncControl()).toEqual(afterControl);
+    expect(await backupDb.snapshots.count()).toBe(countBeforeRestore);
+  });
+
   it('restores parsed v1 backups without sessions and snapshot restore reuses the same boundary', async () => {
     const legacy = parseBackup(JSON.stringify({ app: 'yanhuo-erp', version: 1,
       data: { products: [makeProduct('legacy')], orders: [makeOrder('legacy-order', 50)] } }));

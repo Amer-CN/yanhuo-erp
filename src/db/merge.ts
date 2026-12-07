@@ -3,6 +3,7 @@
 //       商品和设置是可变数据，按 updatedAt / 导入优先。
 
 import { db } from './db';
+import { validateBackup } from './backupValidation';
 import { enqueueInTx, SKIP_SETTINGS, syncWanted, type OutboxItem } from './outbox';
 import { canonicalJson } from './canonical';
 import { fifoAllocate, isBatchEffectiveAt, sessionReport } from './calc';
@@ -71,20 +72,22 @@ export interface MergeResult {
 }
 
 export function parseBackup(text: string): BackupFile {
-  const obj = JSON.parse(text) as Partial<BackupFile>;
+  let obj: Partial<BackupFile>;
+  try { obj = JSON.parse(text) as Partial<BackupFile>; }
+  catch { throw new Error('备份 JSON 无效（backup.json），未导入或替换任何数据；本机原数据已保留。请核对完整备份后重试。'); }
   if (!obj || obj.app !== 'yanhuo-erp' || !obj.data) {
-    throw new Error('不是本工具导出的备份文件');
+    throw new Error('不是本工具导出的备份文件，未导入或替换任何数据；本机原数据已保留。请核对完整备份后重试。');
   }
+  validateBackup(obj);
   const d = obj.data;
-  if (!Array.isArray(d.products) || !Array.isArray(d.orders)) {
-    throw new Error('备份文件结构不完整');
-  }
   return {
+    ...obj,
     app: 'yanhuo-erp',
     version: obj.version === 2 ? 2 : 1,
     exportedAt: obj.exportedAt ?? nowIso(),
     deviceId: obj.deviceId ?? '',
     data: {
+      ...d,
       products: d.products ?? [],
       batches: d.batches ?? [],
       orders: d.orders ?? [],
@@ -114,6 +117,7 @@ async function addOnly<T extends { id: string }>(
 
 /** 合并备份；同 id 的流水直接跳过，商品按 updatedAt 新者胜 */
 export async function importMerge(backup: BackupFile): Promise<MergeResult> {
+  validateBackup(backup);
   const data = backup.data;
   const result: MergeResult = {
     productsAdded: 0,
@@ -188,15 +192,28 @@ export async function importMerge(backup: BackupFile): Promise<MergeResult> {
       const incomingSessions = data.sessions ?? [];
       const existingSessions = await db.sessions.bulkGet(incomingSessions.map((s) => s.id));
       const toPutSessions: Session[] = [];
+      // Compute imported closed snapshots before comparing/writing them. A stale incoming
+      // snapshot must not first replace a correct local snapshot on every repeated import.
+      const ledger = incomingSessions.some((session) => session.status === 'closed')
+        ? await Promise.all([db.orders.toArray(), db.lines.toArray(), db.batches.toArray()]) : undefined;
+      const sessionFifo = ledger ? fifoAllocate(ledger[2], ledger[0], ledger[1]) : undefined;
+      const derive = (session: Session, current?: Session): Session => {
+        if (session.status !== 'closed' || !ledger || !sessionFifo) return session;
+        const summary = sessionReport(session.id, ledger[0], ledger[1], sessionFifo);
+        if (canonicalJson(summary) === canonicalJson(session.summary)) return session;
+        const corrected = { ...session, summary };
+        if (current && canonicalJson({ ...corrected, updatedAt: current.updatedAt }) === canonicalJson(current)) return current;
+        return { ...corrected, updatedAt: nowIso() };
+      };
       for (let i = 0; i < incomingSessions.length; i++) {
         const inc = incomingSessions[i];
         const cur = existingSessions[i];
         if (!cur) {
-          toPutSessions.push(inc);
+          toPutSessions.push(derive(inc));
           result.sessionsAdded++;
           continue;
         }
-        const merged = mergeSessionPair(cur, inc);
+        const merged = derive(mergeSessionPair(cur, inc), cur);
         if (canonicalJson(merged) !== canonicalJson(cur)) {
           toPutSessions.push(merged);
           result.sessionsUpdated++;

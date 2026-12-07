@@ -54,6 +54,31 @@ describe('importMerge', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it('session-only closed winner 的陈旧快照按本机账本并集重算且重复导入无抖动', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.sessions.put(makeSession('s1', { status: 'closed', closedAt: T0,
+      summary: { orderCount: 0, lineCount: 0, revenueFen: 0, cashFen: 0, wechatFen: 0, alipayFen: 0,
+        costFen: 0, grossFen: 0, discountFen: 0, giftCostFen: 0, giftQty: 0 } }));
+    await db.orders.put(makeOrder('local-order', 1000, 's1'));
+    await db.lines.put(makeLine('local-line', 'local-order', 'p1', 1, 1000));
+    await db.outbox.clear();
+    const incoming = makeBackup({ sessions: [makeSession('s1', { status: 'closed', closedAt: T0,
+      updatedAt: '2026-11-02T00:00:00.000Z', summary: { orderCount: 99, lineCount: 99, revenueFen: 999,
+        cashFen: 999, wechatFen: 0, alipayFen: 0, costFen: 999, grossFen: 0, discountFen: 0, giftCostFen: 0, giftQty: 0 } })] });
+    const beforeLedger = { orders: await db.orders.toArray(), lines: await db.lines.toArray() };
+    const first = await importMerge(parseBackup(JSON.stringify(incoming)));
+    expect(first).toMatchObject({ ordersAdded: 0, linesAdded: 0, batchesAdded: 0, sessionsUpdated: 1 });
+    const derived = (await db.sessions.get('s1'))!;
+    expect(derived.summary).toEqual({ orderCount: 1, lineCount: 1, revenueFen: 1000, cashFen: 1000,
+      wechatFen: 0, alipayFen: 0, costFen: 0, grossFen: 1000, discountFen: 0, giftCostFen: 0, giftQty: 0,
+      voidedCount: 0, voidedFen: 0, uncoveredQty: 1 });
+    expect({ orders: await db.orders.toArray(), lines: await db.lines.toArray() }).toEqual(beforeLedger);
+    await db.outbox.clear();
+    await importMerge(incoming);
+    expect(await db.sessions.get('s1')).toEqual(derived);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
   it('合并新订单与行入队失败时回滚并集和派生快照', async () => {
     await db.sessions.put(makeSession('s1'));
     await closeSession('s1', '我');
@@ -138,18 +163,20 @@ describe('importMerge', () => {
     expect(await db.batches.get('b2')).toBeTruthy();
   });
 
-  it('raw JSON 接受未知/缺失状态与缺 closedAt；它不等价于验证过的 sync 输入', async () => {
-    const absent = JSON.parse(JSON.stringify(makeSession('absent')));
-    delete absent.status;
-    const backup = parseBackup(JSON.stringify(makeBackup({ sessions: [
-      absent, { ...makeSession('unknown'), status: 'future-state' },
-      makeSession('no-close', { status: 'closed' })
-    ] })));
-    await importMerge(backup);
-    expect((await db.sessions.get('absent'))?.status).toBeUndefined();
-    expect((await db.sessions.get('unknown'))?.status).toBe('future-state');
-    expect((await db.sessions.get('no-close'))?.closedAt).toBeUndefined();
-    expect(await db.outbox.count()).toBe(3);
+  it.each([
+    ['status', { ...makeSession('unknown'), status: 'future-state' }],
+    ['missing status', (() => { const row = JSON.parse(JSON.stringify(makeSession('absent'))); delete row.status; return row; })()],
+    ['closedAt', makeSession('no-close', { status: 'closed' })]
+  ])('raw JSON with invalid session %s rejects the entire import before writes', async (_field, badSession) => {
+    const before = { data: (await exportBackup(DEVICE)).data, outbox: await db.outbox.toArray() };
+    const raw = JSON.stringify(makeBackup({ products: [makeProduct('must-not-add')], sessions: [badSession as never] }));
+    expect(() => parseBackup(raw)).toThrow(/sessions.*(status|closedAt).*本机原数据已保留/);
+    expect({ data: (await exportBackup(DEVICE)).data, outbox: await db.outbox.toArray() }).toEqual(before);
+  });
+
+  it('JSON Infinity numeric field is rejected with table and field identified', () => {
+    const raw = JSON.stringify(makeBackup({ products: [makeProduct('infinite', { priceList: Number.POSITIVE_INFINITY })] }));
+    expect(() => parseBackup(raw)).toThrow(/products.*priceList.*本机原数据已保留/);
   });
 
   it('商品按 updatedAt 新者胜；相同或更旧不写', async () => {

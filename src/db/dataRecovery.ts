@@ -1,6 +1,7 @@
 // 本机数据恢复：控制面先暂停并换代；主库替换、队列清理和恢复标记同事务提交。
 import type { Table } from 'dexie';
 import { db } from './db';
+import { validateBackup } from './backupValidation';
 import type { BackupFile } from './merge';
 import type { SnapshotRow } from './backup';
 import { UNKNOWN_KINDS_KEY } from './outbox';
@@ -63,7 +64,8 @@ async function captureCurrent(lease: SyncLease): Promise<BackupFile> {
 }
 
 /** 恢复 / 撤销合并只替换本机数据；完成或失败均保持同步暂停。 */
-export function restoreLocalBackup(file: BackupFile, reason = 'restore'): Promise<RecoveryResult> {
+export async function restoreLocalBackup(file: BackupFile, reason = 'restore'): Promise<RecoveryResult> {
+  validateBackup(file);
   return recoverLocal(() => file, reason);
 }
 

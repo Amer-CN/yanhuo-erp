@@ -1,0 +1,149 @@
+import type { AppData } from './types';
+
+const TABLES = ['products', 'batches', 'orders', 'lines', 'adjustments', 'sessions', 'settings'] as const;
+type TableName = (typeof TABLES)[number];
+type Row = Record<string, unknown>;
+
+function fail(table: string, id: unknown, field: string, reason: string): never {
+  const identity = typeof id === 'string' && id ? ` ${id}` : '';
+  throw new Error(`备份数据无效：${table}${identity}.${field} ${reason}；未导入或替换任何数据，本机原数据已保留。请核对完整备份后重试。`);
+}
+
+function objectRow(value: unknown, table: string, index: number): Row {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(table, index, 'row', '必须是对象');
+  return value as Row;
+}
+
+function calendarDate(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, y, m, d] = match.map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(y, m - 1, d);
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+function timestamp(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})?$/.exec(value);
+  if (!match || !calendarDate(match[1])) return false;
+  if (Number(match[2]) > 23 || Number(match[3]) > 59 || Number(match[4]) > 59) return false;
+  const zone = match[5];
+  if (zone && zone !== 'Z') {
+    const [hours, minutes] = zone.slice(1).split(':').map(Number);
+    if (hours > 23 || minutes > 59) return false;
+  }
+  // Historical timezone-less timestamps are accepted without rewriting them.
+  return Number.isFinite(Date.parse(value));
+}
+
+function validateRows(data: Row, table: TableName): void {
+  const rows = data[table];
+  if (rows === undefined) return;
+  if (!Array.isArray(rows)) fail(table, '', 'collection', '必须是数组');
+  rows.forEach((value, index) => {
+    const row = objectRow(value, table, index);
+    const key = table === 'settings' ? 'key' : 'id';
+    const id = row[key];
+    if (typeof id !== 'string' || id === '') fail(table, index, key, '必须是非空字符串');
+    const str = (field: string, optional = false) => {
+      if (optional && row[field] === undefined) return;
+      if (typeof row[field] !== 'string') fail(table, id, field, '必须是字符串');
+    };
+    const bool = (field: string, optional = false) => {
+      if (optional && row[field] === undefined) return;
+      if (typeof row[field] !== 'boolean') fail(table, id, field, '必须是布尔值');
+    };
+    // Persisted fen, base-unit quantities and counters are signed safe integers.
+    // Sign business rules are deliberately retained, except the established opening invariant.
+    const ints = (fields: string[], optional: string[] = []) => {
+      for (const field of fields) {
+        if (optional.includes(field) && row[field] === undefined) continue;
+        if (typeof row[field] !== 'number' || !Number.isSafeInteger(row[field])) {
+          fail(table, id, field, '必须是有限安全整数');
+        }
+      }
+    };
+    const date = (field: string, optional = false, dateOnly = false) => {
+      if (optional && row[field] === undefined) return;
+      if (!(dateOnly ? calendarDate(row[field]) : timestamp(row[field]))) {
+        fail(table, id, field, '不是有效日历日期/时间');
+      }
+    };
+    switch (table) {
+      case 'products':
+        str('name'); str('category'); str('unitBase');
+        ints(['boxQty', 'priceList', 'sortOrder']);
+        bool('negotiable'); bool('archived'); bool('sample', true);
+        date('createdAt'); date('updatedAt');
+        break;
+      case 'batches':
+        str('productId'); str('deviceId'); str('origin', true);
+        str('batchNo', true); str('supplier', true);
+        ints(['qtyBase', 'unitCostFen']);
+        date('receivedAt', false, true); date('createdAt'); date('updatedAt', true);
+        date('produceDate', true, true); date('expiryDate', true, true);
+        if (row.origin === 'opening') {
+          if ((row.qtyBase as number) <= 0) fail(table, id, 'qtyBase', '结转数量必须为正安全整数');
+          if (row.unitCostFen !== 0) fail(table, id, 'unitCostFen', '结转成本必须为零');
+        }
+        break;
+      case 'orders':
+        str('deviceId'); str('operator'); str('sessionId', true); str('note', true); str('payMethod');
+        bool('voided', true); ints(['totalFen']);
+        date('createdAt'); date('updatedAt', true);
+        if (row.lineIds !== undefined && (!Array.isArray(row.lineIds) || row.lineIds.some((x) => typeof x !== 'string'))) {
+          fail(table, id, 'lineIds', '必须是字符串数组');
+        }
+        break;
+      case 'lines':
+        str('orderId'); str('productId'); str('unit'); bool('gift', true);
+        ints(['qtyBase', 'qty', 'listUnitPriceFen', 'unitPriceFen', 'amountFen', 'discountFen'], ['qty']);
+        date('updatedAt', true);
+        break;
+      case 'adjustments':
+        str('productId'); str('deviceId'); str('type'); str('reason', true);
+        ints(['qtyBase']); date('createdAt'); date('updatedAt', true);
+        break;
+      case 'sessions':
+        str('deviceId'); str('openedBy'); str('closedBy', true); str('note', true);
+        ints(['patchedCount'], ['patchedCount']);
+        date('startedAt'); date('updatedAt'); date('closedAt', true);
+        if (row.status !== 'open' && row.status !== 'closed') fail(table, id, 'status', '必须是已知值 open 或 closed');
+        if (row.status === 'closed' && !timestamp(row.closedAt)) fail(table, id, 'closedAt', 'closed 场次必须有有效关闭时间');
+        if (row.summary !== undefined) {
+          if (!row.summary || typeof row.summary !== 'object' || Array.isArray(row.summary)) {
+            fail(table, id, 'summary', '必须是对象');
+          }
+          const summary = row.summary as Row;
+          const required = ['orderCount', 'lineCount', 'revenueFen', 'cashFen', 'wechatFen', 'alipayFen',
+            'costFen', 'grossFen', 'discountFen', 'giftCostFen', 'giftQty'];
+          const optional = ['voidedCount', 'voidedFen', 'uncoveredQty'];
+          for (const field of [...required, ...optional]) {
+            if (optional.includes(field) && summary[field] === undefined) continue;
+            if (typeof summary[field] !== 'number' || !Number.isSafeInteger(summary[field])) {
+              fail(table, id, `summary.${field}`, '必须是有限安全整数');
+            }
+          }
+        }
+        break;
+      case 'settings':
+        str('value');
+        break;
+    }
+  });
+}
+
+/** Pure whole-file gate: validate every included collection, preserving the original rows and extra fields. */
+export function validateBackup(input: unknown): asserts input is { app: string; data: AppData } {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('backup', '', 'root', '必须是对象');
+  const backup = input as Row;
+  if (backup.app !== 'yanhuo-erp') fail('backup', '', 'app', '不受支持');
+  const data = backup.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('backup', '', 'data', '必须是对象');
+  if (!Array.isArray((data as Row).products) || !Array.isArray((data as Row).orders)) {
+    fail('backup', '', 'products/orders', '备份文件结构不完整');
+  }
+  for (const table of TABLES) validateRows(data as Row, table);
+}
