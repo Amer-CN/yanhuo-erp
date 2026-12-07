@@ -256,6 +256,25 @@ describe('拉取起点与重叠窗口', () => {
     expect(store.get('yh-sync-last-pull-id')).toBe('mystery:watermark');
   });
 
+  it('同日 replay 已完成且 overlap 超过配额时，后续轮仍从真实尾部安全续扫', async () => {
+    const watermark = 10_000_000;
+    store.set('yh-sync-last-pull', String(watermark));
+    store.set('yh-sync-last-pull-id', 'mystery:watermark');
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    serverRows = Array.from({ length: 10001 }, (_, i) => ({
+      id: `mystery:cap-${String(i).padStart(5, '0')}`, record_id: `cap-${i}`, kind: 'mystery', data: {},
+      updated_at: watermark - 300000 + i, deleted: false
+    }));
+    expect((await syncNow(CFG)).hasMore).toBe(true);
+    const before = getUrls.length;
+    const second = await syncNow(CFG);
+    expect(second.pulled).toBe(1);
+    expect(params(getUrls[before]).get('or')).toBe('(updated_at.gt.9709999,and(updated_at.eq.9709999,id.gt.mystery:cap-09999))');
+    expect(second.hasMore).toBe(false);
+    expect(store.get('yh-sync-last-pull')).toBe(String(watermark));
+  });
+
   it('重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进', async () => {
     store.set('yh-sync-last-pull', '10000000');
     store.set('yh-sync-last-pull-id', 'order:prev');
@@ -485,7 +504,8 @@ describe('schema 缺列降级重试（M2）', () => {
 
     // 只尝试了一次，没有把「Failed to fetch」当成缺列去重试
     expect(pushPayloads).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // A zero-watermark nonempty queue now probes clear before attempting the sole POST.
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('on_conflict'))).toHaveLength(1);
     expect(await pendingCount()).toBe(1);
     // 推送就失败了，拉取根本没跑
     expect(getUrls).toHaveLength(0);

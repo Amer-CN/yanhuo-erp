@@ -68,8 +68,9 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (String(url).includes('/rpc/yh_sync_capabilities')) return Response.json({ code: 'PGRST202' }, { status: 404 });
     expect(new URL(String(url)).origin).toBe(CFG.url);
-    fetchTransactions.push(Dexie.currentTransaction);
     if (init?.method === 'POST') {
+      // Marker probes can precede this snapshot; observe only the HTTP POST under test.
+      fetchTransactions.push(Dexie.currentTransaction);
       pushBodies.push(JSON.parse(String(init.body)) as PushRecord[]);
       const first = pushBodies.length === 1;
       if (first) firstPost.resolve();

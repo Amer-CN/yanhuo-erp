@@ -35,6 +35,14 @@ These are finite algorithm models. They do not prove JavaScript `Date.parse`, br
 - `pnpm build`: TypeScript and Vite/PWA build passed; existing `backup.ts` static/dynamic import chunk warning remains.
 - TLC matrix: two expected buggy counterexamples and three fixed exhaustive-success runs above.
 
+## Fix round 1 (rescue) — incomplete verification, do not treat as sign-off
+
+- Re-read the fix brief, review, integration notes and this report; inspected the actual worktree diff. The plan/spec modifications and other unrelated artifacts remain outside this package.
+- Reproduced the incremental overlap livelock in `tests/sync-cursor.test.ts`: the 10001-row case expected the next round to pull 1 row but got 10000 (`expected 10000 to be 1`). The test's RED was observed before implementation.
+- Added scoped `syncMeta` `pull-scan:<protocolScope>` persistence for capped incremental actual page-tail request cursors, loaded on subsequent sync rounds when clear epoch matches; clear/drop atomically deletes any stale scan cursor. The persisted pull watermark remains monotone, and the scan obligation advances only after `pullOnce` returns; transport/apply exceptions occur before advancement.
+- Post-change focused verification did not complete successfully within the available command run: Vitest emitted only its RUN header / skipped test names and remained blocked at the 10001-row target case. Therefore no GREEN, focused suite, full test, build, or final TLC matrix is claimed.
+- Formal model findings remain unresolved: `ClearDrop.tla` Restart currently assigns `seen'` while also requiring `UNCHANGED ... seen`, so Restart is contradictory/unreachable; the pending fix-round model matrix is not verified. The pre-existing report's TLC claims are not accepted as evidence for those required actions. Do not treat this rescue as formal sign-off.
+
 ## Remaining boundaries/concerns
 
 Task 3b owns parent manifest coherence, pending-line resolution and conflict adoption; these were intentionally untouched. Capped clear-replay provenance/suppressRemoved interactions remain a boundary for Task 3b/Task 4 where an exact reachable schedule and policy are required. No temporal fairness or production server proof is claimed.

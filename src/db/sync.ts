@@ -466,6 +466,27 @@ const runLeases = new WeakMap<SyncConfig, SyncLease>();
 const runProtocols = new WeakMap<SyncConfig, SyncProtocol>();
 interface SyncBinding { key: 'sync-binding'; scope: string; clearEpoch: number }
 const bindings = db.table<SyncBinding, string>('syncMeta');
+interface ClearReplayObligation {
+  key: string;
+  kind: 'clear-replay';
+  scope: string;
+  clearEpoch: number;
+  clearedAt: number;
+  cursor: PullCursor;
+}
+const clearReplays = db.table<ClearReplayObligation, string>('syncMeta');
+const clearReplayKey = (cfg: SyncConfig): string => `clear-replay:${protocolScope(cfg)}`;
+interface PullScanResume { key: string; clearEpoch: number; cursor: PullCursor }
+const pullScans = db.table<PullScanResume, string>('syncMeta');
+const pullScanKey = (cfg: SyncConfig): string => `pull-scan:${protocolScope(cfg)}`;
+
+async function clearReplayObligation(cfg: SyncConfig): Promise<ClearReplayObligation | undefined> {
+  const row = await clearReplays.get(clearReplayKey(cfg));
+  if (row && (row.scope !== protocolScope(cfg) || row.clearEpoch !== (runProtocols.get(cfg)?.clearEpoch ?? 0))) {
+    throw new Error('清空重放的账本或代际已变化，请先核对并重新连接');
+  }
+  return row;
+}
 
 async function negotiateProtocol(cfg: SyncConfig, lease: SyncLease): Promise<void> {
   const cap = await readProtocol(cfg, lease.signal);
@@ -2219,27 +2240,28 @@ async function resolvePullStart(
   cfg: SyncConfig
 ): Promise<{ cursor: PullCursor; cleared: boolean }> {
   const local: PullCursor = { ts: lastPullAt(), id: lastPullId() };
-  // Confirmed reconnect compares the marker atomically at RPC; keep its queue intact until then.
-  if (await bindings.get(`reconnect-baseline:${protocolScope(cfg)}`)) return { cursor: local, cleared: false };
-  // 水位为 0 时本来就要全量拉取，不必多打一次探针
-  if (local.ts <= 0) return { cursor: local, cleared: false };
-
-  const mark = await readClearMark(cfg);
-  if (mark <= 0 || mark === clearedMark()) return { cursor: local, cleared: false };
-
-  // 先作废「清空前的旧改动」，再发布已处理标记。localStorage 与 IDB 不共享事务：
-  // 若此事务失败，镜像仍旧，下一轮会再次探测并重试；若进程在删除后崩溃，
-  // 下一轮重复删除是幂等的。严禁先写镜像，否则失败重试会把旧行推回云端。
-  const dropped = await dropOutboxQueuedBefore(mark, runLeases.get(cfg));
-
-  // 删除已确认后才落盘；标记与游标复位仍在同一 marker wrapper 内校验 lease。
-  const reset: PullCursor = { ts: 0, id: '' };
-  await writeRunMarkers(runLeases.get(cfg), () => { setLastPullCursor(reset); setClearedMark(mark); });
-  if (dropped > 0) {
-    appendWarn(`清空账本：丢弃 ${dropped} 条清空前的待推送改动（它们属于被清掉的旧账本）`);
+  let obligation = await clearReplayObligation(cfg);
+  // Reconnect owns its queue until confirmation; never consume an unrelated clear obligation.
+  if (await bindings.get(`reconnect-baseline:${protocolScope(cfg)}`)) {
+    if (obligation) throw new Error('清空重放尚未完成，请先核对重新连接状态');
+    return { cursor: local, cleared: false };
   }
-  // cleared=true 让本轮 pull 不把「清空产生的墓碑」当成「对方删掉了你的单」（H3）
-  return { cursor: reset, cleared: true };
+  // A durable obligation is checked before the zero-cursor shortcut: localStorage may be half-published.
+  if (local.ts <= 0 && !obligation && await db.outbox.count() === 0) return { cursor: local, cleared: false };
+  const mark = await readClearMark(cfg);
+  if (mark > 0 && (obligation ? mark > obligation.clearedAt : mark !== clearedMark())) {
+    const dropped = await dropOutboxQueuedBefore(cfg, mark, runLeases.get(cfg));
+    if (dropped > 0) appendWarn(`清空账本：丢弃 ${dropped} 条清空前的待推送改动（它们属于被清掉的旧账本）`);
+    obligation = await clearReplayObligation(cfg);
+  }
+  if (!obligation) return { cursor: local, cleared: false };
+  // IDB is authoritative until scan completion. Every partial localStorage publication is retryable.
+  await writeRunMarkers(runLeases.get(cfg), () => {
+    setLastPullCursor(obligation!.cursor);
+    localStorage.removeItem(LS.lastReplayCursor);
+    setClearedMark(obligation!.clearedAt);
+  });
+  return { cursor: obligation.cursor, cleared: true };
 }
 
 /**
@@ -2250,11 +2272,14 @@ async function resolvePullStart(
  * 只删发件箱、不碰业务表：真正删除本地旧记录仍由远端墓碑（全量重放）完成，
  * 这样即使丢弃后拉取失败，本机账本也还在，不会变成「数据凭空消失」。
  */
-async function dropOutboxQueuedBefore(clearedAt: number, lease?: SyncLease): Promise<number> {
+async function dropOutboxQueuedBefore(cfg: SyncConfig, clearedAt: number, lease?: SyncLease): Promise<number> {
   return db.transaction('rw', [db.outbox, db.syncMeta], async () => {
     await assertLease(lease);
     const stale = await db.outbox.where('queuedAt').below(clearedAt).primaryKeys();
     await db.outbox.bulkDelete(stale);
+    await pullScans.delete(pullScanKey(cfg));
+    await clearReplays.put({ key: clearReplayKey(cfg), kind: 'clear-replay', scope: protocolScope(cfg),
+      clearEpoch: runProtocols.get(cfg)?.clearEpoch ?? 0, clearedAt, cursor: { ts: 0, id: '' } });
     return stale.length;
   });
 }
@@ -2299,6 +2324,8 @@ async function pullOnce(
     replay: boolean;
     parents: ParentLookupContext;
     suppressRemoved?: boolean;
+    /** Durable capped incremental scan tail, separate from the monotone watermark. */
+    requestStart?: PullCursor;
     /**
      * B3 进度回调：每应用完一页就报一次「本轮累计已拉行数」。
      * 只用于新设备首次接入的「正在下载历史…（已拉 N 条）」提示，
@@ -2311,7 +2338,7 @@ async function pullOnce(
   let cursor = start;
   // 请求扫描游标与持久水位分离：overlap 首页可能完全早于 watermark；后续页仍须从
   // 已扫描页尾继续，不能用单调水位作为请求起点而跳过未读的 overlap 行。
-  let requestCursor = opts.replay ? start : pullStartCursor(start);
+  let requestCursor = opts.requestStart ?? (opts.replay ? start : pullStartCursor(start));
   let pulled = 0;
   let pulledOrders = 0;
   let capped = false;
@@ -2466,18 +2493,56 @@ async function pull(
     from = resolved.cursor;
     clearedThisRound = resolved.cleared;
   }
+  const obligation = await clearReplayObligation(cfg);
+  if (obligation) {
+    // Clear replay has its own durable tail, independent of today's replay flag and overlap watermark.
+    const parents: ParentLookupContext = { attempted: new Set(), tombstones: new Set() };
+    const pass = await pullOnce(cfg, obligation.cursor, true, {
+      persistCursor: true, replay: true, parents, suppressRemoved: true, onPull
+    });
+    warnSkippedRows(pass.skippedPending, pass.skippedInvalid);
+    await db.transaction('rw', db.syncMeta, async () => {
+      await assertLease(runLeases.get(cfg));
+      const current = await clearReplayObligation(cfg);
+      if (!current || current.clearedAt !== obligation.clearedAt) return;
+      if (pass.capped) await clearReplays.put({ ...current, cursor: pass.cursor });
+      else {
+        // Publish completion before deleting the obligation: a storage failure leaves retryable work.
+        setLastPullCursor(pass.cursor);
+        localStorage.removeItem(LS.lastReplayCursor);
+        setClearedMark(current.clearedAt);
+        setLastReplayDate(localDate());
+        await clearReplays.delete(current.key);
+      }
+    });
+    if (pass.capped) warnReplayIncomplete(pass.cursor.ts);
+    else clearWarnByPrefix(WARN_REPLAY_PREFIX);
+    return { pulled: pass.pulled, pulledOrders: pass.pulledOrders, impact: pass.impact, hasMore: pass.capped };
+  }
   // 本轮是否从 0 全量重放（首次 / 清空账本后）：全量时看到标记行即可直接对齐，不必多打探针
   const replayAll = from.ts <= 0;
   const impact = emptyRemoteImpact();
   const parents: ParentLookupContext = { attempted: new Set(), tombstones: new Set() };
 
   // 增量轮：起点叠加重叠窗口，持久化水位按真实行尾推进
+  const scanKey = pullScanKey(cfg);
+  const epoch = runProtocols.get(cfg)?.clearEpoch ?? 0;
+  const savedScan = await pullScans.get(scanKey);
+  const requestStart = savedScan && savedScan.clearEpoch === epoch ? savedScan.cursor : undefined;
   const incremental = await pullOnce(cfg, from, replayAll, {
     persistCursor: true,
     replay: false,
     parents,
     suppressRemoved: clearedThisRound,
+    requestStart,
     onPull
+  });
+  // Preserve the actual page tail across capped rounds, without moving the monotone watermark.
+  // Network/apply errors throw before this point, so retries repeat the prior safe scan position.
+  await db.transaction('rw', db.syncMeta, async () => {
+    await assertLease(runLeases.get(cfg));
+    if (incremental.capped) await pullScans.put({ key: scanKey, clearEpoch: epoch, cursor: incremental.cursor });
+    else await pullScans.delete(scanKey);
   });
   const pulled = incremental.pulled;
   const pulledOrders = incremental.pulledOrders;

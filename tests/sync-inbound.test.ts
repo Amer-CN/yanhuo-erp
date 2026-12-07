@@ -25,6 +25,7 @@ let onPull: (() => Promise<void>) | null;
 /** 远端的「清空账本」标记值（0 = 没有标记，探针返回空） */
 let clearMark: number;
 let failLocalStorageKey: string | null;
+let remoteRows: Record<string, unknown>[] | null;
 
 function jsonResponse(data: unknown): Response {
   return new Response(JSON.stringify(data), {
@@ -69,6 +70,7 @@ beforeEach(async () => {
   onPull = null;
   clearMark = 0;
   failLocalStorageKey = null;
+  remoteRows = null;
 
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
@@ -104,6 +106,16 @@ beforeEach(async () => {
       }
       pullUrls.push(u);
       if (onPull) await onPull();
+      if (remoteRows) {
+        const p = new URL(u).searchParams;
+        const gte = p.get('updated_at')?.slice(4);
+        const pair = p.get('or')?.match(/updated_at\.gt\.(\d+),and\(updated_at\.eq\.\d+,id\.gt\.([^\)]+)\)/);
+        return jsonResponse(remoteRows.filter((row) => pair
+          ? Number(row.updated_at) > Number(pair[1]) || (Number(row.updated_at) === Number(pair[1]) && String(row.id) > pair[2])
+          : gte ? Number(row.updated_at) >= Number(gte) : true
+        ).sort((a, b) => Number(a.updated_at) - Number(b.updated_at) || (String(a.id) < String(b.id) ? -1 : 1))
+          .slice(0, Number(p.get('limit') ?? 500)));
+      }
       return jsonResponse(pages.shift() ?? []);
     })
   );
@@ -223,6 +235,16 @@ describe('清空账本 vs 本地待推送改动（H1）', () => {
     store.set('yh-sync-last-pull-id', 'order:prev');
   }
 
+  it('零游标且存在待推送旧单时先探测清空标记，防止清空后复活旧行', async () => {
+    await db.orders.put(makeOrder('o-zero-watermark', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-zero-watermark', kind: 'order', recordId: 'o-zero-watermark', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    clearMark = CLEARED_AT;
+    pages = [[orderTombstone('o-zero-watermark')]];
+    await syncNow(CFG);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-zero-watermark')).toBe(false);
+    expect(await db.orders.get('o-zero-watermark')).toBeUndefined();
+  });
+
   it('清空前入队的改动被丢弃：不再推回云端，本地旧单随墓碑删除', async () => {
     await db.orders.put(makeOrder('o1', 1000, 's1'));
     await db.outbox.put({
@@ -294,6 +316,76 @@ describe('清空账本 vs 本地待推送改动（H1）', () => {
     await syncNow(CFG);
     expect(pushBodies.flat().some((row) => row.record_id === 'o-before')).toBe(false);
     expect(pushBodies.flat().some((row) => row.record_id === 'o-same-ms-publish')).toBe(true);
+  });
+
+  it.each(['yh-sync-last-pull', 'yh-sync-last-pull-id', 'yh-sync-cleared-at'])('清空发布 %s 失败后保留持久义务并抑制墓碑删除提示', async (failureKey) => {
+    await db.orders.put(makeOrder('o-publication', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-publication', kind: 'order', recordId: 'o-publication', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = failureKey;
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    const obligations = await db.table('syncMeta').toArray();
+    expect(obligations.some((row) => row.kind === 'clear-replay' && row.clearedAt === CLEARED_AT)).toBe(true);
+    expect(await db.orders.get('o-publication')).toBeTruthy();
+    pages = [[orderTombstone('o-publication')]];
+    const result = await syncNow(CFG);
+    expect(result.impact.removed).toEqual([]);
+    expect(await db.orders.get('o-publication')).toBeUndefined();
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-publication')).toBe(false);
+    expect((await db.table('syncMeta').toArray()).filter((row) => row.kind === 'clear-replay')).toEqual([]);
+  });
+
+  it('今日已重放也保留 capped 清空续扫义务，重启后页尾外墓碑不产生删除提示', async () => {
+    await db.orders.bulkPut([makeOrder('o-clear-first', 1000, 's1'), makeOrder('o-clear-last', 1000, 's1')]);
+    await db.orders.put(makeOrder('o-at-mark', 2000, 's1'));
+    await db.outbox.put({ id: 'order:o-at-mark', kind: 'order', recordId: 'o-at-mark', op: 'upsert', queuedAt: CLEARED_AT });
+    setWatermark();
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    store.set('yh-sync-last-replay-cursor', JSON.stringify({ ts: 999999, id: 'stale:cursor' }));
+    clearMark = CLEARED_AT;
+    remoteRows = [orderTombstone('o-clear-first'), ...Array.from({ length: 9999 }, (_, i) => ({
+      id: `mystery:${String(i).padStart(5, '0')}`, record_id: String(i), kind: 'mystery', data: {}, updated_at: 3000 + i, deleted: false
+    })), { ...orderTombstone('o-clear-last'), updated_at: 20000 }];
+
+    const first = await syncNow(CFG);
+    expect(first.hasMore).toBe(true);
+    expect(first.impact.removed).toEqual([]);
+    expect(store.get('yh-sync-last-replay-cursor')).toBeUndefined();
+    const obligation = (await db.table('syncMeta').toArray()).find((row) => row.kind === 'clear-replay');
+    expect(obligation?.cursor).toEqual({ ts: 12998, id: 'mystery:09998' });
+    expect(await db.orders.get('o-clear-last')).toBeTruthy();
+    expect(store.get('yh-sync-initial-pending')).toBe('1');
+    db.close();
+    await db.open();
+    const before = pullUrls.length;
+    const second = await syncNow(CFG);
+    expect(new URL(pullUrls[before]).searchParams.get('or')).toBe('(updated_at.gt.12998,and(updated_at.eq.12998,id.gt.mystery:09998))');
+    expect(second.hasMore).toBe(false);
+    expect(second.impact.removed).toEqual([]);
+    expect(await db.orders.get('o-clear-last')).toBeUndefined();
+    expect((await db.table('syncMeta').toArray()).some((row) => row.kind === 'clear-replay')).toBe(false);
+    expect(await db.orders.get('o-at-mark')).toBeTruthy();
+  });
+
+  it('未完成清空期间更新标记会从零重扫，严格保留新标记同毫秒及之后入队', async () => {
+    await db.orders.put(makeOrder('o-old-mark', 1000, 's1'));
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = 'yh-sync-cleared-at';
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    for (const [id, queuedAt] of [['before-new', 3999], ['at-new', 4000], ['after-new', 4001]] as const) {
+      await db.orders.put(makeOrder(id, 1000, 's1'));
+      await db.outbox.put({ id: `order:${id}`, kind: 'order', recordId: id, op: 'upsert', queuedAt });
+    }
+    clearMark = 4000;
+    pages = [[{ ...orderTombstone('o-old-mark'), updated_at: 4000 }]];
+    const result = await syncNow(CFG);
+    expect(result.impact.removed).toEqual([]);
+    expect(pushBodies.flat().map((row) => row.record_id)).toEqual(['at-new', 'after-new']);
+    expect(store.get('yh-sync-cleared-at')).toBe('4000');
+    expect(await db.orders.get('before-new')).toBeTruthy();
   });
 
   it('清空之后的新改动（queuedAt > clearedAt）照常推送，不被误删', async () => {
