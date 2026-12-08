@@ -1,0 +1,60 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictPreserved":true,"staleActionRejected":true,"currentPayMethod":"alipay","outbox":0}
+
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 129ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > allows adopting a retained conflict while its local baseline remains unchanged 38ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > rechecks an eligible conflict baseline inside the adoption transaction 35ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+[audit G32] {"ledger":"ledger-b","knownIds":["order:shared-id","product:bad-a"],"warning":"拉取到非法数据已跳过：product:bad-a","pulledOrders":0,"restored":[{"type":"restored","kind":"order","recordId":"shared-id"}],"localRowPresent":true}
+
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored 64ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind 46ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled 27ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据 42ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用 8ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推 42ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone 15ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚 20ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据 51ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 20ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：false） 13ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：true） 11ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整 42ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore 13ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待 9ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失 20ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿 19ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表 13ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决 51ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决 24ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余 44ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本 32ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库 14ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复 68ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标 668ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功 17ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成 30ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接 9ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全 452ms
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决 16ms
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  17:54:04
+   Duration  6.10s (transform 516ms, setup 923ms, collect 2.73s, tests 2.11s, environment 0ms, prepare 448ms)
+

@@ -363,7 +363,11 @@ function SnapshotSection({
   const [helpOpen, setHelpOpen] = useState(false);
   // 冲突列表：null = 加载中（打开 Sheet 时先置 null，避免把「还没读出来」误显示成「没有冲突」）
   const [conflictOpen, setConflictOpen] = useState(false);
-  const [conflictRows, setConflictRows] = useState<ConflictView[] | null>(null);
+  const conflictRows = useLiveQuery<ConflictView[] | null, null>(
+    () => conflictOpen ? loadConflicts().catch(() => []) : Promise.resolve(null),
+    [conflictOpen],
+    null
+  );
   const [conflictBusy, setConflictBusy] = useState<number | null>(null);
 
   useEffect(() => {
@@ -414,16 +418,8 @@ function SnapshotSection({
 
   const restoreStats = restoreTarget ? snapshotStats(restoreTarget) : null;
 
-  /** 打开冲突列表：先显示加载态，再替换成列表或空态 */
-  const openConflicts = async () => {
-    setConflictOpen(true);
-    setConflictRows(null);
-    try {
-      setConflictRows(await loadConflicts());
-    } catch {
-      setConflictRows([]);
-    }
-  };
+  /** Opening subscribes the history list to conflicts and current baseline rows through useLiveQuery. */
+  const openConflicts = () => setConflictOpen(true);
 
   /**
    * 「用云端」：把该条冲突的云端快照写回本地，成功后这一条从列表和 conflicts 表一起消失。
@@ -433,7 +429,6 @@ function SnapshotSection({
     setConflictBusy(row.id);
     try {
       await adoptRemoteConflict(row.id);
-      setConflictRows(await loadConflicts());
       onDone('已用云端版本覆盖本地');
     } catch (e) {
       onDone(`没采用云端版本：${e instanceof Error ? e.message : String(e)}`, 'error');
@@ -562,11 +557,12 @@ function SnapshotSection({
                   <p className="tiny-text" style={{ margin: '2px 0' }}>
                     云端：{row.remoteText}
                   </p>
+                  {!row.canAdopt ? <p className="glass-hint" role="status">{row.disabledReason}</p> : null}
                   <Btn
                     block
                     variant="secondary"
                     style={{ marginTop: 8 }}
-                    disabled={conflictBusy !== null}
+                    disabled={conflictBusy !== null || !row.canAdopt}
                     onClick={() => void takeRemoteVersion(row)}
                   >
                     {conflictBusy === row.id ? '处理中…' : '用云端'}

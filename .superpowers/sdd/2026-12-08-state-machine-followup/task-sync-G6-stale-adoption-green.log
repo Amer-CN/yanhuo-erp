@@ -1,0 +1,16 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictPreserved":true,"staleActionRejected":true,"currentPayMethod":"alipay","outbox":0}
+
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 276ms
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  17:44:52
+   Duration  5.67s (transform 1.42s, setup 1.32s, collect 261ms, tests 280ms, environment 0ms, prepare 1.13s)
+

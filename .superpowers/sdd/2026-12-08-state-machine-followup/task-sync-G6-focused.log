@@ -1,0 +1,41 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ❯ tests/sync-diagnostics-audit.test.ts (1 test | 1 failed) 47ms
+   × sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 46ms
+     → expected { id: 1, …(6) } to match object { recordId: 'same-id', …(1) }
+(5 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+AssertionError: expected { id: 1, …(6) } to match object { recordId: 'same-id', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "recordId": "same-id",
+-   "remoteText": StringContaining "20.00",
++   "remoteText": "¥10.00 · 现金 · 2026-11-01 18:00",
+  }
+
+ ❯ tests/sync-diagnostics-audit.test.ts:91:30
+     89|     const afterConflict = await loadConflicts();
+     90|     expect(afterConflict).toHaveLength(1);
+     91|     expect(afterConflict[0]).toMatchObject({ recordId: 'same-id', remo…
+       |                              ^
+     92|     const conflict = (await db.conflicts.toArray())[0];
+     93| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  04:19:18
+   Duration  1.13s (transform 210ms, setup 302ms, collect 15ms, tests 47ms, environment 0ms, prepare 139ms)
+
+
+EXIT=1

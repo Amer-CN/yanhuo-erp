@@ -1,0 +1,174 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/sync-inbound.test.ts > 入站删除（含墓碑白名单） > pull 收到 deleted 的 order 时连带删除本地明细 100ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > persists the exact sorted remote projection including clear marker only when uploads are queued 86ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictPreserved":true,"staleActionRejected":true,"currentPayMethod":"alipay","outbox":0}
+
+ ✓ tests/sync-inbound.test.ts > 入站删除（含墓碑白名单） > 墓碑删除不删设备级设置，业务设置照删 23ms
+ ✓ tests/sync-inbound.test.ts > 入站冲突 > 两端同时间不同内容：写一条冲突留痕且本地值不变 18ms
+ ✓ tests/sync-inbound.test.ts > 入站冲突去重（H2.2） > 同一单连续 3 轮同步：conflicts 只留 1 条，重复冲突原地更新 43ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > uses the same exact raw expected projection as the actual PostgreSQL fixture 30ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > does not create a baseline for a remote-only union and does not infer deletion from remote absence 41ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 135ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > allows adopting a retained conflict while its local baseline remains unchanged 33ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 零游标且存在待推送旧单时先探测清空标记，防止清空后复活旧行 23ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空前入队的改动被丢弃：不再推回云端，本地旧单随墓碑删除 19ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 队列删除事务失败时保留本机订单并在重试前不推送清空前记录 36ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 游标复位写入失败时不提前发布清空镜像，重试仍清队列且保留同毫秒编辑 41ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+[audit G32] {"ledger":"ledger-b","knownIds":["order:shared-id","product:bad-a"],"warning":"拉取到非法数据已跳过：product:bad-a","pulledOrders":0,"restored":[{"type":"restored","kind":"order","recordId":"shared-id"}],"localRowPresent":true}
+
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > choosing a local order queues delete only for that order remote-extra live lines 71ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > pauses with no remote mutation when another device updates after confirmation before RPC 35ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > rechecks an eligible conflict baseline inside the adoption transaction 52ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored 75ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-last-pull 失败后保留持久义务并抑制墓碑删除提示 21ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-last-pull-id 失败后保留持久义务并抑制墓碑删除提示 23ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-cleared-at 失败后保留持久义务并抑制墓碑删除提示 23ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind 48ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled 23ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=false) 57ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=true) 58ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > retries a committed response-loss operation with its exact durable request across newer local/remote edits 57ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > a newer local revision written during RPC survives the old receipt ACK 35ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > pause during RPC aborts the signal and prevents late ACK or baseline deletion 29ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > missing reconcile RPC pauses safely without regular POST fallback (legacy capabilities=false) 24ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > missing reconcile RPC pauses safely without regular POST fallback (legacy capabilities=true) 27ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > rejects a missing upsert row rather than turning it into a remote tombstone 17ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > disabling an already-paused reconnect preserves its recovery reason and generation 6ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > snapshot undo, conflict adoption, and record dropping reject writes during maintenance 10ms
+ ✓ tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > a baseline-free queue keeps the existing regular upload path 12ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 今日已重放也保留 capped 清空续扫义务，重启后页尾外墓碑不产生删除提示 306ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 未完成清空期间更新标记会从零重扫，严格保留新标记同毫秒及之后入队 43ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空之后的新改动（queuedAt > clearedAt）照常推送，不被误删 16ms
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 本地有 pending 时 pull 不覆盖本地值 13ms
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 全量重放完成，已应用 0 行
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 发件箱积压 301 条时，第一轮不覆盖本地、第二轮补推后能对齐远端 54ms
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 推送 500 时发件箱不清空，重试成功后清空 20ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 远端是对方旧版本时重新入队回推，且本地值不变 10ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 远端就是本地刚推上去的回声时不重复入队、也不写冲突 8ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行 16ms
+ ✓ tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突 11ms
+ ✓ tests/sync-inbound.test.ts > 未知枚举值（前向兼容） > 未知分类值保留原值并记诊断，不整行丢弃 6ms
+ ✓ tests/sync-inbound.test.ts > 孤儿明细（M-4） > 同批父单与明细正常写入；父单缺失的明细持久待决等待，不能当已删除 14ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 兼容缺省 origin/createdAt 的旧采购与显式 purchase 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 接受零成本与可解析 ISO createdAt：2026-11-01T10:00:00.000Z 5ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 接受零成本与可解析 ISO createdAt：2026-11-01T18:00:00+08:00 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：future-origin 5ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin： 9ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：null 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：1 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"unitCostFen":1} 4ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":null} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":""} 4ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"not-a-date"} 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"2026-13-01T10:00:00.000Z"} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"11/01/2026 10:00:00"} 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"2026-11-01"} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 落库投影保留 origin、数量、零成本与 createdAt，丢弃未声明字段 9ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'+08 批次新增' 17ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'-08 批次新增' 19ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'+08 批次删除' 16ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'-08 批次删除' 15ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 订单时间也按实际时刻筛选，不重写早期或等时场次 16ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 新增后仅生效后场次成本归零，生效前/同毫秒/open/作废/无关场次逐字保留 14ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 删除用旧批次生效时间筛选，恢复生效后成本，不改早期 summary/updatedAt/outbox 15ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'后移仍按旧值选中' 20ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'前移按新值选中' 15ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'ISO offset 后移保留旧值范围' 18ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'ISO offset 前移使用新值范围' 18ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新商品同时刷新旧商品与新商品的生效后场次 17ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：250 19ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：+0 29ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > purchase -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次 19ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > undefined -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次 17ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > 'opening -> purchase' 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次 24ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > 'purchase -> opening' 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次 28ms
+stderr | tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败
+[repo] 结转库存变更后重算场次快照失败，报表数字稍后需重算对齐 Error: remote opening summary storage failed
+    at Object.failSummary (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\sync-inbound.test.ts:965:39)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败 38ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 同内容重放不重写快照、不制造 session outbox 12ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 有本地 pending 时不应用远端删除，也不重算快照 15ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为 null 5ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为数组（展开会把下标当字段） 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为字符串（展开会拆成字符） 5ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为数字 16ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：金额字段是字符串 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：数量字段是 NaN 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：数量字段为 0（下限口径） 6ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：枚举字段是数字（类型错仍拒绝） 2ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：必填字段缺失 4ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 旧最小 line 补有限默认值，落库后场次让利与毛利仍为有限数 10ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 旧 line 的 null 默认值兼容，未知 box 展示数量缺失不猜，非法数值仍拒绝 5ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝有限输入派生出 Infinity 单价的 line，不落业务或待决并留下非法诊断 9ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 合法远端行原样接受 3ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据 34ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用 10ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推 44ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone 17ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚 17ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据 46ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 17ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：false） 10ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：true） 11ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整 39ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore 15ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待 8ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失 18ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿 16ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表 10ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决 37ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决 16ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余 38ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本 28ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库 11ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复 41ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标 477ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功 16ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成 24ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接 8ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全 389ms
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决 13ms
+
+ Test Files  4 passed (4)
+      Tests  122 passed (122)
+   Start at  18:19:47
+   Duration  5.72s (transform 679ms, setup 2.02s, collect 3.13s, tests 3.80s, environment 1ms, prepare 1.12s)
+

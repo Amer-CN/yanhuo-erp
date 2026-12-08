@@ -1,0 +1,7 @@
+src/ui/pages/SettingsPage.tsx(369,5): error TS2554: Expected 1-2 arguments, but got 3.
+src/ui/pages/SettingsPage.tsx(539,52): error TS2339: Property 'length' does not exist on type '{}'.
+src/ui/pages/SettingsPage.tsx(545,17): error TS18048: 'conflictRows' is possibly 'undefined'.
+src/ui/pages/SettingsPage.tsx(545,30): error TS2339: Property 'length' does not exist on type '{}'.
+src/ui/pages/SettingsPage.tsx(548,15): error TS18048: 'conflictRows' is possibly 'undefined'.
+src/ui/pages/SettingsPage.tsx(548,28): error TS2339: Property 'map' does not exist on type '{}'.
+src/ui/pages/SettingsPage.tsx(548,33): error TS7006: Parameter 'row' implicitly has an 'any' type.

@@ -2677,6 +2677,9 @@ export interface ConflictView {
   localText: string;
   /** 云端值摘要 */
   remoteText: string;
+  /** The local baseline captured by this conflict still matches the current row. */
+  canAdopt: boolean;
+  disabledReason?: string;
 }
 
 const CONFLICT_KIND_LABEL: Record<string, string> = {
@@ -2770,13 +2773,23 @@ function conflictValueText(kind: string, raw: unknown): string {
 
 /**
  * 读取冲突列表（设置页「查看」用）。
- * 只读 `conflicts` 表，不触发任何网络请求；按时间倒序，最新的冲突排在最上面。
+ * 只读本机冲突与当前记录，不触发网络请求；历史按时间倒序，当前基线变化时旧操作失效。
  */
 export async function loadConflicts(): Promise<ConflictView[]> {
   const rows = await db.conflicts.orderBy('at').reverse().toArray();
-  return rows.map((row) => {
+  return Promise.all(rows.map(async (row) => {
     const local = safeParse(row.local);
     const remote = safeParse(row.remote);
+    const kind = KNOWN_KINDS.has(row.kind as Kind) ? row.kind as Kind : null;
+    const current = kind && row.kind !== 'setting'
+      ? await TABLE_BY_KIND[kind].get(row.recordId)
+      : kind === 'setting' ? await db.settings.get(row.recordId) : undefined;
+    const baselineStillCurrent = kind === 'setting'
+      ? isPlainObject(local) && isPlainObject(current) && typeof local.value === 'string' && current.value === local.value
+      : current !== undefined && canonicalJson(current) === canonicalJson(isPlainObject(local)
+        ? { ...local, id: row.recordId }
+        : local);
+    const canAdopt = Boolean(baselineStillCurrent);
     return {
       id: row.id ?? 0,
       at: row.at,
@@ -2784,9 +2797,11 @@ export async function loadConflicts(): Promise<ConflictView[]> {
       recordId: row.recordId,
       title: conflictTitle(row.kind, row.recordId, local, remote),
       localText: conflictValueText(row.kind, local),
-      remoteText: conflictValueText(row.kind, remote)
+      remoteText: conflictValueText(row.kind, remote),
+      canAdopt,
+      disabledReason: canAdopt ? undefined : '本机记录已更新：此冲突仅供核对，用云端操作已失效'
     };
-  });
+  }));
 }
 
 /**
@@ -2797,7 +2812,8 @@ export async function loadConflicts(): Promise<ConflictView[]> {
  * 分页/游标/校验一整套上下文；这里走与入站落库**同一套**校验（parseRemoteRecord）
  * 和字段投影，既简单又不会把脏字段写进业务表。
  *
- * 不额外入队：写进去的就是云端现有版本，本地与云端已经一致；再推一次只会多一轮写放大。
+ * 只采用已保存的云端快照：本机基线变化时拒绝，不把历史快照当作当前云端的新读取结果。
+ * 沿用不额外入队的采纳规则；未观察到的远端后续变化仍由正常同步负责。
  * 写入放在事务里，冲突删除与业务写入同生共死 —— 中途失败时冲突行仍在，用户可以重试。
  */
 export async function adoptRemoteConflict(id: number): Promise<void> {
@@ -2814,6 +2830,14 @@ export async function adoptRemoteConflict(id: number): Promise<void> {
   await db.transaction('rw', [TABLE_BY_KIND[kind], db.lines, db.conflicts, db.syncMeta], async () => {
     await assertWritable();
     if (canonicalJson(await db.conflicts.get(id)) !== canonicalJson(row)) throw new Error('冲突快照已变化，请重新核对');
+    const currentLocal = await TABLE_BY_KIND[kind].get(row.recordId);
+    const localBaseline = safeParse(row.local);
+    const baselineStillCurrent = kind === 'setting'
+      ? isPlainObject(localBaseline) && isPlainObject(currentLocal) && typeof localBaseline.value === 'string' && currentLocal.value === localBaseline.value
+      : currentLocal !== undefined && canonicalJson(currentLocal) === canonicalJson(isPlainObject(localBaseline)
+        ? { ...localBaseline, id: row.recordId }
+        : localBaseline);
+    if (!baselineStillCurrent) throw new Error('本机记录已更新：此冲突仅供核对，用云端操作已失效');
     if (kind === 'order') {
       const remoteOrder = { ...projectDeclaredFields('order', parsed), id: row.recordId } as SalesOrder;
       const localLines = await db.lines.where('orderId').equals(row.recordId).toArray();

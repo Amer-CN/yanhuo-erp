@@ -1,0 +1,188 @@
+{
+  "probe": "task-sync-G6-review-native",
+  "browser": "Chromium non-persistent context",
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "actualComponent": "SettingsPage + AppUpdateProvider + real Sheet and conflict rows",
+  "scenario": "open eligible conflict, update the current product row through Dexie, then observe the mounted UI without clicking adoption",
+  "seededViews": [
+    {
+      "id": 4,
+      "at": "2026-12-08T09:04:00.000Z",
+      "kind": "setting",
+      "recordId": "g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "title": "设置 g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "localText": "{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"}",
+      "remoteText": "{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"…",
+      "canAdopt": false,
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "id": 3,
+      "at": "2026-12-08T09:03:00.000Z",
+      "kind": "setting",
+      "recordId": "g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "title": "设置 g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "localText": "{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…",
+      "remoteText": "{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…",
+      "canAdopt": false,
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "id": 2,
+      "at": "2026-12-08T09:02:00.000Z",
+      "kind": "future-kind",
+      "recordId": "g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "title": "future-kind g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "localText": "{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"old\"}",
+      "remoteText": "{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"remote\"}",
+      "canAdopt": false,
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "id": 1,
+      "at": "2026-12-08T09:01:00.000Z",
+      "kind": "product",
+      "recordId": "g6-review-current-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "title": "商品 本机基线商品",
+      "localText": "本机基线商品 · 标价 ¥10.00 · 单位 个",
+      "remoteText": "冲突云端商品 · 标价 ¥12.00 · 单位 个",
+      "canAdopt": true,
+      "disabledReason": null
+    }
+  ],
+  "initialButtons": [
+    {
+      "disabled": true,
+      "cardText": "设置 g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:04 · g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"}\n\n云端：{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"…\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "missingValueSettingId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": true,
+      "cardText": "设置 g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:03 · g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…\n\n云端：{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "missingSettingId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": true,
+      "cardText": "future-kind g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:02 · g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"old\"}\n\n云端：{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"remote\"}\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "unknownId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": false,
+      "cardText": "商品 本机基线商品\n\n2026-12-08 09:01 · g6-review-current-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：本机基线商品 · 标价 ¥10.00 · 单位 个\n\n云端：冲突云端商品 · 标价 ¥12.00 · 单位 个\n\n用云端",
+      "matches": [
+        "currentId"
+      ],
+      "disabledReason": null
+    }
+  ],
+  "afterMutation": {
+    "views": [
+      {
+        "id": 4,
+        "at": "2026-12-08T09:04:00.000Z",
+        "kind": "setting",
+        "recordId": "g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "title": "设置 g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "localText": "{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"}",
+        "remoteText": "{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"…",
+        "canAdopt": false,
+        "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+      },
+      {
+        "id": 3,
+        "at": "2026-12-08T09:03:00.000Z",
+        "kind": "setting",
+        "recordId": "g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "title": "设置 g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "localText": "{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…",
+        "remoteText": "{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…",
+        "canAdopt": false,
+        "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+      },
+      {
+        "id": 2,
+        "at": "2026-12-08T09:02:00.000Z",
+        "kind": "future-kind",
+        "recordId": "g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "title": "future-kind g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "localText": "{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"old\"}",
+        "remoteText": "{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"remote\"}",
+        "canAdopt": false,
+        "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+      },
+      {
+        "id": 1,
+        "at": "2026-12-08T09:01:00.000Z",
+        "kind": "product",
+        "recordId": "g6-review-current-e386489b-f000-4937-a2b0-caf4ee2041dd",
+        "title": "商品 本机基线商品",
+        "localText": "本机基线商品 · 标价 ¥10.00 · 单位 个",
+        "remoteText": "冲突云端商品 · 标价 ¥12.00 · 单位 个",
+        "canAdopt": false,
+        "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+      }
+    ],
+    "current": {
+      "id": "g6-review-current-e386489b-f000-4937-a2b0-caf4ee2041dd",
+      "name": "更新后商品",
+      "unitBase": "个",
+      "priceList": 1500
+    }
+  },
+  "afterMutationButtons": [
+    {
+      "disabled": true,
+      "cardText": "设置 g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:04 · g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"}\n\n云端：{\"key\":\"g6-review-missing-value-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\"…\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "missingValueSettingId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": true,
+      "cardText": "设置 g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:03 · g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…\n\n云端：{\"key\":\"g6-review-missing-setting-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"valu…\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "missingSettingId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": true,
+      "cardText": "future-kind g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n2026-12-08 09:02 · g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"old\"}\n\n云端：{\"id\":\"g6-review-unknown-e386489b-f000-4937-a2b0-caf4ee2041dd\",\"value\":\"remote\"}\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "unknownId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    },
+    {
+      "disabled": true,
+      "cardText": "商品 本机基线商品\n\n2026-12-08 09:01 · g6-review-current-e386489b-f000-4937-a2b0-caf4ee2041dd\n\n本地：本机基线商品 · 标价 ¥10.00 · 单位 个\n\n云端：冲突云端商品 · 标价 ¥12.00 · 单位 个\n\n本机记录已更新：此冲突仅供核对，用云端操作已失效\n\n用云端",
+      "matches": [
+        "currentId"
+      ],
+      "disabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效"
+    }
+  ],
+  "observedDisabledTransition": true,
+  "expected": {
+    "currentRowBecomesDisabledWithReason": true,
+    "unknownKindRemainsDisabled": true,
+    "missingSettingRemainsDisabled": true,
+    "missingSettingWithoutBaselineValueRemainsDisabled": true
+  },
+  "passed": true,
+  "fetchCalls": [],
+  "blockedExternalRequests": [],
+  "browserConsoleErrors": [],
+  "pageErrors": [],
+  "syncDisabled": "1"
+}

@@ -1,0 +1,38 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ × tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 86ms
+   → promise resolved "undefined" instead of rejecting
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected: 
+Error {
+  "message": "rejected promise",
+}
+
++ Received: 
+undefined
+
+ ❯ tests/sync-diagnostics-audit.test.ts:122:51
+    120|     const queuedBeforeAdoption = await db.outbox.toArray();
+    121|     const requestsBeforeAdoption = vi.mocked(fetch).mock.calls.length;
+    122|     await expect(adoptRemoteConflict(conflict.id!)).rejects.toThrow(/本…
+       |                                                   ^
+    123|     expect(vi.mocked(fetch).mock.calls.length).toBe(requestsBeforeAdop…
+    124|     expect(await db.orders.get('same-id')).toEqual(beforeAdoption);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  15:34:08
+   Duration  1.40s (transform 287ms, setup 380ms, collect 73ms, tests 86ms, environment 0ms, prepare 128ms)
+
