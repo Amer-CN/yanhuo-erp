@@ -1,0 +1,110 @@
+{
+  "url": "https://amer-cn.github.io/yanhuo-erp/",
+  "expectedCommit": "de147e459866f5a226624d2886977cd8550c7ca4",
+  "expectedBuild": "de147e45",
+  "checkedAt": "2026-12-08T19:21:09.329469+00:00",
+  "freshNonpersistentContext": true,
+  "syncDisabledBeforeBootstrap": true,
+  "serviceWorkers": "block",
+  "checks": [
+    {
+      "name": "public app home mounts",
+      "passed": true
+    },
+    {
+      "name": "settings build matches deployed commit",
+      "passed": true
+    },
+    {
+      "name": "cloud sync disabled throughout verification",
+      "passed": true
+    },
+    {
+      "name": "no page errors or attempted external requests",
+      "passed": true
+    }
+  ],
+  "title": "烟花进销存",
+  "indexStatus": 200,
+  "renderedBuildText": "当前构建：de147e45",
+  "syncDisabled": "1",
+  "screenshot": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.agents\\worktrees\\state-machine-release\\.superpowers\\sdd\\2026-12-09-state-machine-release\\pages-merged-release.png",
+  "screenshotSha256": "e07f31392beb50415c26882a1f839002769083a154901dcbe35bd7c6e1a6e4d8",
+  "pageErrors": [],
+  "blockedNonPagesRequests": [],
+  "staticResponses": [
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/?deploy-check=de147e45",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/index-CZRy5dRA.css",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/index-B0Y42Nug.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/brand-128.png",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/workbox-window.prod.es5-BBnX5xw4.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/quantityInput-BdH5j7dv.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/ProductPicker-Bi6uu_QY.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/plus-Dpk_wK9d.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/trash-Cc1CYigW.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/PurchasePage-vw5XQYRx.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/StockPage-Cs23a-tD.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/sun-DWhCXg8n.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/ProductsPage-BFhZkr_m.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/ReportPage-DoY4y3YU.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/ban-C2nV8qck.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/RecordEditor-Zp9hHR7r.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/HistoryPage-Ceazf8SA.js",
+      "status": 200
+    },
+    {
+      "url": "https://amer-cn.github.io/yanhuo-erp/assets/SettingsPage-B0GmwFi5.js",
+      "status": 200
+    }
+  ],
+  "passed": true
+}

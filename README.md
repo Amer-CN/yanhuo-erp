@@ -11,9 +11,9 @@
 
 ## 状态
 
-**发布状态核验规则：**本仓库 GitHub Pages 由 `main` 上最新成功的 [`deploy.yml`](.github/workflows/deploy.yml) 运行发布。提交、合并、CI build 或本地 `dist` 只能证明对应阶段；只有成功的 Pages 部署运行指向某个 main SHA，才证明静态前端发布到该版本。静态前端发布不代表生产 Supabase 已执行 prepare/finalize，也不代表两台安装态 PWA 都已升级。
+**发布状态：**GitHub Pages 由 `main` 上成功的 [`deploy.yml`](.github/workflows/deploy.yml) 运行发布。状态机集成 merge `de147e459866f5a226624d2886977cd8550c7ca4` 已由[部署运行 #48138856529](https://github.com/Amer-CN/yanhuo-erp/actions/runs/48138856529)通过 E2E、build 和 deploy；使用全新浏览器只读核验时，公开站设置页显示构建 `de147e45`，与该合并提交吻合。后续 `main` 更新会再次触发部署，当前页面构建标识以最新成功运行实际显示为准。静态前端发布不代表生产 Supabase 已执行 prepare/finalize，也不代表两台安装态 PWA 都已升级。
 
-**状态机 follow-up：** 它承接从正式审计候选 `a2a38c4` 建立的 `state-machine-followup` 已验证候选，完成 12 个剩余本地候选处置：G27/G39/G6/C3/C5/C6 是经过局部 RED→GREEN 和 scoped review 的 bounded runtime fixes；G19/G33 的指定 unsafe-data 轨迹被源码保护拒绝；G28/G32 按用户明确策略接受；C4、G40 与四个 external 项维持具名未验证边界。完整分类、命令结果、哈希与证据链接见[本轮 follow-up 总报告](docs/superpowers/reports/2026-12-08-state-machine-followup.md)。
+**状态机 follow-up：** 它承接从正式审计候选 `a2a38c4` 建立的 `state-machine-followup` 已验证候选，完成 12 个剩余本地候选处置：G27/G39/G6/C3/C5/C6 是经过局部 RED→GREEN 和 scoped review 的 bounded runtime fixes；G19/G33 的指定 unsafe-data 轨迹被源码保护拒绝；G28/G32 按用户明确策略接受；C4、G40 与四个 external 项维持具名未验证边界。完整分类、命令结果、哈希与证据链接见[本轮 follow-up 总报告](docs/superpowers/reports/2026-12-08-state-machine-followup.md)；main 集成、门禁、部署与线上核验见[集成发布报告](docs/superpowers/reports/2026-12-09-state-machine-integration.md)。
 
 Follow-up 来源候选记录的本地门禁为 Vitest 39 files/674 tests、build 与 C6 native acceptance 通过；TLC 的 50/50 是混合 safety/coverage/counterexample/mutant 分类，不能表述为 50 个全通过的安全证明。合并结果门禁和 Pages 部署须分别查看 `main` 最新 `deploy.yml` workflow run。此前 `0953a9e` 稳定性修复主批次的计划与验收仍见[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)，而 2026-11-15 验收记录是当次候选快照（含独立 loopback PostgreSQL/PostgREST HTTP 与多连接结果），不等同于本轮或生产验收。生产迁移、设备构建、营业日对账及恢复演练的证据按[人工发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)逐项核对。本地 fake/native fixture 不代表实际 PostgREST/RLS/SQL、多连接并发或目标真机/iOS验收；本轮亦未写真实账本。
 

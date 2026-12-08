@@ -1,6 +1,6 @@
 # State-machine follow-up — main integration receipt
 
-**State:** local integration on `state-machine-release` from latest fetched `origin/main`; merge and local gates recorded below. This file will receive the actual push/CI/Pages deployment run and deployed SHA after the user-authorized push. Until then, it makes no online deployment claim.
+**State:** source merge `de147e459866f5a226624d2886977cd8550c7ca4` was pushed to `main` and successfully deployed by [GitHub Actions run #48138856529](https://github.com/Amer-CN/yanhuo-erp/actions/runs/48138856529). The public app was independently checked at <https://amer-cn.github.io/yanhuo-erp/> and displayed build ID `de147e45`, matching that source merge SHA. E2E, build, and Pages deploy jobs all concluded success; machine-readable evidence is linked below.
 
 ## Bases and selection
 
@@ -40,9 +40,14 @@ Authoritative [gate receipt](../../../.superpowers/sdd/2026-12-09-state-machine-
 | C6 original UI integration | Snapshot/conflict read failure/retry + empty case,14/14; count pending/AbortError/retry,10/10. |
 | Main+C6 snapshot retention native probe | Four assertions passed: 3 manual dates visible, every committed pre-migrate/pre-recovery/pre-merge protection snapshot visible (six rows total), pending reserved row hidden, native IndexedDB store retained all seven rows. |
 | G6 live conflict eligibility native probe | Exit0; actual SettingsPage/Dexie live-query marks a local-baseline-stale action disabled without click; unknown/missing rows remain guarded. |
+| GitHub Pages deployment | Run [#48138856529](https://github.com/Amer-CN/yanhuo-erp/actions/runs/48138856529), exact head `de147e459866f5a226624d2886977cd8550c7ca4`; `e2e`, `build`, and `deploy` all concluded success. Public settings page returned build ID `de147e45`, static HTTP 200, no page errors, sync pre-disabled, and no non-Pages requests. See committed [CI result](../../../.superpowers/sdd/2026-12-09-state-machine-release/ci-merge-success.json) and [live page receipt](../../../.superpowers/sdd/2026-12-09-state-machine-release/pages-merged-release.json). |
 
 The first pre-final integration gate had four test/fixture failures: a stale transaction-call-count expectation, seed interleaving probe observing the first rather than post-precheck gate, an outdated error-text assertion under main's generation guard, and missing localRevision in a synthetic conflict fixture. That initial stdout is captured in the session transcript, but the fixed-name local log was replaced by the later GREEN and must not be cited as retained original RED. The tests/fixtures were corrected without reducing assertions; the later focused and full gates above pass. The initial TypeScript unused-import log is retained separately as `tsc-first.log`. This is merge validation, not a new defect-TDD claim.
 
-## Deployment status
+## Deployment and remaining boundaries
 
-Pending actual user-authorized `main` push and GitHub Pages workflow. A successful local build/E2E does not itself prove deployed SHA. The latest `main` Pages workflow run must finish with E2E and build/deploy jobs green; this section will be updated with its run URL, commit SHA and live static artifact observation. Production DB migration/finalization and two real phones remain outside this authorization and are not inferred from Pages deployment.
+The source merge `de147e4` is on `main`; the Pages run linked above is the successful deployment receipt for that exact source SHA. GitHub Pages returned the app entry point and static bundles successfully, and a fresh, non-persistent browser read the visible app build ID as `de147e45`. The online check disabled sync before startup, blocked service workers, blocked all non-Pages requests, and produced no page errors.
+
+The README/report closeout itself is a documentation-only main commit and therefore triggers the normal workflow again. That does not change the source integration reviewed and tested in `de147e4`; the next main workflow remains the authority for the latest static deployment. The latest visible build ID may advance to that docs commit's SHA.
+
+Production DB migration/finalization, real PostgREST/RLS behavior, real-ledger writes, multiple real devices and physical/iOS acceptance remain outside authorization and are not inferred from a Pages deployment.
