@@ -1,5 +1,7 @@
 # sync/G6 — retained conflict snapshots after convergence
 
+> Historical investigation before the user ruling. Its pending/unverified wording describes that stage only; [G6 approved fix report](task-sync-G6-fix-report.md), scoped final review and commit `fb54772` supply the current state. Current policy: retain history, dynamically disable stale cloud-adoption actions, and recheck the local baseline inside the transaction.
+
 BASE / investigated HEAD: `9e1b5b22b1878cdbe1f592945880ab023b7ae20a` on `state-machine-followup`; audit baseline `a2a38c4`. The only production delta from the audit baseline is the separately reviewed G27 repair. This investigation changes no production source, unified classification, traceability, protocol, SQL or cloud data. The shared task is task-2, claimed at revision1 → revision2.
 
 **Disposition for lead review:** the retained snapshot and actionable old-cloud behavior are locally reproduced, rather than merely inferred. Whether this is a defect or intentional historical choice remains a product ruling. Keep the unique classification's `unverified-candidate` until that ruling; do not mark confirmed-fixed or treat the characterization's GREEN as a repair. A conditional policy RED is retained below.

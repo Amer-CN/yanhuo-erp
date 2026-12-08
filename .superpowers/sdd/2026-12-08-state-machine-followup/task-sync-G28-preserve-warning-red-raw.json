@@ -1,0 +1,569 @@
+{
+  "scope": "local native Chromium; two JS realms; shared IDB/localStorage; fetch fake; no App",
+  "cases": [
+    {
+      "name": "active lease serializes actual writers",
+      "boots": [
+        {
+          "name": "A",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        },
+        {
+          "name": "B",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        }
+      ],
+      "busy": {
+        "ok": false,
+        "code": "SYNC_BUSY",
+        "message": "另一个同步或维护操作正在进行",
+        "requests": 0
+      },
+      "a": {
+        "name": "A",
+        "result": {
+          "ok": true,
+          "result": {
+            "pushed": 0,
+            "pulled": 0,
+            "pulledOrders": 0,
+            "impact": {
+              "overwritten": [],
+              "removed": [],
+              "restored": []
+            },
+            "deferredLines": 0,
+            "hasMore": false
+          }
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": null,
+            "at": 241.79999999701977
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A",
+            "at": 241.79999999701977
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A",
+            "at": 244.5
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 244.5
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 245.19999999552965
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 245.19999999552965
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 245.19999999552965
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 245.19999999552965
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 251.29999999701977
+          }
+        ],
+        "warning": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 1,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [],
+        "products": []
+      },
+      "b": {
+        "name": "B",
+        "result": {
+          "ok": true,
+          "result": {
+            "pushed": 0,
+            "pulled": 0,
+            "pulledOrders": 0,
+            "impact": {
+              "overwritten": [],
+              "removed": [],
+              "restored": []
+            },
+            "deferredLines": 0,
+            "hasMore": false
+          }
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?id=eq.__ledger_cleared__%3Afixture-ledger&select=id,updated_at,data&limit=1",
+            "method": "GET"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 272.5
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）\n拉取到非法数据已跳过：product:bad-B",
+            "at": 272.5
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）\n拉取到非法数据已跳过：product:bad-B",
+            "at": 274.79999999701977
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 274.79999999701977
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 275.19999999552965
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 275.19999999552965
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 275.19999999552965
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 275.19999999552965
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 283.29999999701977
+          }
+        ],
+        "warning": "拉取到非法数据已跳过：product:bad-A\n拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 2,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [],
+        "products": []
+      },
+      "blockedExternalRequests": []
+    },
+    {
+      "name": "expired delayed response is fenced before diagnostics",
+      "boots": [
+        {
+          "name": "A",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        },
+        {
+          "name": "B",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        }
+      ],
+      "takeover": {
+        "name": "B",
+        "result": {
+          "ok": true,
+          "result": {
+            "pushed": 0,
+            "pulled": 0,
+            "pulledOrders": 0,
+            "impact": {
+              "overwritten": [],
+              "removed": [],
+              "restored": []
+            },
+            "deferredLines": 0,
+            "hasMore": false
+          }
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": null,
+            "at": 250
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-B",
+            "at": 250
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-B",
+            "at": 252.39999999850988
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 252.39999999850988
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 253.10000000149012
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 253.20000000298023
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 253.20000000298023
+          },
+          {
+            "op": "set",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 253.20000000298023
+          },
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 259.30000000447035
+          }
+        ],
+        "warning": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 2,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [],
+        "products": []
+      },
+      "stale": {
+        "name": "A",
+        "result": {
+          "ok": false,
+          "code": "SYNC_LEASE_LOST",
+          "message": "同步租约已失效"
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+            "at": 271.29999999701977
+          }
+        ],
+        "warning": "拉取到非法数据已跳过：product:bad-B\n本轮拉取有 1 行未应用（本地待推送 0 行 / 非法 1 行）",
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 2,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [],
+        "products": []
+      },
+      "blockedExternalRequests": []
+    },
+    {
+      "name": "expired final-count writer clears newer waiting warning",
+      "boots": [
+        {
+          "name": "A",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        },
+        {
+          "name": "B",
+          "disabled": "1",
+          "db": "yanhuo-erp"
+        }
+      ],
+      "before": {
+        "name": "B",
+        "result": {
+          "ok": true,
+          "result": {
+            "pushed": 0,
+            "pulled": 0,
+            "pulledOrders": 0,
+            "impact": {
+              "overwritten": [],
+              "removed": [],
+              "restored": []
+            },
+            "deferredLines": 1,
+            "hasMore": true
+          }
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&kind=eq.order&record_id=in.%28%22absent-parent%22%29&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted&order=updated_at.asc%2Cid.asc&limit=50",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": null,
+            "at": 305.1000000014901
+          },
+          {
+            "op": "get",
+            "value": null,
+            "at": 305.5
+          },
+          {
+            "op": "set",
+            "value": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+            "at": 305.5
+          },
+          {
+            "op": "get",
+            "value": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+            "at": 305.6000000014901
+          },
+          {
+            "op": "set",
+            "value": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+            "at": 305.6000000014901
+          },
+          {
+            "op": "get",
+            "value": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+            "at": 320.80000000447035
+          }
+        ],
+        "warning": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 2,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [
+          {
+            "id": "orphan-B",
+            "orderId": "absent-parent",
+            "row": {
+              "id": "line:orphan-B",
+              "record_id": "orphan-B",
+              "kind": "line",
+              "deleted": false,
+              "updated_at": 1000,
+              "data": {
+                "orderId": "absent-parent",
+                "productId": "p",
+                "qtyBase": 1,
+                "amountFen": 100,
+                "unit": "base",
+                "qty": 1,
+                "listUnitPriceFen": 100,
+                "unitPriceFen": 100,
+                "discountFen": 0,
+                "gift": false
+              }
+            },
+            "receivedAt": 2000000031000
+          }
+        ],
+        "products": []
+      },
+      "after": {
+        "name": "A",
+        "result": {
+          "ok": false,
+          "code": "SYNC_LEASE_LOST",
+          "message": "同步租约已失效"
+        },
+        "requests": [
+          {
+            "path": "/rest/v1/rpc/yh_sync_capabilities",
+            "query": "",
+            "method": "POST"
+          },
+          {
+            "path": "/rest/v1/yh_records",
+            "query": "?ledger=eq.fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+            "method": "GET"
+          }
+        ],
+        "events": [
+          {
+            "op": "get",
+            "value": null,
+            "at": 252.89999999850988
+          },
+          {
+            "op": "get",
+            "value": "明细等待主单同步：1 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对",
+            "at": 329.59999999403954
+          },
+          {
+            "op": "remove",
+            "at": 329.59999999403954
+          },
+          {
+            "op": "get",
+            "value": null,
+            "at": 329.59999999403954
+          },
+          {
+            "op": "get",
+            "value": null,
+            "at": 339.09999999403954
+          }
+        ],
+        "warning": null,
+        "disabled": "1",
+        "control": {
+          "key": "state",
+          "generation": 0,
+          "paused": false,
+          "reason": null,
+          "maintenance": false,
+          "fence": 2,
+          "ownerId": null,
+          "expiresAt": 0
+        },
+        "pending": [
+          {
+            "id": "orphan-B",
+            "orderId": "absent-parent",
+            "row": {
+              "id": "line:orphan-B",
+              "record_id": "orphan-B",
+              "kind": "line",
+              "deleted": false,
+              "updated_at": 1000,
+              "data": {
+                "orderId": "absent-parent",
+                "productId": "p",
+                "qtyBase": 1,
+                "amountFen": 100,
+                "unit": "base",
+                "qty": 1,
+                "listUnitPriceFen": 100,
+                "unitPriceFen": 100,
+                "discountFen": 0,
+                "gift": false
+              }
+            },
+            "receivedAt": 2000000031000
+          }
+        ],
+        "products": []
+      },
+      "blockedExternalRequests": []
+    }
+  ]
+}

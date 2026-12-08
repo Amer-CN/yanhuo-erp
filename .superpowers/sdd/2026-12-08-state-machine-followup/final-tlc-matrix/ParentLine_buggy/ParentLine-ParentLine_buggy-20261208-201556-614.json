@@ -1,0 +1,17 @@
+{
+  "model": "ParentLine",
+  "config": "ParentLine_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvCompleteAggregate",
+  "matchedViolation": "InvCompleteAggregate",
+  "statesGenerated": 42,
+  "distinctStates": 27,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\ParentLine_buggy\\ParentLine-ParentLine_buggy-20261208-201556-614.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\ParentLine_buggy\\ParentLine-ParentLine_buggy-20261208-201556-614.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\ParentLine_buggy\\ParentLine-ParentLine_buggy-20261208-201556-614.log.stderr.txt"
+}

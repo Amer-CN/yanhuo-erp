@@ -11,9 +11,9 @@
 
 ## 状态
 
-**当前工作分支交付状态：本地修复候选已验证，外部验收待完成。** 本轮从 `0953a9e` 基线修复编辑目标、同步队列、订单完整性、恢复/重连、事务清云与 PWA 更新流程；候选尚未部署，既有线上地址不代表已包含本轮修复。
+**当前工作分支：`state-machine-followup`，尚未合入或部署。** 本分支从正式审计候选 `a2a38c4` 建立；完成对 12 个剩余本地候选的逐项处置。G27/G39/G6/C3/C5/C6 是经过真实局部 RED→GREEN 和 scoped review 的 bounded runtime fixes；G19/G33 的指定 unsafe-data 轨迹被实际 guard 拒绝；G28/G32 按用户明确的策略裁定接受；C4、G40 与四个 external 项维持具名未验证边界。完整分类、命令结果、哈希与证据链接统一见[本轮 follow-up 总报告](docs/superpowers/reports/2026-12-08-state-machine-followup.md)。
 
-最终测试数量、覆盖率、E2E 结果和未完成项统一记录在[稳定性修复总方案的最终验收记录](docs/superpowers/plans/2026-11-13-stability-repair.md#最终验收记录2026-11-15)。本地 mock、fake-indexeddb 或 PostgreSQL WASM 验证不代表实际 PostgREST HTTP、多连接并发或两台真机已验收；本轮不 push、不部署、不操作生产账本。
+本地门禁为 39 个 test files /674 tests、build 与 C6 native acceptance 通过；TLC 的 50/50 是混合 safety/coverage/counterexample/mutant 分类，不能表述为 50 个全通过的安全证明。此前 `0953a9e` 稳定性修复主批次的计划与验收仍见[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)，属于不同历史基线。以上本地 fake/native fixture 不代表实际 PostgREST/RLS/SQL、多连接并发或目标真机/iOS验收；本分支未 push、未部署、未写真实账本。
 
 以下是原有功能与历史里程碑，不能作为候选发布凭证：
 

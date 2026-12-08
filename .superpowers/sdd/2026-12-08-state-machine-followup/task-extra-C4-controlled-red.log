@@ -1,0 +1,662 @@
+{
+  "source_sha256": {
+    "src/ui/RecordLineCard.tsx": "ea07442cd1bbfb26798abb0f8877ec41ea114dbd496c5ee02d11122ec9cf2ad4",
+    "src/ui/useRecordDraft.ts": "1df92e09d5b26c5b4a898c08f62691817f603181494c1561e975bc26560ede14",
+    "src/ui/RecordEditor.tsx": "adb12df6c1bc4d83bab9783c2e0d83d47bebab124ecbfa60aa65e4833f9c4672",
+    "src/ui/quantityInput.ts": "0e8537ba1d5c49fd58821a4e9653445e217676444115e35389bb0609049483c8",
+    "src/ui/recordDraft.ts": "683d7c06e47ccba1245aa208a41ce6ea91607979046de77c1966d8f56285eeb9"
+  },
+  "probe_sha256": "a13583c28437828c41e2ca4a5adc35d8040ee73999dae804b65012a0eece8e2a",
+  "probe": "extra/C4 box-unit pointerdown prime / blur ordering",
+  "headless": true,
+  "browser": "Playwright Chromium",
+  "origin_allowlist": "http://127.0.0.1:5181",
+  "sync_disabled_before_bootstrap": true,
+  "service_workers": "blocked",
+  "external_requests": "aborted by exact scheme/host/port route",
+  "real_phone": "not tested; no iOS device attached",
+  "results": [
+    {
+      "label": "programmed-ios-no-blur-control",
+      "input": "actual RecordLineCard + actual useRecordDraft, no app/repository write",
+      "input_before_action": {
+        "unit": "base",
+        "qtyBase": 3,
+        "visibleQty": "3"
+      },
+      "after_box": {
+        "unit": "box",
+        "qtyBase": 10,
+        "amountFen": 1000,
+        "inputText": "3",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 10,
+          "unit": "box",
+          "qty": 1,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 1000,
+          "gift": false
+        }
+      },
+      "focus_after_box": "C4 探针商品 数量",
+      "after_plus": {
+        "unit": "box",
+        "qtyBase": 40,
+        "amountFen": 4000,
+        "inputText": "4",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 40,
+          "unit": "box",
+          "qty": 4,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 4000,
+          "gift": false
+        }
+      },
+      "expected_after_documented_box_clamp_then_plus": {
+        "unit": "box",
+        "qtyBase": 20,
+        "displayQty": "2"
+      },
+      "events_after_box": [
+        {
+          "type": "pointerdown",
+          "isTrusted": false,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "click",
+          "isTrusted": false,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        }
+      ],
+      "events_after_plus": [
+        {
+          "type": "pointerdown",
+          "isTrusted": false,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "click",
+          "isTrusted": false,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": false,
+          "pointerType": "touch",
+          "target": "增加",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "click",
+          "isTrusted": false,
+          "pointerType": null,
+          "target": "增加",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        }
+      ],
+      "interpretation": "synthetic injected no-blur ordering; not a natural browser/iOS result"
+    },
+    {
+      "label": "desktop-native-mouse",
+      "input": "actual RecordLineCard + actual useRecordDraft, no app/repository write",
+      "input_before_action": {
+        "unit": "base",
+        "qtyBase": 3,
+        "visibleQty": "3"
+      },
+      "after_box": {
+        "unit": "box",
+        "qtyBase": 10,
+        "amountFen": 1000,
+        "inputText": "1",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 10,
+          "unit": "box",
+          "qty": 1,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 1000,
+          "gift": false
+        }
+      },
+      "focus_after_box": "BUTTON",
+      "after_plus": {
+        "unit": "box",
+        "qtyBase": 20,
+        "amountFen": 2000,
+        "inputText": "2",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 20,
+          "unit": "box",
+          "qty": 2,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 2000,
+          "gift": false
+        }
+      },
+      "expected_after_documented_box_clamp_then_plus": {
+        "unit": "box",
+        "qtyBase": 20,
+        "displayQty": "2"
+      },
+      "events_after_box": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "C4 探针商品 数量",
+          "active": "箱"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        }
+      ],
+      "events_after_plus": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "C4 探针商品 数量",
+          "active": "箱"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "增加",
+          "active": "C4 探针商品标价 ¥10.00 · 让利 ¥0"
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "增加",
+          "active": "C4 探针商品标价 ¥10.00 · 让利 ¥0"
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "增加",
+          "relatedTarget": "箱",
+          "active": "增加"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "增加"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "增加"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "mouse",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "增加"
+        }
+      ],
+      "interpretation": "trusted Chromium mouse sequence"
+    },
+    {
+      "label": "mobile-emulated-native-touch",
+      "input": "actual RecordLineCard + actual useRecordDraft, no app/repository write",
+      "input_before_action": {
+        "unit": "base",
+        "qtyBase": 3,
+        "visibleQty": "3"
+      },
+      "after_box": {
+        "unit": "box",
+        "qtyBase": 10,
+        "amountFen": 1000,
+        "inputText": "1",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 10,
+          "unit": "box",
+          "qty": 1,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 1000,
+          "gift": false
+        }
+      },
+      "focus_after_box": "BUTTON",
+      "after_plus": {
+        "unit": "box",
+        "qtyBase": 20,
+        "amountFen": 2000,
+        "inputText": "2",
+        "builtLine": {
+          "productId": "task-extra-c4-box",
+          "qtyBase": 20,
+          "unit": "box",
+          "qty": 2,
+          "listUnitPriceFen": 100,
+          "unitPriceFen": 100,
+          "amountFen": 2000,
+          "gift": false
+        }
+      },
+      "expected_after_documented_box_clamp_then_plus": {
+        "unit": "box",
+        "qtyBase": 20,
+        "displayQty": "2"
+      },
+      "events_after_box": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "C4 探针商品 数量",
+          "active": "箱"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        }
+      ],
+      "events_after_plus": [
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "C4 探针商品 数量"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "C4 探针商品 数量",
+          "relatedTarget": "箱",
+          "active": "C4 探针商品标价 ¥3.00 · 让利 ¥0."
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "C4 探针商品 数量",
+          "active": "箱"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "箱",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "pointerdown",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "touchstart",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "pointerup",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "touchend",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "mousedown",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "箱"
+        },
+        {
+          "type": "blur",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "增加",
+          "active": "C4 探针商品标价 ¥10.00 · 让利 ¥0"
+        },
+        {
+          "type": "focusout",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "箱",
+          "relatedTarget": "增加",
+          "active": "C4 探针商品标价 ¥10.00 · 让利 ¥0"
+        },
+        {
+          "type": "focus",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "增加",
+          "relatedTarget": "箱",
+          "active": "增加"
+        },
+        {
+          "type": "mouseup",
+          "isTrusted": true,
+          "pointerType": null,
+          "target": "path",
+          "relatedTarget": null,
+          "active": "增加"
+        },
+        {
+          "type": "click",
+          "isTrusted": true,
+          "pointerType": "touch",
+          "target": "path",
+          "relatedTarget": null,
+          "active": "增加"
+        }
+      ],
+      "interpretation": "trusted Chromium mobile touch emulation; not physical iOS"
+    }
+  ]
+}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C4-probe.py", line 227, in <module>
+    main()
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C4-probe.py", line 223, in main
+    assert control['after_plus']['qtyBase'] == 20, f"C4 SYNTHETIC no-blur conditional RED: expected qtyBase=20, actual={control['after_plus']['qtyBase']}; no physical iOS result"
+AssertionError: C4 SYNTHETIC no-blur conditional RED: expected qtyBase=20, actual=40; no physical iOS result

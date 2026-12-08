@@ -2,7 +2,7 @@
 
 BASE `a2a38c4c6dc5c7f4d0a6d330d176dddabb1ca3a5`; isolated branch `state-machine-followup`.
 
-**Status: confirmed-fixed (bounded source scope).** Actual source defect was confirmed by public-API RED; minimal repair and focused/full/build/TLC gates passed. Independent scoped source review and independent bounded-model review both approved. Scoped commit pending at report authoring; only mark/refer to confirmed-fixed within the tested path and exact finite model scope.
+**Status: confirmed-fixed (bounded source scope).** Actual source defect was confirmed by public-API RED; minimal repair and focused/full/build/TLC gates passed. Independent scoped source review and independent bounded-model review both approved. Scoped commit `9e1b5b22b1878cdbe1f592945880ab023b7ae20a`; row remains limited to the tested schedule and exact finite model domain.
 
 ## Observed failure and root cause
 
@@ -65,7 +65,7 @@ New `PendingLineReplay.tla` uses one legacy parent/one line, finite transport 0.
 - Final buggy run `tlc-g27/buggy-final-bytes`: expected `InvLocalWinnerPreserved`, 9/9, raw12. Registered conservatively as **model-mutant**; the actual baseline Vitest RED, not this mutant, confirms the source defect. Earlier fixed/buggy/fixed-final/reviewed logs are retained provenance, superseded by the final-byte runs.
 - Input bytes after final review are in `task-sync-G27-final-input-sha256.json`; earlier input-sha256.json is historical before model-only queue/prose corrections and must not be used as the final digest.
 - Existing ParentLine_fixed re-run `tlc-g27/parent-fixed`: 1341/374, raw0, all manifest/adoption/drain actions required and covered. This unchanged model excludes the legacy tombstone/live version distinction; it is adjacent regression evidence only.
-- Matrix inventory now 50 cases and validate-only exit0. No 50-case exhaustive matrix run is claimed yet. First small G27 model runs in `fixed/buggy` were superseded before acceptance and retained; only final reviewed bytes/runs count.
+- Full frozen matrix `final-tlc-matrix/matrix-summary.json` accepted 50/50 configurations with all 69 input hashes unchanged and positive declared action coverage. This includes expected counterexample/model-mutant/rejected-abstraction types, not 50 ordinary safety proofs. G27 remains a bounded one-parent/one-child equal-business-time model.
 - No runner code changed. Old frozen48 input hashes were LF whereas fresh checkout uses CRLF for 65 inputs; text normalization equals old source, but inherited raw-byte result is not represented as a current byte-identical rerun.
 
 No production HTTP/PostgREST/RLS, SQL, remote concurrency/fencing, native crash, iOS/phone or unbounded liveness claim. External G11/G12/G14/G17 remain unverified.

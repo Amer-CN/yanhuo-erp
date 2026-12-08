@@ -1,0 +1,202 @@
+Validated 50 classified configs; every exhaustive case requires action coverage.
+CHECK SessionClose_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=18 DISTINCT=17
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_buggy\SessionClose-SessionClose_buggy-20261208-200458-790.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_buggy\SessionClose-SessionClose_buggy-20261208-200458-790.json
+CHECK SessionClose_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=29 DISTINCT=20
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_fixed\SessionClose-SessionClose_fixed-20261208-200500-858.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_fixed\SessionClose-SessionClose_fixed-20261208-200500-858.json
+CHECK SessionClose_buggy_coverage.cfg [coverage-only]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=105 DISTINCT=85
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_buggy_coverage\SessionClose-SessionClose_buggy_coverage-20261208-200502-556.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_buggy_coverage\SessionClose-SessionClose_buggy_coverage-20261208-200502-556.json
+CHECK SessionClose_fixed_coverage.cfg [coverage-only]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=29 DISTINCT=20
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_fixed_coverage\SessionClose-SessionClose_fixed_coverage-20261208-200504-193.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClose_fixed_coverage\SessionClose-SessionClose_fixed_coverage-20261208-200504-193.json
+CHECK BatchDelete_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=12 DISTINCT=11
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_buggy\BatchDelete-BatchDelete_buggy-20261208-200505-952.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_buggy\BatchDelete-BatchDelete_buggy-20261208-200505-952.json
+CHECK BatchDelete_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=6 DISTINCT=4
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_fixed\BatchDelete-BatchDelete_fixed-20261208-200507-563.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_fixed\BatchDelete-BatchDelete_fixed-20261208-200507-563.json
+CHECK BatchDelete_buggy_coverage.cfg [coverage-only]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=20 DISTINCT=12
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_buggy_coverage\BatchDelete-BatchDelete_buggy_coverage-20261208-200508-929.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\BatchDelete_buggy_coverage\BatchDelete-BatchDelete_buggy_coverage-20261208-200508-929.json
+CHECK SessionClosePatchConcurrency_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=19 DISTINCT=16
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClosePatchConcurrency_buggy\SessionClosePatchConcurrency-SessionClosePatchConcurrency_buggy-20261208-200510-341.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClosePatchConcurrency_buggy\SessionClosePatchConcurrency-SessionClosePatchConcurrency_buggy-20261208-200510-341.json
+CHECK SessionClosePatchConcurrency_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=10 DISTINCT=4
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClosePatchConcurrency_fixed\SessionClosePatchConcurrency-SessionClosePatchConcurrency_fixed-20261208-200511-774.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SessionClosePatchConcurrency_fixed\SessionClosePatchConcurrency-SessionClosePatchConcurrency_fixed-20261208-200511-774.json
+CHECK InventoryFifo_before.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=3023425 DISTINCT=291600
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_before\InventoryFifo-InventoryFifo_before-20261208-200513-230.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_before\InventoryFifo-InventoryFifo_before-20261208-200513-230.json
+CHECK InventoryFifo_equal.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=3023425 DISTINCT=291600
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_equal\InventoryFifo-InventoryFifo_equal-20261208-200717-919.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_equal\InventoryFifo-InventoryFifo_equal-20261208-200717-919.json
+CHECK InventoryFifo_after.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=2996353 DISTINCT=291600
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_after\InventoryFifo-InventoryFifo_after-20261208-200956-323.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_after\InventoryFifo-InventoryFifo_after-20261208-200956-323.json
+CHECK InventoryFifo_ties.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=3013633 DISTINCT=291600
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_ties\InventoryFifo-InventoryFifo_ties-20261208-201158-952.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_ties\InventoryFifo-InventoryFifo_ties-20261208-201158-952.json
+CHECK InventoryFifo_products.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=3058561 DISTINCT=291600
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_products\InventoryFifo-InventoryFifo_products-20261208-201351-024.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifo_products\InventoryFifo-InventoryFifo_products-20261208-201351-024.json
+CHECK InventoryFifoUndoConcurrency_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=14 DISTINCT=8
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifoUndoConcurrency_fixed\InventoryFifoUndoConcurrency-InventoryFifoUndoConcurrency_fixed-20261208-201540-381.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\InventoryFifoUndoConcurrency_fixed\InventoryFifoUndoConcurrency-InventoryFifoUndoConcurrency_fixed-20261208-201540-381.json
+CHECK OutboxPushAck_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=40 DISTINCT=30
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_fixed\OutboxPushAck-OutboxPushAck_fixed-20261208-201541-740.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_fixed\OutboxPushAck-OutboxPushAck_fixed-20261208-201541-740.json
+CHECK OutboxPushAck_legacy.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=40 DISTINCT=30
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_legacy\OutboxPushAck-OutboxPushAck_legacy-20261208-201543-100.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_legacy\OutboxPushAck-OutboxPushAck_legacy-20261208-201543-100.json
+CHECK OutboxPushAck_buggy.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=12 DISTINCT=10
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_buggy\OutboxPushAck-OutboxPushAck_buggy-20261208-201544-517.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\OutboxPushAck_buggy\OutboxPushAck-OutboxPushAck_buggy-20261208-201544-517.json
+CHECK ClearDrop_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=1078 DISTINCT=860
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_fixed\ClearDrop-ClearDrop_fixed-20261208-201546-241.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_fixed\ClearDrop-ClearDrop_fixed-20261208-201546-241.json
+CHECK ClearDrop_zero.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=1078 DISTINCT=860
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_zero\ClearDrop-ClearDrop_zero-20261208-201547-692.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_zero\ClearDrop-ClearDrop_zero-20261208-201547-692.json
+CHECK ClearDrop_fixed_coverage.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=1078 DISTINCT=860
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_fixed_coverage\ClearDrop-ClearDrop_fixed_coverage-20261208-201549-181.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_fixed_coverage\ClearDrop-ClearDrop_fixed_coverage-20261208-201549-181.json
+CHECK ClearDrop_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=9 DISTINCT=9
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_buggy\ClearDrop-ClearDrop_buggy-20261208-201550-651.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearDrop_buggy\ClearDrop-ClearDrop_buggy-20261208-201550-651.json
+CHECK PullReplay_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=68 DISTINCT=34
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PullReplay_fixed\PullReplay-PullReplay_fixed-20261208-201552-043.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PullReplay_fixed\PullReplay-PullReplay_fixed-20261208-201552-043.json
+CHECK PullReplay_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=12 DISTINCT=9
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PullReplay_buggy\PullReplay-PullReplay_buggy-20261208-201553-591.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PullReplay_buggy\PullReplay-PullReplay_buggy-20261208-201553-591.json
+CHECK ParentLine_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=1341 DISTINCT=374
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_fixed\ParentLine-ParentLine_fixed-20261208-201555-190.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_fixed\ParentLine-ParentLine_fixed-20261208-201555-190.json
+CHECK ParentLine_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=42 DISTINCT=27
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_buggy\ParentLine-ParentLine_buggy-20261208-201556-614.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_buggy\ParentLine-ParentLine_buggy-20261208-201556-614.json
+CHECK ParentLine_same_page_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=7 DISTINCT=7
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_same_page_buggy\ParentLine-ParentLine_same_page_buggy-20261208-201558-200.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ParentLine_same_page_buggy\ParentLine-ParentLine_same_page_buggy-20261208-201558-200.json
+CHECK PendingLineReplay_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=16 DISTINCT=14
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PendingLineReplay_fixed\PendingLineReplay-PendingLineReplay_fixed-20261208-201600-081.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PendingLineReplay_fixed\PendingLineReplay-PendingLineReplay_fixed-20261208-201600-081.json
+CHECK PendingLineReplay_buggy.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=9 DISTINCT=9
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PendingLineReplay_buggy\PendingLineReplay-PendingLineReplay_buggy-20261208-201601-776.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\PendingLineReplay_buggy\PendingLineReplay-PendingLineReplay_buggy-20261208-201601-776.json
+CHECK SyncLease_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=220837 DISTINCT=78192
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_fixed\SyncLease-SyncLease_fixed-20261208-201603-200.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_fixed\SyncLease-SyncLease_fixed-20261208-201603-200.json
+CHECK SyncLease_fixed_coverage.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=220837 DISTINCT=78192
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_fixed_coverage\SyncLease-SyncLease_fixed_coverage-20261208-201605-826.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_fixed_coverage\SyncLease-SyncLease_fixed_coverage-20261208-201605-826.json
+CHECK SyncLease_buggy.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=236 DISTINCT=178
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_buggy\SyncLease-SyncLease_buggy-20261208-201608-803.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\SyncLease_buggy\SyncLease-SyncLease_buggy-20261208-201608-803.json
+CHECK ClearRecovery_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=30371 DISTINCT=9988
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_fixed\ClearRecovery-ClearRecovery_fixed-20261208-201610-291.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_fixed\ClearRecovery-ClearRecovery_fixed-20261208-201610-291.json
+CHECK ClearRecovery_fixed_coverage.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=30371 DISTINCT=9988
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_fixed_coverage\ClearRecovery-ClearRecovery_fixed_coverage-20261208-201612-172.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_fixed_coverage\ClearRecovery-ClearRecovery_fixed_coverage-20261208-201612-172.json
+CHECK ClearRecovery_buggy.cfg [rejected-abstraction-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=1201 DISTINCT=526
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_buggy\ClearRecovery-ClearRecovery_buggy-20261208-201613-835.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\ClearRecovery_buggy\ClearRecovery-ClearRecovery_buggy-20261208-201613-835.json
+CHECK Reconnect_fixed.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=7110165 DISTINCT=2124860
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_fixed\Reconnect-Reconnect_fixed-20261208-201615-255.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_fixed\Reconnect-Reconnect_fixed-20261208-201615-255.json
+CHECK Reconnect_fixed_coverage.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=7110165 DISTINCT=2124860
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_fixed_coverage\Reconnect-Reconnect_fixed_coverage-20261208-201733-493.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_fixed_coverage\Reconnect-Reconnect_fixed_coverage-20261208-201733-493.json
+CHECK Reconnect_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=78 DISTINCT=45
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_buggy\Reconnect-Reconnect_buggy-20261208-201836-248.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_buggy\Reconnect-Reconnect_buggy-20261208-201836-248.json
+CHECK Reconnect_preview_mutant.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=268 DISTINCT=143
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_preview_mutant\Reconnect-Reconnect_preview_mutant-20261208-201837-924.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_preview_mutant\Reconnect-Reconnect_preview_mutant-20261208-201837-924.json
+CHECK Reconnect_ack_mutant.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=416 DISTINCT=215
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_ack_mutant\Reconnect-Reconnect_ack_mutant-20261208-201839-773.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_ack_mutant\Reconnect-Reconnect_ack_mutant-20261208-201839-773.json
+CHECK Reconnect_archive_mutant.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=4480 DISTINCT=1958
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_archive_mutant\Reconnect-Reconnect_archive_mutant-20261208-201841-542.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\Reconnect_archive_mutant\Reconnect-Reconnect_archive_mutant-20261208-201841-542.json
+CHECK UiSubmit.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=283 DISTINCT=102
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit\UiSubmit-UiSubmit-20261208-201843-448.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit\UiSubmit-UiSubmit-20261208-201843-448.json
+CHECK UiSubmit_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=28 DISTINCT=23
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_buggy\UiSubmit-UiSubmit_buggy-20261208-201845-268.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_buggy\UiSubmit-UiSubmit_buggy-20261208-201845-268.json
+CHECK UiSubmit_foreign.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=4 DISTINCT=4
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_foreign\UiSubmit-UiSubmit_foreign-20261208-201847-238.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_foreign\UiSubmit-UiSubmit_foreign-20261208-201847-238.json
+CHECK UiSubmit_lateclear.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=203 DISTINCT=84
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_lateclear\UiSubmit-UiSubmit_lateclear-20261208-201849-227.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\UiSubmit_lateclear\UiSubmit-UiSubmit_lateclear-20261208-201849-227.json
+CHECK DraftLifecycle.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=5290 DISTINCT=2293
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycle\DraftLifecycle-DraftLifecycle-20261208-201851-255.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycle\DraftLifecycle-DraftLifecycle-20261208-201851-255.json
+CHECK DraftLifecycle_buggy.cfg [source-counterexample]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=1502 DISTINCT=910
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycle_buggy\DraftLifecycle-DraftLifecycle_buggy-20261208-201853-678.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycle_buggy\DraftLifecycle-DraftLifecycle_buggy-20261208-201853-678.json
+CHECK DraftLifecycleIdentity.cfg [safety]
+STATUS=exhaustive-success RAW_EXIT=0 STATES=22999 DISTINCT=16381
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity\DraftLifecycleIdentity-DraftLifecycleIdentity-20261208-201855-804.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity\DraftLifecycleIdentity-DraftLifecycleIdentity-20261208-201855-804.json
+CHECK DraftLifecycleIdentity_buggy.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=4741 DISTINCT=4739
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity_buggy\DraftLifecycleIdentity-DraftLifecycleIdentity_buggy-20261208-201914-367.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity_buggy\DraftLifecycleIdentity-DraftLifecycleIdentity_buggy-20261208-201914-367.json
+CHECK DraftLifecycleIdentity_recovery_buggy.cfg [model-mutant]
+STATUS=expected-counterexample RAW_EXIT=12 STATES=8138 DISTINCT=8102
+VERSION=TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+LOG=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity_recovery_buggy\DraftLifecycleIdentity-DraftLifecycleIdentity_recovery_buggy-20261208-201917-085.log SUMMARY=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\DraftLifecycleIdentity_recovery_buggy\DraftLifecycleIdentity-DraftLifecycleIdentity_recovery_buggy-20261208-201917-085.json
+MATRIX accepted=50/50 unchanged=True summary=F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\final-tlc-matrix\matrix-summary.json

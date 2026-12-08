@@ -1,0 +1,34 @@
+{
+  "head": "9e1b5b22b1878cdbe1f592945880ab023b7ae20a",
+  "baseline": "a2a38c4",
+  "fixtureTests": 26,
+  "existingCursorTests": 23,
+  "focusedExit": 0,
+  "productionChanged": false,
+  "hashes": [
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\src\\db\\sync.ts",
+      "sha256": "B4F80403366CBEC649AFA3ADDAB42C851E656155FCD7D97EAAC8A64687DF6FD8"
+    },
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\tests\\sync-error-fallback-audit.test.ts",
+      "sha256": "862EA959C5AB635512B85BE8C77F18E9D8E57ACDBCAFBA06576CFA3BA487336A"
+    },
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-sync-G40-focused-initial.log",
+      "sha256": "810CA2CCEBFE680831EEFDCD2175DD29DF2A0C267011ADF894420D6120524199"
+    },
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-sync-G40-focused-final.log",
+      "sha256": "A5CFF58BFDD6ED91AD50201DAFCB6A400D59A4F57E3E90F082800BB0BB3913B8"
+    },
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-sync-G40-traces.json",
+      "sha256": "ED287D24BC4D602B43E2EA29E68B56B0C7A14D76A72CC59C583C682D46263A65"
+    },
+    {
+      "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-sync-G40-results.json",
+      "sha256": "3609B16CDEE87EF86067CCBDE59218C3092D97CA768BED2FFAF64F5D72080EF6"
+    }
+  ]
+}

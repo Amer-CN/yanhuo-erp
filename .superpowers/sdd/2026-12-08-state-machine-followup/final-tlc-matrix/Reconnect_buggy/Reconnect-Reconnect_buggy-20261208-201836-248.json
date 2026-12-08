@@ -1,0 +1,17 @@
+{
+  "model": "Reconnect",
+  "config": "Reconnect_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvRecoverableRefusal",
+  "matchedViolation": "InvRecoverableRefusal",
+  "statesGenerated": 78,
+  "distinctStates": 45,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\Reconnect_buggy\\Reconnect-Reconnect_buggy-20261208-201836-248.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\Reconnect_buggy\\Reconnect-Reconnect_buggy-20261208-201836-248.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\final-tlc-matrix\\Reconnect_buggy\\Reconnect-Reconnect_buggy-20261208-201836-248.log.stderr.txt"
+}

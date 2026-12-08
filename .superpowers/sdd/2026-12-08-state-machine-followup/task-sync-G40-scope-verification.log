@@ -1,0 +1,16 @@
+9e1b5b22b1878cdbe1f592945880ab023b7ae20a
+G40_SOURCE_DIFF_EXIT=0
+G40_TRACKED_WHITESPACE_EXIT=0
+G40_FIXTURE_WHITESPACE_EXIT=1
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-evidence-index.json
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-focused-final.log
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-focused-initial.log
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-report.md
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-results.json
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-scope-verification.log
+?? .superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-traces.json
+?? tests/sync-error-fallback-audit.test.ts
+B4F80403366CBEC649AFA3ADDAB42C851E656155FCD7D97EAAC8A64687DF6FD8 F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\src\db\sync.ts
+862EA959C5AB635512B85BE8C77F18E9D8E57ACDBCAFBA06576CFA3BA487336A F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\sync-error-fallback-audit.test.ts
+A5CFF58BFDD6ED91AD50201DAFCB6A400D59A4F57E3E90F082800BB0BB3913B8 F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-sync-G40-focused-final.log
+G40_FIXTURE_NO_INDEX_INTERPRETATION=--no-index implies --exit-code; check=1 normal-diff=1, no whitespace diagnostics; fixture/report tool grep [space/tab]+end-of-line has no matches. This is not a Vitest RED.

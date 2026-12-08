@@ -1,7 +1,7 @@
 {
-  "startedAt": "2026-12-08T15:47:23.3428790Z",
-  "endedAt": "2026-12-08T15:48:06.2758953Z",
-  "head": "0123acea376ca5fca600be6d817b0ad5d9d56d9c",
+  "startedAt": "2026-12-08T16:09:00.5845880Z",
+  "endedAt": "2026-12-08T16:09:37.7702967Z",
+  "head": "304df67971d35dbaaccab6057e80b61b22571ffc",
   "runtimeInputCount": 108,
   "inputSha256Before": {
     ".superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html": "2F2146025668B45F65563DC54A7F8A17F915C3E3EC7EF54740FB0932DC686756",
@@ -233,11 +233,11 @@
         "C:\\Users\\Admin\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\pnpm\\bin\\pnpm.mjs",
         "test"
       ],
-      "startedAt": "2026-12-08T15:47:23.5378868Z",
-      "endedAt": "2026-12-08T15:47:40.2019383Z",
+      "startedAt": "2026-12-08T16:09:00.8061107Z",
+      "endedAt": "2026-12-08T16:09:13.7052713Z",
       "exitCode": 0,
       "log": ".superpowers/sdd/2026-12-08-state-machine-followup/delivery-test.log",
-      "logSha256": "8712B8C433815C8FA832F2225A5C2CF4C786B497145334DC0BB1432F6ED6A27F"
+      "logSha256": "9FEF2764B0C4FFA0E08EDA13AA935D352434FFECA13A08A8D2A5B6E27A6FBDDD"
     },
     {
       "command": "pnpm build",
@@ -246,11 +246,11 @@
         "C:\\Users\\Admin\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\pnpm\\bin\\pnpm.mjs",
         "build"
       ],
-      "startedAt": "2026-12-08T15:47:40.2078098Z",
-      "endedAt": "2026-12-08T15:47:57.9287677Z",
+      "startedAt": "2026-12-08T16:09:13.7123088Z",
+      "endedAt": "2026-12-08T16:09:29.9483031Z",
       "exitCode": 0,
       "log": ".superpowers/sdd/2026-12-08-state-machine-followup/delivery-build.log",
-      "logSha256": "39583448D3ACDF82C894C410A2B00979A10E49B9703B60535F7819B8D5C5358D"
+      "logSha256": "82ED66A7482C737D9C99EE7CB47D1B0477233D5664A255B589F742A173DE1AD7"
     },
     {
       "command": "C6 actual native list failure/retry/empty",
@@ -260,8 +260,8 @@
         "--label",
         "bound-delivery"
       ],
-      "startedAt": "2026-12-08T15:47:57.9306532Z",
-      "endedAt": "2026-12-08T15:48:02.7445995Z",
+      "startedAt": "2026-12-08T16:09:29.9498328Z",
+      "endedAt": "2026-12-08T16:09:34.7631956Z",
       "exitCode": 0,
       "log": ".superpowers/sdd/2026-12-08-state-machine-followup/delivery-c6-list.log",
       "logSha256": "40360D0343DA05774922D06ECF3922F635847ACC2778CA765AFC3598802A6E3E"
@@ -272,8 +272,8 @@
       "arguments": [
         ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-review-count.py"
       ],
-      "startedAt": "2026-12-08T15:48:02.7454033Z",
-      "endedAt": "2026-12-08T15:48:06.1886012Z",
+      "startedAt": "2026-12-08T16:09:34.7642018Z",
+      "endedAt": "2026-12-08T16:09:37.6892937Z",
       "exitCode": 0,
       "log": ".superpowers/sdd/2026-12-08-state-machine-followup/delivery-c6-count.log",
       "logSha256": "15DCB1BC726F44D13B68CDA2857CB89CDEBAE8332E6F74F38860FFD9E341016F"

@@ -1,5 +1,7 @@
 # Extra/C5 — actual product-page pending-write interleavings
 
+> Historical investigation-only report. It records the original REDs and policy options before repair; “no source change/no commit” below describes that investigative task only. The implemented selected policy, follow-up close-animation RED, final GREEN, independent approval and scoped commit are authoritative in [C5 fix report](task-extra-C5-fix-report.md) and [C5 final review](task-extra-C5-final-review.md).
+
 ## Disposition
 
 **Confirmed local RED, open; no production repair or business policy chosen.** This audit reproduced observable failures through the actual `ProductsPage` → `ProductFormModal` → production repository/Dexie path, using a real separate native IndexedDB `readwrite` transaction as the delay. The final fixture also passes the actual `AppShell.useToast().showToast` callback to the page and renders production `Toast`. The form save, archive, delete, and close callbacks are the production implementations, not mock replacements. `ProductsPage` is mounted directly in the existing empty browser harness; the full App/bootstrap/route shell is not mounted.

@@ -1,0 +1,80 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 远端版本键必须包含 lineIds，即使写入与业务毫秒相同也分成不同快照组 21ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 真实 syncNow 改成 20元/2件后撤销为 10元/1件，删除新明细并用新业务版本回推 62ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations 53ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict 22ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview 17ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > Toast 后本地再次改动时拒绝撤销并完整保留当前账本 20ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注 35ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 订单在第一页、明细第二页时，累计改动在组完整后可撤销 49ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 全量重放完成，已应用 1 行
+
+stdout | tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices
+{"candidate":"sync/G33","resumeCasFailed":true,"oldTokenRejected":true,"freshChoicesRequired":true,"freshConfirmResumed":true}
+
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows 17ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots 17ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a changed clear marker even when every business row is unchanged 20ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for offline and preserves the persistent pause 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-page and preserves the persistent pause 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-record and preserves the persistent pause 7ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > repreviews and confirms fresh choices after config storage fails following the atomic commit 17ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices 17ms
+stderr | tests/remote-order-undo.test.ts > 完整订单远端撤销 > closed 汇总重算失败不回滚或伪报整单撤销失败
+[sync] 订单撤销已完成，但场次汇总重算失败（s1） Error: summary storage failed
+    at Object.hook (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\remote-order-undo.test.ts:236:32)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同时间戳换行清单必须开启新撤销组，撤销只回退到紧邻的前一版 20ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照 17ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > closed 汇总重算失败不回滚或伪报整单撤销失败 57ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 撤销 closed 场订单后重算本地场次汇总 17ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects changed generation and modified preview scope before applying anything 24ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: missing-header 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: incomplete-lines 7ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: shared-line 6ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > ignores device settings while retaining legacy complete order groups 12ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > previews a paginated ledger snapshot without applying or queuing records 51ms
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 后续远端页面替换订单撤销能力后，旧能力拒绝覆盖最新账本
+{"candidate":"sync/G19","staleCapability":true,"staleKeyStillStored":false,"oldRestoreRejected":true,"latestLedgerPreserved":true}
+
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows 19ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete 12ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > groups each order with its complete lines and applies a selected local version together 13ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale local snapshot and keeps the ledger paused 7ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale remote snapshot and keeps the ledger paused 7ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger 7ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 旧明细墓碑早一轮到达，重开数据库后仍恢复首次变更前的完整订单 25ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 本地旧单明细不完整时不能制造可撤销快照 14ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 指纹核验与恢复同事务：应用前已提交的本地编辑不能被撤销覆盖 20ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 后续远端页面替换订单撤销能力后，旧能力拒绝覆盖最新账本 24ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > 仅最新20份完整撤销组占容量，不完整记录不挤掉可用快照 57ms
+ ✓ tests/remote-order-undo.test.ts > 完整订单远端撤销 > legacy 无 manifest 仍同步明细，但提示仅查看核对且撤销明确拒绝 10ms
+
+ Test Files  2 passed (2)
+      Tests  40 passed (40)
+   Start at  15:09:55
+   Duration  1.88s (transform 297ms, setup 787ms, collect 103ms, tests 845ms, environment 0ms, prepare 329ms)
+

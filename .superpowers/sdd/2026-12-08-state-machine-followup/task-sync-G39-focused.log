@@ -1,0 +1,63 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > incomplete or expired order snapshots expose review instead of automatic undo 1ms
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > explicit void/restore semantics remain available for legacy orders 0ms
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > persistent pause and lost/busy leases never schedule automatic network retry 1ms
+ ✓ tests/sync-control.test.ts > 生产 facade 的事务边界 > 首次 assertWritable 必须复用调用方事务，不可因 lazy await 提前提交 25ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 新库返回 state 默认值；callback 在事务外，租约持有 30 秒且 finally 释放 6ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 两个独立连接竞争只让一个 callback 进入，另一个抛 typed busy 4ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > pause 先提交 generation/暂停原因并释放 owner，再 abort 本机 callback 4ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > pause 经连接关闭、重新构造 coordinator 后仍然保持 3ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 另实例 pause 后旧 lease 即便未 abort 也不能通过 assert，resume 也不能复活旧 lease 5ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > resume 用 expectedGeneration 做 CAS，陈旧请求不能覆盖更新的暂停 6ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 generation，拒绝不再匹配的 lease 10ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 ownerId，拒绝不再匹配的 lease 5ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 fence，拒绝不再匹配的 lease 9ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 expiresAt，拒绝不再匹配的 lease 10ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 paused，拒绝不再匹配的 lease 4ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations 94ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 租期恰好过期可接管；旧 finally 不会释放新 owner，fence 单调递增 11ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > callback 抛错仍释放租约，保留原错误，另一实例随后可取得锁 4ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent/assertWritable 在含 syncMeta 的调用方事务内复用同一事务 3ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 事务内尚未提交的失效修改也必须被 assertCurrent 读到 3ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 维护先使旧同步失效，锁住写入和恢复；结束仍保持 paused 5ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 维护 callback 抛错也清 maintenance，继续暂停并可离线写入 3ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 普通 paused 允许离线写入；同事务未提交的 maintenance 必须挡住写入 2ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 过期维护可由新维护接管，旧维护 finally 不能清新维护标记或 owner 4ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 10 秒心跳续至当前时间加 30 秒，新的实例仍不能抢占 5ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 另实例使 generation 失效后心跳 CAS 失败，旧 signal abort 且不复活租约 6ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 心跳遇到真实 IDB 关闭也 abort，释放不能清掉另一实例的 owner 3ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict 22ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview 13ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows 13ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots 23ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a changed clear marker even when every business row is unchanged 23ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for offline and preserves the persistent pause 8ms
+stdout | tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices
+{"candidate":"sync/G33","resumeCasFailed":true,"oldTokenRejected":true,"freshChoicesRequired":true,"freshConfirmResumed":true}
+
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-page and preserves the persistent pause 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-record and preserves the persistent pause 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > repreviews and confirms fresh choices after config storage fails following the atomic commit 26ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices 21ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects changed generation and modified preview scope before applying anything 11ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: missing-header 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: incomplete-lines 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: shared-line 7ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > ignores device settings while retaining legacy complete order groups 13ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > previews a paginated ledger snapshot without applying or queuing records 45ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows 11ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete 11ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > groups each order with its complete lines and applies a selected local version together 12ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale local snapshot and keeps the ledger paused 8ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale remote snapshot and keeps the ledger paused 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success 12ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger 7ms
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Start at  15:31:45
+   Duration  1.94s (transform 392ms, setup 1.34s, collect 220ms, tests 580ms, environment 1ms, prepare 577ms)
+

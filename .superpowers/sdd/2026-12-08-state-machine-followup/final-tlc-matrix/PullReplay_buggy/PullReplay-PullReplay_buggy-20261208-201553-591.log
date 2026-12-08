@@ -1,0 +1,218 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 113 and seed 2364935702261681997 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 4220] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\state-machine-followup\formal\tla\PullReplay.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PullReplay
+Starting... (2026-12-08 20:15:54)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 20:15:54.
+Error: Invariant InvNoSkippedUnobligated is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = {<<2, 2>>}
+/\ resume = <<0, 0>>
+/\ seen = {}
+/\ invalid = {<<3, 1>>}
+/\ request = <<1, 0>>
+/\ applied = {}
+/\ diagnostics = {}
+/\ watermark = <<6, 1>>
+/\ phase = "fetch"
+/\ obligation = {}
+/\ scanned = {}
+/\ fetched = {}
+
+State 2: <PullPage line 19, col 13 to line 20, col 108 of module PullReplay>
+/\ pending = {<<2, 2>>}
+/\ resume = <<0, 0>>
+/\ seen = {"fetch"}
+/\ invalid = {<<3, 1>>}
+/\ request = <<1, 0>>
+/\ applied = {}
+/\ diagnostics = {}
+/\ watermark = <<6, 1>>
+/\ phase = "apply"
+/\ obligation = {}
+/\ scanned = {}
+/\ fetched = {<<2, 1>>, <<2, 2>>}
+
+State 3: <Apply line 21, col 10 to line 26, col 74 of module PullReplay>
+/\ pending = {<<2, 2>>}
+/\ resume = <<0, 0>>
+/\ seen = {"fetch", "apply"}
+/\ invalid = {<<3, 1>>}
+/\ request = <<1, 0>>
+/\ applied = {<<2, 1>>}
+/\ diagnostics = {}
+/\ watermark = <<6, 1>>
+/\ phase = "advance"
+/\ obligation = {<<2, 2>>}
+/\ scanned = {<<2, 1>>, <<2, 2>>}
+/\ fetched = {<<2, 1>>, <<2, 2>>}
+
+State 4: <AdvanceCursor line 27, col 18 to line 30, col 103 of module PullReplay>
+/\ pending = {<<2, 2>>}
+/\ resume = <<0, 0>>
+/\ seen = {"fetch", "apply", "advance"}
+/\ invalid = {<<3, 1>>}
+/\ request = <<6, 1>>
+/\ applied = {<<2, 1>>}
+/\ diagnostics = {}
+/\ watermark = <<6, 1>>
+/\ phase = "probe"
+/\ obligation = {<<2, 2>>}
+/\ scanned = {<<2, 1>>, <<2, 2>>}
+/\ fetched = {<<2, 1>>, <<2, 2>>}
+
+The coverage statistics at 2026-12-08 20:15:54
+<Init line 16, col 1 to line 16, col 4 of module PullReplay>: 2:2
+  line 16, col 9 to line 18, col 50 of module PullReplay: 2
+<PullPage line 19, col 1 to line 19, col 8 of module PullReplay>: 1:4
+  line 19, col 16 to line 19, col 28 of module PullReplay: 12
+  |line 19, col 16 to line 19, col 20 of module PullReplay: 8
+  line 19, col 33 to line 19, col 54 of module PullReplay: 4
+  |line 19, col 42 to line 19, col 54 of module PullReplay: 4
+  ||line 12, col 12 to line 12, col 81 of module PullReplay: 4:35
+  |||line 12, col 33 to line 12, col 80 of module PullReplay: 16
+  ||||line 12, col 33 to line 12, col 78 of module PullReplay: 16
+  |||||line 12, col 45 to line 12, col 77 of module PullReplay: 16
+  ||||||line 12, col 66 to line 12, col 76 of module PullReplay: 64
+  |||||||line 9, col 16 to line 9, col 52 of module PullReplay: 64
+  ||||||||line 9, col 16 to line 9, col 24 of module PullReplay: 64
+  ||||||||line 9, col 30 to line 9, col 51 of module PullReplay: 44
+  |||||||||line 9, col 30 to line 9, col 38 of module PullReplay: 44
+  |||||||||line 9, col 43 to line 9, col 51 of module PullReplay: 24
+  |||||||line 12, col 73 to line 12, col 73 of module PullReplay: 64
+  |||||||line 12, col 75 to line 12, col 75 of module PullReplay: 64
+  ||||||line 12, col 52 to line 12, col 62 of module PullReplay: 16
+  |||||||line 11, col 16 to line 11, col 41 of module PullReplay: 16:80
+  ||||||||line 11, col 30 to line 11, col 40 of module PullReplay: 64
+  ||||||||line 11, col 23 to line 11, col 26 of module PullReplay: 16
+  |||line 12, col 19 to line 12, col 29 of module PullReplay: 4
+  ||||line 11, col 16 to line 11, col 41 of module PullReplay: 4:20
+  |||||line 11, col 30 to line 11, col 40 of module PullReplay: 16
+  |||||line 11, col 23 to line 11, col 26 of module PullReplay: 4
+  ||line 19, col 47 to line 19, col 53 of module PullReplay: 4
+  line 19, col 59 to line 19, col 72 of module PullReplay: 4
+  line 19, col 77 to line 19, col 101 of module PullReplay: 4
+  line 20, col 16 to line 20, col 108 of module PullReplay: 4
+<Apply line 21, col 1 to line 21, col 5 of module PullReplay>: 1:2
+  line 21, col 13 to line 21, col 25 of module PullReplay: 9
+  |line 21, col 13 to line 21, col 17 of module PullReplay: 7
+  line 21, col 30 to line 21, col 58 of module PullReplay: 2
+  line 22, col 13 to line 22, col 68 of module PullReplay: 2
+  line 23, col 13 to line 23, col 64 of module PullReplay: 2
+  line 24, col 13 to line 24, col 77 of module PullReplay: 2
+  line 25, col 13 to line 25, col 57 of module PullReplay: 2
+  line 26, col 13 to line 26, col 74 of module PullReplay: 2
+<AdvanceCursor line 27, col 1 to line 27, col 13 of module PullReplay>: 1:2
+  line 27, col 21 to line 27, col 35 of module PullReplay: 7
+  |line 27, col 21 to line 27, col 25 of module PullReplay: 6
+  line 27, col 40 to line 27, col 94 of module PullReplay: 1
+  |line 27, col 51 to line 27, col 94 of module PullReplay: 2
+  ||line 10, col 17 to line 10, col 44 of module PullReplay: 2
+  ||line 27, col 59 to line 27, col 67 of module PullReplay: 2
+  ||line 27, col 69 to line 27, col 93 of module PullReplay: 2
+  |||line 13, col 18 to line 13, col 79 of module PullReplay: 2
+  ||||line 13, col 21 to line 13, col 24 of module PullReplay: 2
+  ||||line 13, col 38 to line 13, col 79 of module PullReplay: 2
+  |||||line 13, col 55 to line 13, col 79 of module PullReplay: 4
+  ||||||line 13, col 68 to line 13, col 79 of module PullReplay: 8
+  ||||||line 13, col 64 to line 13, col 64 of module PullReplay: 4
+  |||||line 13, col 51 to line 13, col 51 of module PullReplay: 2
+  |||line 27, col 78 to line 27, col 84 of module PullReplay: 2
+  line 28, col 21 to line 28, col 125 of module PullReplay: 1
+  |line 28, col 30 to line 28, col 125 of module PullReplay: 2
+  ||line 28, col 33 to line 28, col 44 of module PullReplay: 2
+  ||line 28, col 82 to line 28, col 125 of module PullReplay: 2
+  |||line 10, col 17 to line 10, col 44 of module PullReplay: 2
+  |||line 28, col 90 to line 28, col 98 of module PullReplay: 2
+  |||line 28, col 100 to line 28, col 124 of module PullReplay: 2
+  ||||line 13, col 18 to line 13, col 79 of module PullReplay: 2
+  |||||line 13, col 21 to line 13, col 24 of module PullReplay: 2
+  |||||line 13, col 38 to line 13, col 79 of module PullReplay: 2
+  ||||||line 13, col 55 to line 13, col 79 of module PullReplay: 4
+  |||||||line 13, col 68 to line 13, col 79 of module PullReplay: 8
+  |||||||line 13, col 64 to line 13, col 64 of module PullReplay: 4
+  ||||||line 13, col 51 to line 13, col 51 of module PullReplay: 2
+  ||||line 28, col 109 to line 28, col 115 of module PullReplay: 2
+  line 29, col 21 to line 29, col 34 of module PullReplay: 1
+  line 29, col 39 to line 29, col 65 of module PullReplay: 1
+  |line 29, col 45 to line 29, col 65 of module PullReplay: 2
+  line 30, col 21 to line 30, col 103 of module PullReplay: 1
+<Probe line 31, col 1 to line 31, col 5 of module PullReplay>: 0:0
+  line 31, col 13 to line 31, col 25 of module PullReplay: 4
+  line 31, col 30 to line 31, col 62 of module PullReplay: 0
+  line 31, col 67 to line 31, col 78 of module PullReplay: 0
+  line 32, col 13 to line 32, col 37 of module PullReplay: 0
+  line 33, col 13 to line 33, col 106 of module PullReplay: 0
+<ReplayResume line 34, col 1 to line 34, col 12 of module PullReplay>: 0:0
+  line 34, col 20 to line 34, col 30 of module PullReplay: 4
+  line 34, col 35 to line 34, col 49 of module PullReplay: 0
+  line 34, col 54 to line 34, col 74 of module PullReplay: 0
+  line 34, col 79 to line 34, col 104 of module PullReplay: 0
+  line 35, col 19 to line 35, col 111 of module PullReplay: 0
+<ReplayPage line 36, col 1 to line 36, col 10 of module PullReplay>: 0:0
+  line 36, col 18 to line 36, col 37 of module PullReplay: 4
+  line 36, col 42 to line 36, col 63 of module PullReplay: 0
+  line 36, col 68 to line 36, col 88 of module PullReplay: 0
+  line 37, col 17 to line 37, col 47 of module PullReplay: 0
+  line 38, col 17 to line 38, col 109 of module PullReplay: 0
+<ReplayApply line 39, col 1 to line 39, col 11 of module PullReplay>: 0:0
+  line 39, col 19 to line 39, col 38 of module PullReplay: 4
+  line 39, col 43 to line 39, col 71 of module PullReplay: 0
+  line 40, col 18 to line 40, col 73 of module PullReplay: 0
+  line 41, col 18 to line 41, col 69 of module PullReplay: 0
+  line 42, col 18 to line 42, col 82 of module PullReplay: 0
+  line 43, col 18 to line 43, col 72 of module PullReplay: 0
+  line 44, col 18 to line 44, col 51 of module PullReplay: 0
+  line 44, col 56 to line 44, col 70 of module PullReplay: 0
+  line 44, col 75 to line 44, col 106 of module PullReplay: 0
+  line 45, col 18 to line 45, col 61 of module PullReplay: 0
+<PendingPush line 46, col 1 to line 46, col 11 of module PullReplay>: 2:3
+  line 46, col 19 to line 46, col 28 of module PullReplay: 7
+  |line 46, col 19 to line 46, col 25 of module PullReplay: 4
+  |line 46, col 27 to line 46, col 28 of module PullReplay: 4
+  line 46, col 33 to line 46, col 61 of module PullReplay: 3
+  line 46, col 66 to line 46, col 97 of module PullReplay: 3
+  line 47, col 19 to line 47, col 65 of module PullReplay: 3
+  line 48, col 19 to line 48, col 98 of module PullReplay: 3
+<RepairInvalid line 49, col 1 to line 49, col 13 of module PullReplay>: 3:3
+  line 49, col 21 to line 49, col 30 of module PullReplay: 7
+  |line 49, col 21 to line 49, col 27 of module PullReplay: 4
+  |line 49, col 29 to line 49, col 30 of module PullReplay: 4
+  line 49, col 35 to line 49, col 63 of module PullReplay: 3
+  line 49, col 68 to line 49, col 99 of module PullReplay: 3
+  line 50, col 21 to line 50, col 69 of module PullReplay: 3
+  line 51, col 21 to line 51, col 100 of module PullReplay: 3
+<Done line 52, col 1 to line 52, col 4 of module PullReplay>: 0:0
+  line 52, col 12 to line 52, col 25 of module PullReplay: 4
+  line 52, col 30 to line 52, col 43 of module PullReplay: 0
+<InvWatermarkMonotone line 55, col 1 to line 55, col 20 of module PullReplay>
+  line 55, col 25 to line 55, col 50 of module PullReplay: 9
+<InvNoSkippedUnobligated line 56, col 1 to line 56, col 23 of module PullReplay>
+  line 56, col 28 to line 56, col 145 of module PullReplay: 9
+  |line 56, col 28 to line 56, col 91 of module PullReplay: 9
+  |line 56, col 96 to line 56, col 145 of module PullReplay: 1
+  ||line 56, col 112 to line 56, col 145 of module PullReplay: 3
+  ||line 56, col 105 to line 56, col 108 of module PullReplay: 1
+<InvSkippedRetryOrDiagnostic line 58, col 1 to line 58, col 27 of module PullReplay>
+  line 58, col 32 to line 58, col 90 of module PullReplay: 8
+<InvFetchBound line 59, col 1 to line 59, col 13 of module PullReplay>
+  line 59, col 18 to line 59, col 40 of module PullReplay: 8
+<InvCompletionScanned line 57, col 1 to line 57, col 20 of module PullReplay>
+  line 57, col 25 to line 57, col 54 of module PullReplay: 8
+End of statistics.
+12 states generated, 9 distinct states found, 3 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 3 and the 95th percentile is 3).
+Finished in 00s at (2026-12-08 20:15:54)
+
+

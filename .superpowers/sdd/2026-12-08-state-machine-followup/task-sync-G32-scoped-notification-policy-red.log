@@ -1,0 +1,59 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+[audit G32] {"ledger":"ledger-b","knownIds":["order:shared-id","product:bad-a"],"warning":"拉取到非法数据已跳过：product:bad-a","pulledOrders":0,"restored":[{"type":"restored","kind":"order","recordId":"shared-id"}],"localRowPresent":true}
+
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+ × tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored 74ms
+   → expected [ { type: 'restored', …(6) } ] to deeply equal []
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+AssertionError: expected [ { type: 'restored', …(6) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "canUndo": false,
++     "kind": "order",
++     "label": "18:00 那单 ¥0.00",
++     "recordId": "shared-id",
++     "remote": {
++       "createdAt": "2026-11-01T10:00:00.000Z",
++       "deviceId": "other-device",
++       "id": "shared-id",
++       "operator": "另一台",
++       "payMethod": "cash",
++       "totalFen": 0,
++       "updatedAt": "2026-12-01T10:00:00.000Z",
++     },
++     "type": "restored",
++     "undoDisabledReason": "撤销快照已超过保留范围，请到销售记录核对",
++   },
++ ]
+
+ ❯ tests/sync-diagnostics-audit.test.ts:175:36
+    173|       localRowPresent: Boolean(await db.orders.get('shared-id')) }));
+    174|     // Conditional policy hypothesis: seen ids belong to the selected …
+    175|     expect(result.impact.restored).toEqual([]);
+       |                                    ^
+    176|   });
+    177| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  04:38:10
+   Duration  1.02s (transform 205ms, setup 264ms, collect 53ms, tests 75ms, environment 0ms, prepare 103ms)
+
+
+EXIT=1

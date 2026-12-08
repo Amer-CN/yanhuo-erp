@@ -1,6 +1,6 @@
 # 形式化审计最终追踪表
 
-源码起点 `c90348b`；设计/计划批准提交 `737c37a`；本地候选位于 `opening-stock-carryover`。没有授权生产账本、生产 SQL、push/deploy。完整候选逐项分类和所有语义分组位于 [final-candidate-classification.md](final-candidate-classification.md)；它是对初始假设的最终处理，不把最初的“可疑”当作已确认缺陷。
+继承总审计源码起点 `c90348b`、设计/计划批准提交 `737c37a`；后续候选在 `opening-stock-carryover` 基线 `a2a38c4` 上隔离于 `state-machine-followup`。本轮未授权、未执行生产账本、生产 SQL、push/deploy。75 条当前 disposition 与历史假设之间的差异唯一记录在 [final-candidate-classification.md](final-candidate-classification.md)；不把初始“可疑”当作已确认缺陷。最终命令、退出码和输入哈希见[follow-up delivery report](../../docs/superpowers/reports/2026-12-08-state-machine-followup.md)。
 
 ## 证据与范围
 
@@ -31,6 +31,17 @@
 | DraftLifecycleIdentity | storage slot/mounted key/payload/envelope/mode独立；matching/mismatch加载和恢复，blocked preview不可保存；load和recovery两个独立guard mutant | [draft](../../tests/recordDraft.test.ts)、Task5c source-refinement边界；model`9be8051`，Task5c最终Approved；不会通过守卫常量藏住invariant。 |
 | UiSubmit | 同一JS回调两次click、deferred React commit、IDB成功/失败与retired A/B remount；单实例one-write与新B保留，selector小抽象 | [实际浏览器](../../scripts/e2e-state-machine-draft.py)native写库1单/1批、device target和A/B保存；source`734578a`，model`9be8051`；不声称普通native双击或多实例repo幂等。 |
 
+## 2026-12-08 follow-up：有运行时证据但没有新增完整 UI TLC 模型
+
+| 候选 / 转移边界 | 源码/运行时验证与提交 | 模型限制 |
+|---|---|---|
+| G6 历史冲突操作 | [`sync.ts`](../../src/db/sync.ts) 当前 baseline + 事务内复核；`tests/sync-diagnostics-audit.test.ts` stale/concurrent void/unchanged controls；scope report+独立 native review；commit `fb54772`。保留历史、旧操作失效是用户选择。 | ParentLine aggregate subset adjacent only；无全量 history/adoption/liveQuery TLC。 |
+| G39 transient sync error projection | [`useSync.ts`](../../src/ui/useSync.ts) hook-local error retained across finally refresh/Busy; real hook/native DOM RED→GREEN; commit `a1407ed`。 | SyncLease finite state machine does not prove React hook order/status projection; no hook TLC. |
+| C3 ToastHost replacement | [`AppShell.tsx`](../../src/ui/AppShell.tsx) capture→clear→call; actual sync-generated action native DOM RED→GREEN; commit `dec85fb`. | Toast timer/priority/async callbacks not fully modeled; no Toast TLC. |
+| C5 ProductsPage gate + Sheet exit recovery | [`ProductsPage.tsx`](../../src/ui/pages/ProductsPage.tsx), [`kit.tsx`](../../src/ui/kit.tsx); native same-page IDB-lock and close-first Escape/mouse schedules; 21/231 acceptance +3/18 close-animation; scoped approval; commit `0123ace`. | No ProductForm/Sheet exit/history TLC. |
+| C6 settings list/count read status | [`SettingsPage.tsx`](../../src/ui/pages/SettingsPage.tsx); actual native snapshot/conflict list/count AbortError, retry and successful-empty controls; final 14/14+10/10 and scoped approval; final commit recorded in delivery report. | No UI list/count liveQuery/ErrorBoundary TLC; Dexie source dependency path for G6 baseline updates is source-reviewed, not a distinct model. |
+| G19/G33, G28/G32 | G19 stale Toast retains user-selected entry but real click refuses; G33 old preview token fails closed; G28 transient diagnostics and G32 device-wide seen-ID attribution explicitly user-accepted. See per-task reports and classification. | No Toast policy/history or reconnect UI TLC for these decisions. |
+
 ## 使用真实回归验证、没有额外伪造模型的边界
 
 | 状态边界 | 证据/处理 |
@@ -49,7 +60,7 @@
 - 追加导入不覆盖已有流水ID/void；不兼容父子并集安全拒绝。缺父或错误manifest可能持续待决；10000上限fail-closed，不承诺无限进度。
 - 已提交主操作的二次summary重算仍best-effort，失败不回滚主操作，没有durable eventual repair承诺。
 - 同一仍挂载编辑器pending-save期间继续输入，成功清本实例draft为现有行为；本修复只隔离退休实例。effect尚未捕获输入时立即programmatic unmount未证明，owner是同realm而非跨tab锁。
-- X02SW、X03error boundary、X08toast、X09Sheet/history/focus、X14实体iOS pointer/blur、X15ProductForm pending dismiss、X19load error/empty以及部分status projection只盘点/测试，不存在完整TLC模型。它们在最终候选分类中逐项具名。
+- X02SW、X03error boundary、X09Sheet/history/focus、X14实体iOS pointer/blur和部分status projection仍无完整TLC模型。X08的C3 replacement已 runtime修复但无Toast模型；X15的C5 busy/Sheet close-first已runtime修复但无产品UI模型；X19的C6 list/count失败/空状态已runtime修复但无list UI模型。C4真实iOS/WebKit仍未验证，G40实际contrary PostgREST响应仍未验证；详见唯一分类。
 - 未运行生产PostgREST/RLS/HTTP、多连接真实并发、两台真机或生产账本；本地mock/有限模型不替代这些验收。
 
-完整运行命令、最终矩阵和测试结果见 [总报告](../../docs/superpowers/reports/2026-12-06-formal-state-machine-verification.md)。最终接受仍以宽范围审查和最后一次冻结矩阵/源码门禁为准。
+继承的初始审计命令、矩阵与基线结果见[原始总报告](../../docs/superpowers/reports/2026-12-06-formal-state-machine-verification.md)（2026-12-06历史截点）；后续 12 项候选状态、75 行总数、完整门禁和外部未验证条件，以[2026-12-08 follow-up 交付报告](../../docs/superpowers/reports/2026-12-08-state-machine-followup.md)和本追踪表上方 follow-up 段为当前答案。

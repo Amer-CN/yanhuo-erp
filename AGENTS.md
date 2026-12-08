@@ -45,6 +45,6 @@ React 18 + TypeScript + Vite；Dexie（IndexedDB）；GlassKit 1.40 + lucide-rea
 
 ## 当前状态
 
-**本地修复候选已验证，外部验收待完成。** 既有线上版本与本轮候选分开；本轮未部署，未做实际 PostgREST HTTP、多连接并发或目标真机验收。任务索引、已提交批次及最终测试凭证只在[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)维护，其他文档不固定测试数。
+**稳定性修复主批次**仍记录在 [`docs/superpowers/plans/2026-11-13-stability-repair.md`](docs/superpowers/plans/2026-11-13-stability-repair.md)。本 `state-machine-followup` 隔离分支从正式审计候选 `a2a38c4` 建立，完成 12 个剩余本地候选处置：G27/G39/G6/C3/C5/C6 有 bounded runtime fixes；G19/G33 的指定 unsafe-data 轨迹被源码保护拒绝；G28/G32 按用户明确策略接受；C4 与 G40 保持 named unverified local candidates。唯一分类、75 行计数、命令/日志/哈希与外部边界见 [`docs/superpowers/reports/2026-12-08-state-machine-followup.md`](docs/superpowers/reports/2026-12-08-state-machine-followup.md)。
 
-本地代码与验收记录已提交在 `stability-repair` 分支，保留 worktree 供复核。下一步是获授权后的独立 PostgREST/并发验收、分阶段生产迁移与两台真机演练；不得用本地 mock / PostgreSQL WASM 通过代替。
+本 worktree 的完整 Vitest 39 files/674 tests、build 和 C6 native acceptance 已通过；形式矩阵 50/50 是有限模型/反例分类，不代表 50 个全是 safety proof。分支仍未合入或部署；未执行真实 PostgREST/RLS/HTTP、多连接 SQL 并发或目标手机/iOS验收；4 external候选和C4/G40局部边界仍未验证。不得用本地 mock、有限 TLC 或 build 代替。禁止 push/deploy/生产 SQL/真实账本，除非另行授权。
