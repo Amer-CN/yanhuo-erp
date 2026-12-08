@@ -72,7 +72,7 @@
 
 ## 分支交付/提交
 
-HEAD 是 `state-machine-followup`，当前交付 commits：G27 `9e1b5b2`，G39 `a1407ed`，C3 `dec85fb`，G6 `fb54772`，C5 `0123ace`，C6 `99b641e`，加上本交付文档/证据commit。未 merge、未 push、未 deploy。
+HEAD 是 `state-machine-followup`。Scoped runtime commits：G27 `9e1b5b2`，G39 `a1407ed`，C3 `dec85fb`，G6 `fb54772`，C5 `0123ace`，C6 `99b641e`；G19/G33/G40 investigation regressions 单独保存在 test-only commit `304df67`。分类、报告、handoff和raw证据由后续文档/evidence commits保留；具体提交链见handoff与Git log。最终工作树未 merge、未 push、未 deploy。
 
 ## 交接与限制
 
