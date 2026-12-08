@@ -1,5 +1,7 @@
 # C6 test-only acceptance preparation
 
+> Historical pre-implementation harness note. This script was subsequently extended for controlled baseline replay; the current fix and acceptance contract are in [`task-extra-C6-fix-report.md`](task-extra-C6-fix-report.md). In particular the earlier note that conflict count is allowed to succeed describes the first list-only probe, before the separately reproduced count-gate issue and retry acceptance were added.
+
 This follow-up adds only [`task-extra-C6-acceptance.py`](task-extra-C6-acceptance.py) and independent acceptance artifacts. It does not modify or overwrite the original C6 probe, raw evidence, RED logs, source, or commits.
 
 The regression it detects is a failed native snapshot/conflict list read being rendered as a successfully empty result, or a retry control that does not rerun the real read and restore the stored row. The policy comes from the user's ruling relayed by lead: failure must be explicit and offer retry; only successful empty reads render the empty copy.
