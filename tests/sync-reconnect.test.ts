@@ -235,6 +235,35 @@ describe('sync reconnect', () => {
     expect(store.has('yh-sync-disabled')).toBe(false);
   });
 
+  it('resume CAS failure after union retires old token and permits fresh preview/choices', async () => {
+    await db.products.put(localProduct('local', 100));
+    const preview = await prepareReconnect(CFG);
+    const originalRemove = localStorage.removeItem;
+    let pause: Promise<unknown> | undefined;
+    const hook = vi.spyOn(localStorage, 'removeItem').mockImplementation((key: string) => {
+      originalRemove(key);
+      if (key === 'yh-sync-disabled' && !pause) pause = pauseSync('concurrent user pause');
+    });
+    await expect(confirmReconnect(preview, {})).rejects.toThrow(/generation|changed|暂停状态已改变/);
+    await pause;
+    hook.mockRestore();
+    expect(await readSyncControl()).toMatchObject({ paused: true, reason: 'concurrent user pause' });
+    const after = await db.products.toArray();
+    const queued = await db.outbox.toArray();
+    await expect(confirmReconnect(preview, {})).rejects.toThrow(/stale|token/i);
+    expect(await db.products.toArray()).toEqual(after);
+    expect(await db.outbox.toArray()).toEqual(queued);
+    cloud = [remote('product', 'local', product('local', 200), NOW + 10)];
+    const fresh = await prepareReconnect(CFG);
+    expect(fresh.token).not.toBe(preview.token);
+    await expect(confirmReconnect(fresh, {})).rejects.toThrow(/choice/);
+    await confirmReconnect(fresh, { 'product:local': 'remote' });
+    expect(await db.products.get('local')).toMatchObject({ priceList: 200 });
+    expect(await readSyncControl()).toMatchObject({ paused: false });
+    console.log(JSON.stringify({ candidate: 'sync/G33', resumeCasFailed: true, oldTokenRejected: true,
+      freshChoicesRequired: true, freshConfirmResumed: true }));
+  });
+
   it('rejects changed generation and modified preview scope before applying anything', async () => {
     const preview = await prepareReconnect(CFG);
     await expect(confirmReconnect({ ...preview, scope: protocolScope({ ...CFG, ledgerKey: 'ledger-b' }) }, {}))
