@@ -1,0 +1,11 @@
+{
+  "commit": "0123acea376ca5fca600be6d817b0ad5d9d56d9c",
+  "gitBlobSha1": "8755bf768571e9aef504bb372ff70a06f3b98b1c",
+  "gitBlobBytesSha256": "F6B74078394EE3E37F690D4FA2993CE2D2559B27CCAF56A78DF3D65B658AA3C4",
+  "normalizedUtf8LfStrippedSha256": "F6B74078394EE3E37F690D4FA2993CE2D2559B27CCAF56A78DF3D65B658AA3C4",
+  "clonePath": ".superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C6-baseline-settings.tsx",
+  "cloneBytesSha256": "63F2324E39C979E716127CA819AB7461556A9235BC64709A3CFD0BA7357EF345",
+  "reverseImportEditsAndLfStrippedEqualsGit": true,
+  "importRewrite": "from '../../ -> from '/src/; from '../ -> from '/src/ui/",
+  "sourceRuntimeUnchanged": true
+}

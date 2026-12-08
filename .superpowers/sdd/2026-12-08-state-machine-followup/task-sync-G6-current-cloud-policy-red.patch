@@ -1,0 +1,10 @@
+Conditional policy hypothesis only. Apply this insertion to the final characterization test to reproduce
+`task-sync-G6-current-cloud-policy-red.log`. No production source changed in either run.
+
+--- a/tests/sync-diagnostics-audit.test.ts
++++ b/tests/sync-diagnostics-audit.test.ts
+@@
+       outboxAfterAdoption: await db.outbox.count() }));
++    // Conditional policy hypothesis: "用云端" should never apply an older cloud snapshot.
++    expect(adopted?.payMethod).toBe('alipay');
+     await syncNow(CFG);

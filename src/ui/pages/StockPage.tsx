@@ -3,7 +3,7 @@ import { Search, Boxes, TriangleAlert, ChevronRight, X } from 'lucide-react';
 import type { Batch, Product } from '../../db/types';
 import type { FifoResult } from '../../db/calc';
 import { batchStock } from '../../db/calc';
-import { createAdjustment } from '../../db/repo';
+import { createAdjustment, createOpeningStock } from '../../db/repo';
 import { fenToStr, localDate, MS_PER_DAY, qtyToStr } from '../../db/util';
 import { normalizeQtyText, QTY_HINT_DECIMAL, QTY_HINT_TOO_LONG } from '../quantityInput';
 import { Btn, Empty, Field, SearchField, Sheet, Stat, rowProps, type Done } from '../kit';
@@ -54,6 +54,11 @@ export default function StockPage({
    * 老实现 `replace(/\D/g,'')` 会把 1.5 静默变成 15（盘亏一次多记十几件）。
    */
   const [adjustHint, setAdjustHint] = useState('');
+  const [openingEntry, setOpeningEntry] = useState(false);
+  const [openingQty, setOpeningQty] = useState('');
+  const [openingUnit, setOpeningUnit] = useState<'base' | 'box'>('base');
+  const [openingError, setOpeningError] = useState('');
+  const [openingInputInvalid, setOpeningInputInvalid] = useState(false);
   const hintTimer = useRef<number | undefined>(undefined);
   const flashAdjustHint = (text: string) => {
     setAdjustHint(text);
@@ -77,25 +82,51 @@ export default function StockPage({
     if (hintTimer.current !== undefined) window.clearTimeout(hintTimer.current);
     hintTimer.current = undefined;
   };
+  const resetOpeningEntry = () => {
+    setOpeningQty('');
+    setOpeningUnit('base');
+    setOpeningError('');
+    setOpeningInputInvalid(false);
+  };
+  const openOpeningEntry = () => {
+    if (submitting.current) return;
+    resetOpeningEntry();
+    setOpeningEntry(true);
+  };
+  const backFromOpeningEntry = () => {
+    if (submitting.current) return;
+    setOpeningEntry(false);
+    resetOpeningEntry();
+  };
   const openAdjustment = (id: string) => {
     if (submitting.current) return;
     resetAdjustment();
+    resetOpeningEntry();
+    setOpeningEntry(false);
     setOpenId(id);
   };
   const closeAdjustment = () => {
     if (submitting.current) return;
     setOpenId(null);
+    setOpeningEntry(false);
     resetAdjustment();
+    resetOpeningEntry();
+  };
+  const closeStockSheet = () => {
+    if (openingEntry) backFromOpeningEntry();
+    else closeAdjustment();
   };
 
   const list = useMemo(() => {
     const kw = q.trim().toLowerCase();
-    return products
-      .filter((p) => !p.archived)
-      .filter((p) => (kw ? p.name.toLowerCase().includes(kw) : true))
-      // 缺货口径与 lowCount 完全一致（stock <= 0），不另立一套判断
-      .filter((p) => (onlyLow ? (inv.get(p.id) ?? 0) <= 0 : true))
-      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh'));
+    return (
+      products
+        .filter((p) => !p.archived)
+        .filter((p) => (kw ? p.name.toLowerCase().includes(kw) : true))
+        // 缺货口径与 lowCount 完全一致（stock <= 0），不另立一套判断
+        .filter((p) => (onlyLow ? (inv.get(p.id) ?? 0) <= 0 : true))
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh'))
+    );
   }, [products, q, onlyLow, inv]);
 
   const { totalQty, totalValue, lowCount, owedQty } = useMemo(() => {
@@ -126,15 +157,14 @@ export default function StockPage({
 
   // 一次算好批次行（原来同一次渲染里调两遍 batchStock）
   const rows = useMemo(() => (open ? batchStock(batches, open.id, fifo) : []), [batches, open, fifo]);
-  const openStock = open ? inv.get(open.id) ?? 0 : 0;
+  const openStock = open ? (inv.get(open.id) ?? 0) : 0;
+  const openingFactor = openingUnit === 'box' && open && open.boxQty > 1 ? open.boxQty : 1;
+  const openingQtyBase = (Number(openingQty) || 0) * openingFactor;
   /**
    * 库存口径：件数取 inventory（含盘亏/退货调整），成本取 FIFO 批次剩余。
    * 两者的差就是「没摊到批次上的调整」，显式标出来，避免同屏数字看着矛盾。
    */
-  const batchRemainingTotal = useMemo(
-    () => rows.reduce((sum, r) => sum + r.remaining, 0),
-    [rows]
-  );
+  const batchRemainingTotal = useMemo(() => rows.reduce((sum, r) => sum + r.remaining, 0), [rows]);
   const adjustGap = openStock - batchRemainingTotal;
 
   const submitAdjust = async () => {
@@ -164,6 +194,37 @@ export default function StockPage({
     } catch (e) {
       // 写失败必须说一声，否则用户以为盘亏已经记上了
       onDone(`没记上：${e instanceof Error ? e.message : '未知错误'}`, 'error');
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  };
+
+  const submitOpeningStock = async () => {
+    if (!open || submitting.current) return;
+    if (openingInputInvalid) return;
+    const qty = Number(openingQty);
+    if (!Number.isSafeInteger(qty) || qty <= 0) {
+      setOpeningError('数量要大于 0，填正整数');
+      return;
+    }
+    if (!Number.isSafeInteger(openingQtyBase) || openingQtyBase <= 0) {
+      setOpeningError('换算后的数量超出可用范围');
+      return;
+    }
+
+    submitting.current = true;
+    setSaving(true);
+    setOpeningError('');
+    try {
+      await createOpeningStock({ productId: open.id, qtyBase: openingQtyBase }, deviceId);
+      onDone(`已录入结转库存 ${qtyToStr(openingQtyBase, open.boxQty, open.unitBase)}`);
+      setOpeningEntry(false);
+      resetOpeningEntry();
+    } catch (e) {
+      const message = `没存上：${e instanceof Error ? e.message : '未知错误'}`;
+      setOpeningError(message);
+      onDone(message, 'error');
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -203,10 +264,7 @@ export default function StockPage({
             <div className="k">库存总件数</div>
             <div className="v">{totalQty}</div>
             {owedQty > 0 ? (
-              <span
-                className="stat-sub"
-                aria-label={`库存总件数含欠货 ${owedQty}，可在列表里点负库存商品查看`}
-              >
+              <span className="stat-sub" aria-label={`库存总件数含欠货 ${owedQty}，可在列表里点负库存商品查看`}>
                 含欠货 -{owedQty}
               </span>
             ) : null}
@@ -338,145 +396,222 @@ export default function StockPage({
       </div>
 
       {open ? (
-        <Sheet title={open.name} onClose={closeAdjustment} dismissible={!saving}>
-          <div className="page-stack">
-            <div className="row-between">
-              <span className="muted-text">当前库存</span>
-              <span style={{ fontWeight: 'var(--yh-weight-semibold)', fontVariantNumeric: 'tabular-nums' }}>
-                {qtyToStr(openStock, open.boxQty, open.unitBase)}
-              </span>
-            </div>
-
-            <div>
-              <h2 className="section-title" style={{ marginBottom: 8 }}>
-                批次明细
-              </h2>
-              {/* 件数含盘亏/退货调整，成本按批次算：差额在这里显式说明，同屏数字才对得上 */}
-              <p className="tiny-text" style={{ marginTop: 0 }}>
-                成本按批次计，不含盘亏/退货调整
-                {adjustGap !== 0
-                  ? `；其中调整 ${adjustGap > 0 ? `+${adjustGap}` : adjustGap} ${open.unitBase}（未分摊到批次）`
-                  : ''}
+        <Sheet title={openingEntry ? '录入结转库存' : open.name} onClose={closeStockSheet} dismissible={!saving}>
+          {openingEntry ? (
+            <div className="page-stack">
+              <p className="tiny-text" style={{ margin: 0 }}>
+                商品：{open.name}
               </p>
-              {rows.length === 0 ? (
-                <Empty icon={<Boxes size={24} />} text="还没录进货" />
-              ) : (
-                <div className="stack-sm">
-                  {rows.map(({ batch, remaining }) => {
-                    const days = batch.expiryDate
-                      ? Math.round(
-                          (new Date(`${batch.expiryDate}T00:00:00`).getTime() -
-                            new Date(`${localDate()}T00:00:00`).getTime()) /
-                            MS_PER_DAY
-                        )
-                      : null;
-                    return (
-                      <div key={batch.id} className="mini-card">
-                        <div className="row-between">
-                          <div>
-                            <div className="cart-line__name">
-                              {batch.batchNo ? `批号 ${batch.batchNo}` : '（无批号）'}
-                            </div>
-                            <div className="cart-line__meta">
-                              到货 {batch.receivedAt} · 进价 ¥{fenToStr(batch.unitCostFen)}/{open.unitBase}
-                            </div>
-                            {batch.expiryDate ? (
-                              <div className="cart-line__meta">
-                                有效期至 {batch.expiryDate}
-                                {days !== null
-                                  ? `（${days < 0 ? '已过期' : `剩 ${days} 天`}）`
-                                  : ''}
-                                {days !== null && days <= warnDays ? (
-                                  <span className="glass-badge glass-badge--error" style={{ marginLeft: 6 }}>
-                                    临期
-                                  </span>
-                                ) : null}
+              {open.boxQty > 1 ? (
+                <div className="glass-segmented glass-segmented--full" role="group" aria-label="结转单位">
+                  <button
+                    type="button"
+                    className="glass-segmented__item"
+                    aria-pressed={openingUnit === 'base'}
+                    disabled={saving}
+                    onClick={() => setOpeningUnit('base')}
+                  >
+                    按{open.unitBase}
+                  </button>
+                  <button
+                    type="button"
+                    className="glass-segmented__item"
+                    aria-pressed={openingUnit === 'box'}
+                    disabled={saving}
+                    onClick={() => setOpeningUnit('box')}
+                  >
+                    按箱（1箱={open.boxQty}
+                    {open.unitBase}）
+                  </button>
+                </div>
+              ) : null}
+              <Field
+                label={`结转数量（${openingUnit === 'box' ? '箱' : open.unitBase}）`}
+                hint={`填正整数，按${openingUnit === 'box' ? '整箱' : '基本单位'}记入；零成本固定为 0，不可修改`}
+                error={openingError || undefined}
+              >
+                <input
+                  className="glass-input"
+                  inputMode="numeric"
+                  value={openingQty}
+                  disabled={saving}
+                  onChange={(e) => {
+                    const parsed = normalizeQtyText(e.target.value);
+                    if (!parsed) {
+                      setOpeningInputInvalid(true);
+                      setOpeningError(QTY_HINT_DECIMAL);
+                      return;
+                    }
+                    setOpeningInputInvalid(parsed.tooLong);
+                    setOpeningError(parsed.tooLong ? QTY_HINT_TOO_LONG : '');
+                    setOpeningQty(parsed.text);
+                  }}
+                  placeholder="5"
+                />
+              </Field>
+              {openingQtyBase > 0 ? (
+                <p className="tiny-text" style={{ margin: 0 }}>
+                  折算入库：{openingQtyBase} {open.unitBase}
+                  {openingUnit === 'box' ? `（1 箱 = ${open.boxQty} ${open.unitBase}）` : ''}
+                </p>
+              ) : null}
+              <p className="tiny-text" style={{ margin: 0 }}>
+                上年结转库存按零成本录入，成本固定为 0，不可修改。
+              </p>
+              <Btn block onClick={submitOpeningStock} disabled={saving}>
+                {saving ? '保存中…' : '保存结转库存'}
+              </Btn>
+            </div>
+          ) : (
+            <div className="page-stack">
+              <div className="row-between">
+                <span className="muted-text">当前库存</span>
+                <span style={{ fontWeight: 'var(--yh-weight-semibold)', fontVariantNumeric: 'tabular-nums' }}>
+                  {qtyToStr(openStock, open.boxQty, open.unitBase)}
+                </span>
+              </div>
+
+              <div>
+                <h2 className="section-title" style={{ marginBottom: 8 }}>
+                  批次明细
+                </h2>
+                {/* 件数含盘亏/退货调整，成本按批次算：差额在这里显式说明，同屏数字才对得上 */}
+                <p className="tiny-text" style={{ marginTop: 0 }}>
+                  成本按批次计，不含盘亏/退货调整
+                  {adjustGap !== 0
+                    ? `；其中调整 ${adjustGap > 0 ? `+${adjustGap}` : adjustGap} ${open.unitBase}（未分摊到批次）`
+                    : ''}
+                </p>
+                {rows.length === 0 ? (
+                  <Empty icon={<Boxes size={24} />} text="还没录进货" />
+                ) : (
+                  <div className="stack-sm">
+                    {rows.map(({ batch, remaining }) => {
+                      const days = batch.expiryDate
+                        ? Math.round(
+                            (new Date(`${batch.expiryDate}T00:00:00`).getTime() -
+                              new Date(`${localDate()}T00:00:00`).getTime()) /
+                              MS_PER_DAY
+                          )
+                        : null;
+                      return (
+                        <div key={batch.id} className="mini-card">
+                          <div className="row-between">
+                            <div>
+                              <div className="cart-line__name">
+                                {batch.batchNo ? `批号 ${batch.batchNo}` : '（无批号）'}
                               </div>
-                            ) : null}
-                          </div>
-                          <div style={{ fontWeight: 'var(--yh-weight-semibold)', fontVariantNumeric: 'tabular-nums' }}>
-                            剩 {qtyToStr(remaining, open.boxQty, open.unitBase)}
+                              {batch.origin === 'opening' ? (
+                                <div className="cart-line__meta">上年结转 · 零成本</div>
+                              ) : (
+                                <div className="cart-line__meta">
+                                  到货 {batch.receivedAt} · 进价 ¥{fenToStr(batch.unitCostFen)}/{open.unitBase}
+                                </div>
+                              )}
+                              {batch.expiryDate ? (
+                                <div className="cart-line__meta">
+                                  有效期至 {batch.expiryDate}
+                                  {days !== null ? `（${days < 0 ? '已过期' : `剩 ${days} 天`}）` : ''}
+                                  {days !== null && days <= warnDays ? (
+                                    <span className="glass-badge glass-badge--error" style={{ marginLeft: 6 }}>
+                                      临期
+                                    </span>
+                                  ) : null}
+                                </div>
+                              ) : null}
+                            </div>
+                            <div
+                              style={{ fontWeight: 'var(--yh-weight-semibold)', fontVariantNumeric: 'tabular-nums' }}
+                            >
+                              剩 {qtyToStr(remaining, open.boxQty, open.unitBase)}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
-            <div>
-              <h2 className="section-title" style={{ marginBottom: 8 }}>
-                修正库存（盘亏/盘盈）
-              </h2>
-              <p className="tiny-text" style={{ marginTop: 0 }}>
-                盘点发现对不上时用：先点方向，数量只填正数，单位是{open.unitBase}。
-              </p>
-              <div className="page-stack">
-                {/* 方向在这里点，不用打负号：数字键盘本来就没有减号键 */}
-                <div className="glass-segmented glass-segmented--full" role="group" aria-label="调整方向">
-                  <button
-                    type="button"
-                    className="glass-segmented__item"
-                    aria-pressed={dir === 'loss'}
-                    disabled={saving}
-                    onClick={() => setDir('loss')}
-                  >
-                    少了（盘亏 / 摔坏）
-                  </button>
-                  <button
-                    type="button"
-                    className="glass-segmented__item"
-                    aria-pressed={dir === 'more'}
-                    disabled={saving}
-                    onClick={() => setDir('more')}
-                  >
-                    多了（盘盈）
-                  </button>
-                </div>
-                <Field
-                  label={`调整数量（${open.unitBase}）`}
-                  hint={adjustHint || '填正数就行，方向上面已经选了'}
-                >
-                  <input
-                    className="glass-input"
-                    inputMode="numeric"
-                    value={adjust}
-                    disabled={saving}
-                    onChange={(e) => {
-                      /*
-                       * P2：与开单行 / 进货页共用 quantityInput 的口径。
-                       * 老实现 replace(/\D/g,'') 会把「1.5」先变 1 再变 15，
-                       * 盘点少 1.5 挂记成少 15 挂，账就对不上了。
-                       * 出现小数点：整次拒绝（不写 state，框内回退原值）+ 就地提示。
-                       */
-                      const parsed = normalizeQtyText(e.target.value);
-                      if (!parsed) {
-                        flashAdjustHint(QTY_HINT_DECIMAL);
-                        return;
-                      }
-                      if (parsed.tooLong) flashAdjustHint(QTY_HINT_TOO_LONG);
-                      else flashAdjustHint('');
-                      setAdjust(parsed.text);
-                    }}
-                    placeholder="2"
-                  />
-                </Field>
-                <Field label="原因（可空）">
-                  <input
-                    className="glass-input"
-                    value={reason}
-                    disabled={saving}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="摔坏 / 数错"
-                  />
-                </Field>
-                <Btn block variant="secondary" onClick={submitAdjust} disabled={saving}>
-                  记一笔调整
+              <div>
+                <p className="tiny-text" style={{ margin: '0 0 8px' }}>
+                  年初结存可单独录入，不会计入今天进货。
+                </p>
+                <Btn block variant="secondary" onClick={openOpeningEntry} disabled={saving}>
+                  录入结转库存
                 </Btn>
               </div>
+
+              <div>
+                <h2 className="section-title" style={{ marginBottom: 8 }}>
+                  修正库存（盘亏/盘盈）
+                </h2>
+                <p className="tiny-text" style={{ marginTop: 0 }}>
+                  盘点发现对不上时用：先点方向，数量只填正数，单位是{open.unitBase}。
+                </p>
+                <div className="page-stack">
+                  {/* 方向在这里点，不用打负号：数字键盘本来就没有减号键 */}
+                  <div className="glass-segmented glass-segmented--full" role="group" aria-label="调整方向">
+                    <button
+                      type="button"
+                      className="glass-segmented__item"
+                      aria-pressed={dir === 'loss'}
+                      disabled={saving}
+                      onClick={() => setDir('loss')}
+                    >
+                      少了（盘亏 / 摔坏）
+                    </button>
+                    <button
+                      type="button"
+                      className="glass-segmented__item"
+                      aria-pressed={dir === 'more'}
+                      disabled={saving}
+                      onClick={() => setDir('more')}
+                    >
+                      多了（盘盈）
+                    </button>
+                  </div>
+                  <Field label={`调整数量（${open.unitBase}）`} hint={adjustHint || '填正数就行，方向上面已经选了'}>
+                    <input
+                      className="glass-input"
+                      inputMode="numeric"
+                      value={adjust}
+                      disabled={saving}
+                      onChange={(e) => {
+                        /*
+                         * P2：与开单行 / 进货页共用 quantityInput 的口径。
+                         * 老实现 replace(/\D/g,'') 会把「1.5」先变 1 再变 15，
+                         * 盘点少 1.5 挂记成少 15 挂，账就对不上了。
+                         * 出现小数点：整次拒绝（不写 state，框内回退原值）+ 就地提示。
+                         */
+                        const parsed = normalizeQtyText(e.target.value);
+                        if (!parsed) {
+                          flashAdjustHint(QTY_HINT_DECIMAL);
+                          return;
+                        }
+                        if (parsed.tooLong) flashAdjustHint(QTY_HINT_TOO_LONG);
+                        else flashAdjustHint('');
+                        setAdjust(parsed.text);
+                      }}
+                      placeholder="2"
+                    />
+                  </Field>
+                  <Field label="原因（可空）">
+                    <input
+                      className="glass-input"
+                      value={reason}
+                      disabled={saving}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="摔坏 / 数错"
+                    />
+                  </Field>
+                  <Btn block variant="secondary" onClick={submitAdjust} disabled={saving}>
+                    记一笔调整
+                  </Btn>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </Sheet>
       ) : null}
     </div>

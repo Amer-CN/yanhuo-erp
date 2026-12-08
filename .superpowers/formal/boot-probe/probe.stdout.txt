@@ -1,0 +1,8 @@
+{"name": "direct-native70-schema", "status": "observed", "outcome": "schema-snapshot-omission-confirmed", "failure": null}
+{"name": "app-native70-schema-1", "status": "observed", "outcome": "app-schema-snapshot-omission-confirmed", "failure": null}
+{"name": "app-native70-schema-2", "status": "observed", "outcome": "app-schema-snapshot-omission-confirmed", "failure": null}
+{"name": "app-native70-schema-3", "status": "observed", "outcome": "app-schema-snapshot-omission-confirmed", "failure": null}
+{"name": "direct-native70-migration", "status": "observed", "outcome": "migration-fallback-reproduced", "failure": null}
+{"name": "app-native70-migration", "status": "observed", "outcome": "app-migration-backup-preserved", "failure": null}
+{"name": "maintenance-seed", "status": "observed", "outcome": "maintenance-seed-write-confirmed", "failure": null}
+{"completed": 7, "inconclusive": 0, "sourceHashesStable": true}

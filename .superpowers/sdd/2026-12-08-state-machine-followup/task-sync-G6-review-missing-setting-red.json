@@ -1,0 +1,27 @@
+{
+  "probe": "task-sync-G6-review-missing-setting-red",
+  "browser": "Chromium non-persistent context plus actual SettingsPage DOM",
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "syncDisabled": "1",
+  "externalRequestsBlocked": [],
+  "case": {
+    "kind": "setting",
+    "currentSettingRow": null,
+    "legacyConflictLocalSnapshotHasKey": true,
+    "legacyConflictLocalSnapshotHasValue": false,
+    "remoteSnapshotHasValue": true,
+    "loadConflictsCanAdopt": true,
+    "mountedButtonDisabled": false,
+    "disabledReason": null
+  },
+  "directAdoptionResult": {
+    "apiRejected": true,
+    "error": "本机记录已更新：此冲突仅供核对，用云端操作已失效",
+    "currentSettingAfter": null,
+    "conflictPreserved": true,
+    "outboxUnchanged": true,
+    "transactionMode": "readwrite",
+    "transactionStores": ["settings", "lines", "conflicts", "syncMeta"]
+  },
+  "conclusion": "The settings list comparison evaluates undefined === undefined when both the current setting row and the legacy snapshot value are missing. Adoption itself correctly requires a current plain-object row and rejects without mutation, so this is an enabled-button false positive rather than a write-through."
+}

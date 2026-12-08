@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/db';
 import { enqueue, enqueueMany, pendingCount } from '../src/db/outbox';
 import { parseRemoteRecord, syncNow } from '../src/db/sync';
-import { makeLine, makeOrder, resetDb, T0 } from './helpers';
-import { fifoAllocate, sessionReport } from '../src/db/calc';
+import { makeBatch, makeLine, makeOrder, makeSession, resetDb, T0 } from './helpers';
+import { fifoAllocate, sessionReport, type SessionReport } from '../src/db/calc';
+import type { Batch } from '../src/db/types';
 
 const CFG = { url: 'https://example.supabase.co', anonKey: 'anon-key', ledgerKey: 'led-1' };
 
@@ -23,6 +24,8 @@ let pushBodies: Record<string, unknown>[][];
 let onPull: (() => Promise<void>) | null;
 /** 远端的「清空账本」标记值（0 = 没有标记，探针返回空） */
 let clearMark: number;
+let failLocalStorageKey: string | null;
+let remoteRows: Record<string, unknown>[] | null;
 
 function jsonResponse(data: unknown): Response {
   return new Response(JSON.stringify(data), {
@@ -66,10 +69,15 @@ beforeEach(async () => {
   pushBodies = [];
   onPull = null;
   clearMark = 0;
+  failLocalStorageKey = null;
+  remoteRows = null;
 
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, String(value)),
+    setItem: (key: string, value: string) => {
+      if (key === failLocalStorageKey) { failLocalStorageKey = null; throw new Error(`injected localStorage failure: ${key}`); }
+      store.set(key, String(value));
+    },
     removeItem: (key: string) => store.delete(key),
     clear: () => store.clear()
   });
@@ -98,6 +106,16 @@ beforeEach(async () => {
       }
       pullUrls.push(u);
       if (onPull) await onPull();
+      if (remoteRows) {
+        const p = new URL(u).searchParams;
+        const gte = p.get('updated_at')?.slice(4);
+        const pair = p.get('or')?.match(/updated_at\.gt\.(\d+),and\(updated_at\.eq\.\d+,id\.gt\.([^)]+)\)/);
+        return jsonResponse(remoteRows.filter((row) => pair
+          ? Number(row.updated_at) > Number(pair[1]) || (Number(row.updated_at) === Number(pair[1]) && String(row.id) > pair[2])
+          : gte ? Number(row.updated_at) >= Number(gte) : true
+        ).sort((a, b) => Number(a.updated_at) - Number(b.updated_at) || (String(a.id) < String(b.id) ? -1 : 1))
+          .slice(0, Number(p.get('limit') ?? 500)));
+      }
       return jsonResponse(pages.shift() ?? []);
     })
   );
@@ -217,6 +235,16 @@ describe('清空账本 vs 本地待推送改动（H1）', () => {
     store.set('yh-sync-last-pull-id', 'order:prev');
   }
 
+  it('零游标且存在待推送旧单时先探测清空标记，防止清空后复活旧行', async () => {
+    await db.orders.put(makeOrder('o-zero-watermark', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-zero-watermark', kind: 'order', recordId: 'o-zero-watermark', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    clearMark = CLEARED_AT;
+    pages = [[orderTombstone('o-zero-watermark')]];
+    await syncNow(CFG);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-zero-watermark')).toBe(false);
+    expect(await db.orders.get('o-zero-watermark')).toBeUndefined();
+  });
+
   it('清空前入队的改动被丢弃：不再推回云端，本地旧单随墓碑删除', async () => {
     await db.orders.put(makeOrder('o1', 1000, 's1'));
     await db.outbox.put({
@@ -238,6 +266,126 @@ describe('清空账本 vs 本地待推送改动（H1）', () => {
     expect(await db.orders.get('o1')).toBeUndefined();
     // 丢弃必须留下可排查的诊断
     expect(store.get('yh-sync-warn') ?? '').toContain('清空账本');
+  });
+
+  it('队列删除事务失败时保留本机订单并在重试前不推送清空前记录', async () => {
+    await db.orders.put(makeOrder('o-failed-drop', 1000, 's1'));
+    await db.outbox.put({
+      id: 'order:o-failed-drop', kind: 'order', recordId: 'o-failed-drop', op: 'upsert', queuedAt: CLEARED_AT - 1
+    });
+    await db.outbox.put({
+      id: 'order:o-same-ms', kind: 'order', recordId: 'o-same-ms', op: 'upsert', queuedAt: CLEARED_AT
+    });
+    await db.orders.put(makeOrder('o-same-ms', 2000, 's1'));
+    setWatermark();
+    clearMark = CLEARED_AT;
+
+    const drop = vi.spyOn(db.outbox, 'bulkDelete').mockRejectedValueOnce(new Error('injected drop failure'));
+    await expect(syncNow(CFG)).rejects.toThrow('injected drop failure');
+    expect(pushBodies).toHaveLength(0);
+    expect(await db.orders.get('o-failed-drop')).toBeTruthy();
+    expect(await db.outbox.get('order:o-failed-drop')).toBeTruthy();
+
+    pages = [[]];
+    await syncNow(CFG);
+
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-failed-drop')).toBe(false);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-same-ms')).toBe(true);
+    expect(await db.orders.get('o-failed-drop')).toBeTruthy();
+    expect(await db.outbox.get('order:o-failed-drop')).toBeUndefined();
+    expect(drop).toHaveBeenCalled();
+  });
+
+  it('游标复位写入失败时不提前发布清空镜像，重试仍清队列且保留同毫秒编辑', async () => {
+    await db.orders.put(makeOrder('o-before', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-before', kind: 'order', recordId: 'o-before', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    await db.orders.put(makeOrder('o-same-ms-publish', 2000, 's1'));
+    await db.outbox.put({ id: 'order:o-same-ms-publish', kind: 'order', recordId: 'o-same-ms-publish', op: 'upsert', queuedAt: CLEARED_AT });
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = 'yh-sync-last-pull';
+
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    expect(store.get('yh-sync-last-pull')).toBe('5000');
+    expect(store.get('yh-sync-cleared-at')).toBeUndefined();
+    expect(await db.outbox.get('order:o-before')).toBeUndefined();
+    expect(await db.orders.get('o-before')).toBeTruthy();
+    expect(pushBodies).toHaveLength(0);
+
+    pages = [[]];
+    await syncNow(CFG);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-before')).toBe(false);
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-same-ms-publish')).toBe(true);
+  });
+
+  it.each(['yh-sync-last-pull', 'yh-sync-last-pull-id', 'yh-sync-cleared-at'])('清空发布 %s 失败后保留持久义务并抑制墓碑删除提示', async (failureKey) => {
+    await db.orders.put(makeOrder('o-publication', 1000, 's1'));
+    await db.outbox.put({ id: 'order:o-publication', kind: 'order', recordId: 'o-publication', op: 'upsert', queuedAt: CLEARED_AT - 1 });
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = failureKey;
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    const obligations = await db.table('syncMeta').toArray();
+    expect(obligations.some((row) => row.kind === 'clear-replay' && row.clearedAt === CLEARED_AT)).toBe(true);
+    expect(await db.orders.get('o-publication')).toBeTruthy();
+    pages = [[orderTombstone('o-publication')]];
+    const result = await syncNow(CFG);
+    expect(result.impact.removed).toEqual([]);
+    expect(await db.orders.get('o-publication')).toBeUndefined();
+    expect(pushBodies.flat().some((row) => row.record_id === 'o-publication')).toBe(false);
+    expect((await db.table('syncMeta').toArray()).filter((row) => row.kind === 'clear-replay')).toEqual([]);
+  });
+
+  it('今日已重放也保留 capped 清空续扫义务，重启后页尾外墓碑不产生删除提示', async () => {
+    await db.orders.bulkPut([makeOrder('o-clear-first', 1000, 's1'), makeOrder('o-clear-last', 1000, 's1')]);
+    await db.orders.put(makeOrder('o-at-mark', 2000, 's1'));
+    await db.outbox.put({ id: 'order:o-at-mark', kind: 'order', recordId: 'o-at-mark', op: 'upsert', queuedAt: CLEARED_AT });
+    setWatermark();
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    store.set('yh-sync-last-replay-cursor', JSON.stringify({ ts: 999999, id: 'stale:cursor' }));
+    clearMark = CLEARED_AT;
+    remoteRows = [orderTombstone('o-clear-first'), ...Array.from({ length: 9999 }, (_, i) => ({
+      id: `mystery:${String(i).padStart(5, '0')}`, record_id: String(i), kind: 'mystery', data: {}, updated_at: 3000 + i, deleted: false
+    })), { ...orderTombstone('o-clear-last'), updated_at: 20000 }];
+
+    const first = await syncNow(CFG);
+    expect(first.hasMore).toBe(true);
+    expect(first.impact.removed).toEqual([]);
+    expect(store.get('yh-sync-last-replay-cursor')).toBeUndefined();
+    const obligation = (await db.table('syncMeta').toArray()).find((row) => row.kind === 'clear-replay');
+    expect(obligation?.cursor).toEqual({ ts: 12998, id: 'mystery:09998' });
+    expect(await db.orders.get('o-clear-last')).toBeTruthy();
+    expect(store.get('yh-sync-initial-pending')).toBe('1');
+    db.close();
+    await db.open();
+    const before = pullUrls.length;
+    const second = await syncNow(CFG);
+    expect(new URL(pullUrls[before]).searchParams.get('or')).toBe('(updated_at.gt.12998,and(updated_at.eq.12998,id.gt.mystery:09998))');
+    expect(second.hasMore).toBe(false);
+    expect(second.impact.removed).toEqual([]);
+    expect(await db.orders.get('o-clear-last')).toBeUndefined();
+    expect((await db.table('syncMeta').toArray()).some((row) => row.kind === 'clear-replay')).toBe(false);
+    expect(await db.orders.get('o-at-mark')).toBeTruthy();
+  });
+
+  it('未完成清空期间更新标记会从零重扫，严格保留新标记同毫秒及之后入队', async () => {
+    await db.orders.put(makeOrder('o-old-mark', 1000, 's1'));
+    setWatermark();
+    clearMark = CLEARED_AT;
+    failLocalStorageKey = 'yh-sync-cleared-at';
+    await expect(syncNow(CFG)).rejects.toThrow('injected localStorage failure');
+    for (const [id, queuedAt] of [['before-new', 3999], ['at-new', 4000], ['after-new', 4001]] as const) {
+      await db.orders.put(makeOrder(id, 1000, 's1'));
+      await db.outbox.put({ id: `order:${id}`, kind: 'order', recordId: id, op: 'upsert', queuedAt });
+    }
+    clearMark = 4000;
+    pages = [[{ ...orderTombstone('o-old-mark'), updated_at: 4000 }]];
+    const result = await syncNow(CFG);
+    expect(result.impact.removed).toEqual([]);
+    expect(pushBodies.flat().map((row) => row.record_id)).toEqual(['at-new', 'after-new']);
+    expect(store.get('yh-sync-cleared-at')).toBe('4000');
+    expect(await db.orders.get('before-new')).toBeTruthy();
   });
 
   it('清空之后的新改动（queuedAt > clearedAt）照常推送，不被误删', async () => {
@@ -538,6 +686,316 @@ describe('孤儿明细（M-4）', () => {
     expect(await db.lines.get('l9')).toBeUndefined();
     expect(await db.remotePendingLines.get('l9')).toMatchObject({ orderId: 'gone' });
     expect(store.get('yh-sync-warn') ?? '').toContain('明细等待主单同步');
+  });
+});
+
+describe('opening batch 入站校验与投影', () => {
+  const minimal = { productId: 'p1', qtyBase: 8, unitCostFen: 100 };
+  const opening = { ...minimal, origin: 'opening', unitCostFen: 0, createdAt: T0 };
+
+  it('opening batch 兼容缺省 origin/createdAt 的旧采购与显式 purchase', () => {
+    expect(parseRemoteRecord('batch', minimal)).toEqual(minimal);
+    expect(parseRemoteRecord('batch', { ...minimal, origin: 'purchase' })).toMatchObject({
+      origin: 'purchase', unitCostFen: 100
+    });
+  });
+
+  it.each([T0, '2026-11-01T18:00:00+08:00'])(
+    'opening batch 接受零成本与可解析 ISO createdAt：%s', (createdAt) => {
+      expect(parseRemoteRecord('batch', { ...opening, createdAt })).toMatchObject({
+        origin: 'opening', unitCostFen: 0, createdAt
+      });
+    }
+  );
+
+  it.each(['future-origin', '', null, 1])('opening batch 拒绝非法 origin：%s', (origin) => {
+    expect(parseRemoteRecord('batch', { ...minimal, origin })).toBeNull();
+  });
+
+  it.each([
+    { unitCostFen: 1 },
+    { createdAt: undefined },
+    { createdAt: null },
+    { createdAt: '' },
+    { createdAt: 'not-a-date' },
+    { createdAt: '2026-13-01T10:00:00.000Z' },
+    { createdAt: '11/01/2026 10:00:00' },
+    { createdAt: '2026-11-01' }
+  ])('opening batch 拒绝非零成本或缺失/非法生效时间：%j', (invalid) => {
+    expect(parseRemoteRecord('batch', { ...opening, ...invalid })).toBeNull();
+  });
+
+  it('opening batch 落库投影保留 origin、数量、零成本与 createdAt，丢弃未声明字段', async () => {
+    pages = [[{
+      id: 'batch:opening-projection', record_id: 'opening-projection', kind: 'batch',
+      data: { ...opening, receivedAt: '2026-11-01', deviceId: 'dev-other', extraCloudField: 'drop' },
+      updated_at: 1000, deleted: false
+    }]];
+
+    await syncNow(CFG);
+
+    const saved = await db.batches.get('opening-projection');
+    expect(saved).toMatchObject({
+      id: 'opening-projection', origin: 'opening', qtyBase: 8, unitCostFen: 0, createdAt: T0
+    });
+    expect(saved).not.toHaveProperty('extraCloudField');
+    expect(await db.outbox.count()).toBe(0);
+  });
+});
+
+describe('opening batch 远端变更后的已结账快照', () => {
+  const AT = '2026-12-05T10:00:00.000Z';
+  const LATER = '2026-12-05T11:00:00.000Z';
+  const opening: Batch = {
+    ...makeBatch('remote-opening', 'p1', 20, 0, '2026-12-05'),
+    origin: 'opening', createdAt: AT, updatedAt: AT
+  };
+  const summary = (costFen: number): SessionReport => ({
+    orderCount: 1, lineCount: 1, revenueFen: 1000, cashFen: 1000, wechatFen: 0, alipayFen: 0,
+    costFen, grossFen: 1000 - costFen, discountFen: 0, giftCostFen: 0, giftQty: 0,
+    voidedCount: 0, voidedFen: 0, uncoveredQty: 0
+  });
+  const row = (batch: Batch, deleted = false) => ({
+    id: `batch:${batch.id}`, record_id: batch.id, kind: 'batch', data: deleted ? {} : batch,
+    updated_at: 1000, record_updated_at: Date.parse(batch.updatedAt ?? batch.createdAt), deleted
+  });
+
+  // 手工成本：每笔售出 2 件；p1 采购单价 100，p2 单价 300。opening 排在采购前。
+  async function seed(existing?: Batch, afterCost = 200) {
+    await db.batches.bulkPut([
+      makeBatch('p1-purchase', 'p1', 20, 100, '2026-12-06'),
+      makeBatch('p2-purchase', 'p2', 20, 300, '2026-12-06'),
+      ...(existing ? [existing] : [])
+    ]);
+    const sales = [
+      { id: 'before', at: '2026-12-05T09:59:59.999Z', productId: 'p1', cost: 200 },
+      { id: 'equal', at: AT, productId: 'p1', cost: 200 },
+      { id: 'after', at: '2026-12-05T10:00:00.001Z', productId: 'p1', cost: afterCost },
+      { id: 'unrelated', at: '2026-12-05T10:00:00.001Z', productId: 'p2', cost: 600 }
+    ];
+    for (const sale of sales) {
+      await db.sessions.put(makeSession(sale.id, { status: 'closed', summary: summary(sale.cost) }));
+      await db.orders.put(makeOrder(`order-${sale.id}`, 1000, sale.id, { createdAt: sale.at }));
+      await db.lines.put(makeLine(`line-${sale.id}`, `order-${sale.id}`, sale.productId, 2, 1000));
+    }
+    await db.sessions.put(makeSession('open'));
+    await db.orders.put(makeOrder('order-open', 1000, 'open', { createdAt: LATER }));
+    await db.lines.put(makeLine('line-open', 'order-open', 'p1', 2, 1000));
+    await db.sessions.put(makeSession('voided', { status: 'closed' }));
+    await db.orders.put(makeOrder('order-voided', 1000, 'voided', { createdAt: LATER, voided: true }));
+    await db.lines.put(makeLine('line-voided', 'order-voided', 'p1', 2, 1000));
+    return db.sessions.toArray();
+  }
+
+  it.each([
+    { name: '+08 批次新增', createdAt: '2026-12-05T18:00:00+08:00', deleted: false, initialCost: 200, wantCost: 0 },
+    { name: '-08 批次新增', createdAt: '2026-12-05T02:00:00-08:00', deleted: false, initialCost: 200, wantCost: 0 },
+    { name: '+08 批次删除', createdAt: '2026-12-05T18:00:00+08:00', deleted: true, initialCost: 0, wantCost: 200 },
+    { name: '-08 批次删除', createdAt: '2026-12-05T02:00:00-08:00', deleted: true, initialCost: 0, wantCost: 200 }
+  ])('opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：$name', async ({ createdAt, deleted, initialCost, wantCost }) => {
+    const offsetOpening = { ...opening, createdAt };
+    const before = await seed(deleted ? offsetOpening : undefined, initialCost);
+    pages = [[row(offsetOpening, deleted)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(wantCost);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening ISO offset 订单时间也按实际时刻筛选，不重写早期或等时场次', async () => {
+    const before = await seed();
+    await db.orders.bulkPut([
+      makeOrder('order-before', 1000, 'before', { createdAt: '2026-12-05T17:59:59.999+08:00' }),
+      makeOrder('order-equal', 1000, 'equal', { createdAt: '2026-12-05T18:00:00+08:00' }),
+      makeOrder('order-after', 1000, 'after', { createdAt: '2026-12-05T18:00:00.001+08:00' })
+    ]);
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(0);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 新增后仅生效后场次成本归零，生效前/同毫秒/open/作废/无关场次逐字保留', async () => {
+    const before = await seed();
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary).toMatchObject({ costFen: 0, grossFen: 1000 });
+    expect((await db.sessions.get('after'))?.updatedAt).not.toBe(T0);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 删除用旧批次生效时间筛选，恢复生效后成本，不改早期 summary/updatedAt/outbox', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row(opening, true)]];
+
+    await syncNow(CFG);
+
+    expect(await db.batches.get(opening.id)).toBeUndefined();
+    expect((await db.sessions.get('after'))?.summary).toMatchObject({ costFen: 200, grossFen: 800 });
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it.each([
+    { name: '后移仍按旧值选中', oldAt: AT, nextAt: LATER, oldCost: 0, wantCost: 200 },
+    { name: '前移按新值选中', oldAt: LATER, nextAt: AT, oldCost: 200, wantCost: 0 },
+    { name: 'ISO offset 后移保留旧值范围', oldAt: '2026-12-05T18:00:00+08:00', nextAt: LATER, oldCost: 0, wantCost: 200 },
+    { name: 'ISO offset 前移使用新值范围', oldAt: LATER, nextAt: '2026-12-05T18:00:00+08:00', oldCost: 200, wantCost: 0 }
+  ])('opening 更新生效时点取新旧并集：$name', async ({ oldAt, nextAt, oldCost, wantCost }) => {
+    const before = await seed({ ...opening, createdAt: oldAt }, oldCost);
+    pages = [[row({ ...opening, createdAt: nextAt, updatedAt: '2026-12-06T00:00:00.000Z' })]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(wantCost);
+    for (const session of before.filter((s) => s.id !== 'after')) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual(['session:after']);
+  });
+
+  it('opening 更新商品同时刷新旧商品与新商品的生效后场次', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row({ ...opening, productId: 'p2', updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    expect((await db.sessions.get('after'))?.summary?.costFen).toBe(200);
+    expect((await db.sessions.get('unrelated'))?.summary?.costFen).toBe(0);
+    for (const session of before.filter((s) => !['after', 'unrelated'].includes(s.id))) {
+      expect(await db.sessions.get(session.id)).toEqual(session);
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(['session:after', 'session:unrelated']);
+  });
+
+  it.each([
+    { unitCostFen: 250, wantCost: 500, changed: ['before', 'equal', 'after'] },
+    { unitCostFen: 0, wantCost: 0, changed: ['before', 'equal'] }
+  ])('opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：$unitCostFen', async ({ unitCostFen, wantCost, changed }) => {
+    const before = await seed(opening, 0);
+    pages = [[row({ ...opening, origin: 'purchase', unitCostFen, updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    // 普通采购不受 createdAt 限制，三笔各 2 件均由转换后的批次覆盖。
+    for (const id of ['before', 'equal', 'after']) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantCost));
+    }
+    for (const session of before) {
+      const saved = await db.sessions.get(session.id);
+      if (changed.includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+      else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(changed.map((id) => `session:${id}`).sort());
+  });
+
+  it.each(['purchase', undefined] as const)(
+    '%s -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次', async (origin) => {
+      const before = await seed({ ...opening, origin }, 0);
+      for (const id of ['before', 'equal']) {
+        await db.sessions.update(id, { summary: summary(0) });
+        before.find((s) => s.id === id)!.summary = summary(0);
+      }
+      pages = [[row({ ...opening, updatedAt: LATER })]];
+
+      await syncNow(CFG);
+
+      expect((await db.sessions.get('before'))?.summary).toEqual(summary(200));
+      expect((await db.sessions.get('equal'))?.summary).toEqual(summary(200));
+      expect((await db.sessions.get('after'))?.summary).toEqual(summary(0));
+      for (const session of before) {
+        const saved = await db.sessions.get(session.id);
+        if (['before', 'equal'].includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+        else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+      }
+      expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(['session:before', 'session:equal']);
+    }
+  );
+
+  it.each([
+    { name: 'opening -> purchase', fromOpening: true, oldCosts: [200, 200, 0], wantOldCosts: [200, 200, 200], wantNewCosts: [500, 500, 500], changed: ['after', 'p2-before', 'p2-equal', 'unrelated'] },
+    { name: 'purchase -> opening', fromOpening: false, oldCosts: [500, 500, 500], wantOldCosts: [200, 200, 200], wantNewCosts: [600, 600, 0], changed: ['before', 'equal', 'after', 'unrelated'] }
+  ])('$name 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次', async ({ fromOpening, oldCosts, wantOldCosts, wantNewCosts, changed }) => {
+    await seed({ ...opening, origin: fromOpening ? 'opening' : 'purchase', unitCostFen: fromOpening ? 0 : 250 }, oldCosts[2]);
+    await db.sessions.update('before', { summary: summary(oldCosts[0]) });
+    await db.sessions.update('equal', { summary: summary(oldCosts[1]) });
+    for (const [id, at] of [['p2-before', '2026-12-05T09:59:59.999Z'], ['p2-equal', AT]]) {
+      await db.sessions.put(makeSession(id, { status: 'closed', summary: summary(600) }));
+      await db.orders.put(makeOrder(`order-${id}`, 1000, id, { createdAt: at }));
+      await db.lines.put(makeLine(`line-${id}`, `order-${id}`, 'p2', 2, 1000));
+    }
+    const before = await db.sessions.toArray();
+    pages = [[row({ ...opening, productId: 'p2', origin: fromOpening ? 'purchase' : 'opening', unitCostFen: fromOpening ? 250 : 0, updatedAt: LATER })]];
+
+    await syncNow(CFG);
+
+    for (const [index, id] of ['before', 'equal', 'after'].entries()) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantOldCosts[index]));
+    }
+    for (const [index, id] of ['p2-before', 'p2-equal', 'unrelated'].entries()) {
+      expect((await db.sessions.get(id))?.summary).toEqual(summary(wantNewCosts[index]));
+    }
+    for (const session of before) {
+      const saved = await db.sessions.get(session.id);
+      if (changed.includes(session.id)) expect(saved?.updatedAt).not.toBe(session.updatedAt);
+      else expect(JSON.stringify(saved)).toBe(JSON.stringify(session));
+    }
+    expect((await db.outbox.toArray()).map((r) => r.id).sort()).toEqual(changed.map((id) => `session:${id}`).sort());
+  });
+
+  it('opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败', async () => {
+    const before = await seed();
+    pages = [[row(opening)]];
+    const failSummary = () => { throw new Error('remote opening summary storage failed'); };
+    db.sessions.hook('updating').subscribe(failSummary);
+    try {
+      await expect(syncNow(CFG)).resolves.toMatchObject({ pushed: 0, pulled: 1 });
+    } finally {
+      db.sessions.hook('updating').unsubscribe(failSummary);
+    }
+
+    expect(await db.batches.get(opening.id)).toEqual(opening);
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+    expect(store.get('yh-sync-last-sync')).toBeDefined();
+  });
+
+  it('opening 同内容重放不重写快照、不制造 session outbox', async () => {
+    const before = await seed(opening, 0);
+    pages = [[row(opening)]];
+
+    await syncNow(CFG);
+
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('opening 有本地 pending 时不应用远端删除，也不重算快照', async () => {
+    const before = await seed(opening, 0);
+    onPull = async () => { await enqueue('batch', opening.id); };
+    pages = [[row(opening, true)]];
+
+    await syncNow(CFG);
+
+    expect(await db.batches.get(opening.id)).toEqual(opening);
+    expect(await db.sessions.toArray()).toEqual(before);
+    expect((await db.outbox.toArray()).map((r) => r.id)).toEqual([`batch:${opening.id}`]);
   });
 });
 

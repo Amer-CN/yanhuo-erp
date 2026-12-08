@@ -1,0 +1,239 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/outbox.test.ts > outbox > 同毫秒每次入队均生成唯一 revision，主键仍去重 41ms
+ ✓ tests/outbox.test.ts > outbox > 批量和事务内入队也生成新 revision，queuedAt 保持批内序号排序 8ms
+ ✓ tests/outbox.test.ts > outbox > 单条 enqueue 本机专属 setting 是空操作，不向 Dexie put undefined 9ms
+ ✓ tests/outbox.test.ts > outbox > 同 kind:recordId 重复入队只留 1 条，op 以最后一次为准 4ms
+ ✓ tests/outbox.test.ts > outbox > enqueueMany 批量入队并去重 5ms
+ ✓ tests/outbox.test.ts > outbox > enqueueAllLocal 覆盖全部 7 张表（含 settings） 13ms
+ ✓ tests/outbox.test.ts > outbox > clearOutbox 清空 8ms
+ ✓ tests/sync-inbound.test.ts > 入站删除（含墓碑白名单） > pull 收到 deleted 的 order 时连带删除本地明细 110ms
+ ✓ tests/sync-inbound.test.ts > 入站删除（含墓碑白名单） > 墓碑删除不删设备级设置，业务设置照删 18ms
+ ✓ tests/sync-inbound.test.ts > 入站冲突 > 两端同时间不同内容：写一条冲突留痕且本地值不变 16ms
+ ✓ tests/sync-inbound.test.ts > 入站冲突去重（H2.2） > 同一单连续 3 轮同步：conflicts 只留 1 条，重复冲突原地更新 53ms
+ ✓ tests/repo.test.ts > saveRecord > 新建自动开一场，金额=明细之和，outbox 有 order + 每条 line 46ms
+ ✓ tests/repo.test.ts > saveRecord > 已结账场次抛 SESSION_CLOSED 24ms
+ ✓ tests/repo.test.ts > saveRecord > 空明细 / 数量 / 金额 / 0 元非赠品各有明确错误码 10ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 删除本机不存在的订单保持 no-op，不制造远端 tombstone 16ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictPreserved":true,"staleActionRejected":true,"currentPayMethod":"alipay","outbox":0}
+
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 零游标且存在待推送旧单时先探测清空标记，防止清空后复活旧行 35ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空前入队的改动被丢弃：不再推回云端，本地旧单随墓碑删除 19ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 队列删除事务失败时保留本机订单并在重试前不推送清空前记录 34ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 游标复位写入失败时不提前发布清空镜像，重试仍清队列且保留同毫秒编辑 24ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 编辑整组替换明细，旧 line 入队 delete，totalFen 重算 24ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > open 场次可删；closed 场次删除抛 SESSION_CLOSED 18ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 保留在提交前竞争编辑写入的新金额、备注与明细清单 13ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 保留在提交前竞争编辑写入的新金额、备注与明细清单 28ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 次生明细读取失败仍报告主订单提交成功 7ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 次生明细读取失败仍报告主订单提交成功 12ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 入队失败回滚最新订单与标志 18ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 193ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-last-pull 失败后保留持久义务并抑制墓碑删除提示 25ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-last-pull-id 失败后保留持久义务并抑制墓碑删除提示 20ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空发布 yh-sync-cleared-at 失败后保留持久义务并抑制墓碑删除提示 31ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 入队失败回滚最新订单与标志 13ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 丢失的订单不创建发件箱残留 6ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 丢失的订单不创建发件箱残留 4ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 作废/恢复切换 voided，库存与报表随之变化 19ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 已结账场次作废/恢复会重算快照；open 场次不写快照 21ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > 快照预计算后竞争 reopen 不会被陈旧 whole-session 写回复活 18ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > void 早单后更新其他已结账场次 13ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > restore 早单后更新其他已结账场次 9ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > allows adopting a retained conflict while its local baseline remains unchanged 61ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > rechecks an eligible conflict baseline inside the adoption transaction 58ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+[audit G32] {"ledger":"ledger-b","knownIds":["order:shared-id","product:bad-a"],"warning":"拉取到非法数据已跳过：product:bad-a","pulledOrders":0,"restored":[{"type":"restored","kind":"order","recordId":"shared-id"}],"localRowPresent":true}
+
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > update 早单后更新其他已结账场次 10ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > delete 早单后更新其他已结账场次 13ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > undo 早单后更新其他已结账场次 14ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > save 实际时间早于其他设备后场时也重排后场成本 32ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > patch 实际时间早于其他设备后场时也重排后场成本 11ms
+ ✓ tests/repo.test.ts > closeSession > 写 summary 并标记 closed；重复结账抛 ALREADY_CLOSED 8ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记与另一笔补记竞争时保留新单及其计数 16ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored 87ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind 44ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled 22ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记入队失败时订单、明细、计数与快照一起回滚 12ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 并发撤销两笔补记读取最新计数与账本，不丢失另一笔删除 19ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 真实旧 JSON 备份缺 patchedCount 时补记与撤销使用零基数 29ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 旧 JSON 备份缺 patchedCount 时直接撤销补记不产生 NaN 7ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 补记只允许 closed：patchedCount 递增且 summary 更新 11ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > refreshSessionSummary 重算并写回；场次不存在返回 undefined 8ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 写入零成本 opening 批次并原子入队 6ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > 普通 createBatch 显式标记 purchase 8ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 0 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -1 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 1.5 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 NaN 且不写批次或 outbox 6ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 Infinity 且不写批次或 outbox 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -Infinity 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 9007199254740992 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 接受最大安全整数数量 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 入队失败时回滚批次并保留原有账本 16ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写结转生效前已结账的超卖快照 11ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写与生效时刻同毫秒销售的历史场次 9ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 重算含生效后销售的已结账场次：opening 覆盖后成本归零 10ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 不得让尾采购误判库存充足：补录进货仍须恢复开账前场次的兜底成本 15ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 后的普通尾采购没有成本影响时逐字保留所有已结账场次与 session outbox 10ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗 7ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 NaN 且无落库或入队残留 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 Infinity 且无落库或入队残留 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 -Infinity 且无落库或入队残留 2ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 今日已重放也保留 capped 清空续扫义务，重启后页尾外墓碑不产生删除提示 315ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 未完成清空期间更新标记会从零重扫，严格保留新标记同毫秒及之后入队 18ms
+ ✓ tests/sync-inbound.test.ts > 清空账本 vs 本地待推送改动（H1） > 清空之后的新改动（queuedAt > clearedAt）照常推送，不被误删 10ms
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 本地有 pending 时 pull 不覆盖本地值 9ms
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 发件箱积压 301 条时，第一轮不覆盖本地、第二轮补推后能对齐远端 47ms
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 全量重放完成，已应用 0 行
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0 correction 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0.4 return 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -0.4 loss 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 correction 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 2 loss 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 return 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 商品新增会 trim 并夹紧数值；编辑标记非示例；被流水引用的删除改为停用 14ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 进货默认按本地日期入账；删除批次会入队 delete 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 已卖出的批次不能删（BATCH_IN_USE）；没卖过的照常删除 16ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 删掉没卖过的批次不改变明细成本与已结账快照（判定门槛即保证） 17ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 批次占用判定只看该商品明细（别的商品卖超不影响） 9ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 补录队尾进货补齐超卖后，已结账场次快照按新成本重算 7ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 队尾进货且没超卖时不重写已结账快照（避免无谓重写与同步抖动） 6ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 设置读写、设备 ID 稳定、启动默认设置只补缺失项 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 库存调整写入并登记发件箱 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整量按 Math.round 落库：负数半入朝 +∞（-2.5 → -2，不是 -3） 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > loadAll 返回 7 张业务表，且每张表条数与 count() 一致 6ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > clearAllData 清空业务表、冲突留痕与发件箱，并重置迁移标记 5ms
+ ✓ tests/repo.test.ts > 测试脚手架自检 > resetDb 后 conflicts 与 outbox 均为 0 3ms
+ ✓ tests/repo.test.ts > reopenSession > 补记计数是历史操作计数，作废与重开重结不重置；时间推断列表会归零 10ms
+ ✓ tests/repo.test.ts > reopenSession > 次生快照失败不回滚已作废订单，保留诊断与原快照 7ms
+ ✓ tests/repo.test.ts > reopenSession > 结账后可重开并清理结账字段；下一场已开始则拒绝 13ms
+ ✓ tests/sync-inbound.test.ts > 入站跳过与保留 > 推送 500 时发件箱不清空，重试成功后清空 24ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 远端是对方旧版本时重新入队回推，且本地值不变 8ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 远端就是本地刚推上去的回声时不重复入队、也不写冲突 8ms
+ ✓ tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行 11ms
+ ✓ tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突 8ms
+ ✓ tests/sync-inbound.test.ts > 未知枚举值（前向兼容） > 未知分类值保留原值并记诊断，不整行丢弃 7ms
+ ✓ tests/sync-inbound.test.ts > 孤儿明细（M-4） > 同批父单与明细正常写入；父单缺失的明细持久待决等待，不能当已删除 10ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 兼容缺省 origin/createdAt 的旧采购与显式 purchase 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 接受零成本与可解析 ISO createdAt：2026-11-01T10:00:00.000Z 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 接受零成本与可解析 ISO createdAt：2026-11-01T18:00:00+08:00 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：future-origin 8ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin： 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：null 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非法 origin：1 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"unitCostFen":1} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":null} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":""} 3ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"not-a-date"} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"2026-13-01T10:00:00.000Z"} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"11/01/2026 10:00:00"} 1ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 拒绝非零成本或缺失/非法生效时间：{"createdAt":"2026-11-01"} 2ms
+ ✓ tests/sync-inbound.test.ts > opening batch 入站校验与投影 > opening batch 落库投影保留 origin、数量、零成本与 createdAt，丢弃未声明字段 9ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'+08 批次新增' 18ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'-08 批次新增' 29ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'+08 批次删除' 14ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 快照筛选按实际时刻保护早期与同刻场次：'-08 批次删除' 13ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening ISO offset 订单时间也按实际时刻筛选，不重写早期或等时场次 15ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 新增后仅生效后场次成本归零，生效前/同毫秒/open/作废/无关场次逐字保留 13ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 删除用旧批次生效时间筛选，恢复生效后成本，不改早期 summary/updatedAt/outbox 17ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'后移仍按旧值选中' 16ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'前移按新值选中' 16ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'ISO offset 后移保留旧值范围' 14ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新生效时点取新旧并集：'ISO offset 前移使用新值范围' 13ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 更新商品同时刷新旧商品与新商品的生效后场次 14ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：250 11ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening -> purchase 重放生效前/同刻/之后成本，只写变化场次：+0 22ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > purchase -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次 15ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > undefined -> opening 刷新失去采购覆盖的早期与同刻场次，保留成本未变的后期场次 19ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > 'opening -> purchase' 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次 17ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > 'purchase -> opening' 同时改商品时重放新旧商品全部候选场次，但不写内容未变的场次 16ms
+stderr | tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败
+[repo] 结转库存变更后重算场次快照失败，报表数字稍后需重算对齐 Error: remote opening summary storage failed
+    at Object.failSummary (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\sync-inbound.test.ts:965:39)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败 41ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 同内容重放不重写快照、不制造 session outbox 22ms
+ ✓ tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 有本地 pending 时不应用远端删除，也不重算快照 15ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为 null 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为数组（展开会把下标当字段） 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为字符串（展开会拆成字符） 17ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：data 为数字 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：金额字段是字符串 2ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：数量字段是 NaN 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：数量字段为 0（下限口径） 4ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：枚举字段是数字（类型错仍拒绝） 2ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝非法远端行：必填字段缺失 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 旧最小 line 补有限默认值，落库后场次让利与毛利仍为有限数 7ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 旧 line 的 null 默认值兼容，未知 box 展示数量缺失不猜，非法数值仍拒绝 3ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 拒绝有限输入派生出 Infinity 单价的 line，不落业务或待决并留下非法诊断 7ms
+ ✓ tests/sync-inbound.test.ts > parseRemoteRecord 入站校验 > 合法远端行原样接受 3ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据 29ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用 7ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推 30ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone 11ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚 13ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据 33ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 17ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：false） 9ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：true） 10ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整 46ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore 12ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待 8ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失 18ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿 14ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表 8ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决 27ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决 16ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余 47ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本 21ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库 10ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复 32ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标 427ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功 9ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成 23ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接 8ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全 323ms
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决 13ms
+
+ Test Files  5 passed (5)
+      Tests  187 passed (187)
+   Start at  19:19:28
+   Duration  4.82s (transform 966ms, setup 2.55s, collect 3.15s, tests 3.90s, environment 1ms, prepare 828ms)
+

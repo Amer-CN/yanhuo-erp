@@ -198,6 +198,38 @@ describe('confirmed reconnect atomic baseline upload', () => {
     expect(calls.some(call => call.init?.method === 'POST' && call.url.pathname.endsWith('/yh_records'))).toBe(false);
   });
 
+  it.each([false, true])('stale generation pauses recoverably and reconfirm preserves sent evidence (sent=%s)', async (sent) => {
+    await confirmLocal();
+    if (sent) {
+      loseResponse = true;
+      await expect(syncNow(CFG)).rejects.toThrow(/response lost/);
+    }
+    const baseline = await meta.get(BASELINE_KEY);
+    const queue = await db.outbox.toArray();
+    const local = await db.products.toArray();
+    const paused = await pauseSync('user'); await resumeSync(paused.generation);
+    await expect(syncNow(CFG)).rejects.toThrow(/重新预览/);
+    expect(await readSyncControl()).toMatchObject({ paused: true, reason: expect.stringContaining('重新预览') });
+    expect(store.get('yh-sync-disabled')).toBe('1');
+    expect(await meta.get(BASELINE_KEY)).toEqual(baseline);
+    expect(await db.outbox.toArray()).toEqual(queue); expect(await db.products.toArray()).toEqual(local);
+    expect(rpcBodies).toHaveLength(sent ? 1 : 0);
+    // A new remote edit must be previewed and explicitly chosen, never folded into the stale request.
+    cloud = [remote('product', 'p1', { ...makeProduct('p1', { priceList: 450 }) }, NOW + 20)];
+    const preview = await prepareReconnect(CFG);
+    await expect(confirmReconnect(preview, {})).rejects.toThrow(/choice/);
+    await confirmReconnect(preview, { 'product:p1': 'remote' });
+    expect(await db.products.get('p1')).toMatchObject({ priceList: 450 });
+    expect(await meta.get(BASELINE_KEY)).toBeUndefined(); expect(await db.outbox.count()).toBe(0);
+    if (sent) {
+      const key = `reconnect-operation:${SCOPE}:${baseline!.operationId}`;
+      expect(await meta.get(key)).toEqual({ ...baseline, key });
+    }
+    await syncNow(CFG);
+    expect(await readSyncControl()).toMatchObject({ paused: false });
+    expect(rpcBodies).toHaveLength(sent ? 1 : 0);
+  });
+
   it('retries a committed response-loss operation with its exact durable request across newer local/remote edits', async () => {
     await confirmLocal(); loseResponse = true;
     await expect(syncNow(CFG)).rejects.toThrow(/response lost|unknown|未知/);

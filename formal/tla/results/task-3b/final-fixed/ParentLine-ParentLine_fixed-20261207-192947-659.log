@@ -1,0 +1,204 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 127 and seed -5383706178609873161 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 6312] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\ParentLine.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ParentLine
+Starting... (2026-12-07 19:29:48)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 19:29:49.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-14
+The coverage statistics at 2026-12-07 19:29:49
+<Init line 10, col 1 to line 10, col 4 of module ParentLine>: 1:1
+  line 11, col 3 to line 20, col 24 of module ParentLine: 1
+<StageOrphan line 22, col 1 to line 22, col 11 of module ParentLine>: 3:36
+  line 23, col 6 to line 23, col 22 of module ParentLine: 348
+  |line 23, col 6 to line 23, col 11 of module ParentLine: 312
+  line 24, col 6 to line 24, col 21 of module ParentLine: 36
+  line 25, col 6 to line 25, col 20 of module ParentLine: 36
+  line 26, col 6 to line 26, col 91 of module ParentLine: 36
+<CreateLocalQueued line 28, col 1 to line 28, col 17 of module ParentLine>: 8:36
+  line 29, col 6 to line 29, col 22 of module ParentLine: 348
+  |line 29, col 6 to line 29, col 11 of module ParentLine: 312
+  line 30, col 6 to line 30, col 28 of module ParentLine: 36
+  line 31, col 6 to line 31, col 21 of module ParentLine: 36
+  line 32, col 6 to line 32, col 25 of module ParentLine: 36
+  line 33, col 6 to line 33, col 15 of module ParentLine: 36
+  line 34, col 6 to line 34, col 24 of module ParentLine: 36
+  line 35, col 6 to line 35, col 70 of module ParentLine: 36
+<MarkLocalDelete line 37, col 1 to line 37, col 15 of module ParentLine>: 21:90
+  line 38, col 6 to line 38, col 27 of module ParentLine: 402
+  |line 38, col 6 to line 38, col 11 of module ParentLine: 312
+  line 39, col 6 to line 39, col 28 of module ParentLine: 90
+  line 40, col 6 to line 40, col 24 of module ParentLine: 90
+  line 41, col 6 to line 41, col 93 of module ParentLine: 90
+<FinishLocalDelete line 43, col 1 to line 43, col 17 of module ParentLine>: 20:54
+  line 44, col 6 to line 44, col 27 of module ParentLine: 366
+  |line 44, col 6 to line 44, col 11 of module ParentLine: 312
+  line 45, col 6 to line 45, col 23 of module ParentLine: 54
+  line 46, col 6 to line 46, col 15 of module ParentLine: 54
+  line 47, col 6 to line 47, col 19 of module ParentLine: 54
+  line 48, col 6 to line 48, col 15 of module ParentLine: 54
+  line 49, col 6 to line 49, col 17 of module ParentLine: 54
+  line 50, col 6 to line 50, col 70 of module ParentLine: 54
+<ReceiveForeignChild line 52, col 1 to line 52, col 19 of module ParentLine>: 2:90
+  line 53, col 6 to line 53, col 27 of module ParentLine: 402
+  |line 53, col 6 to line 53, col 11 of module ParentLine: 312
+  line 54, col 6 to line 54, col 24 of module ParentLine: 180
+  |line 54, col 17 to line 54, col 24 of module ParentLine: 90
+  line 55, col 6 to line 55, col 34 of module ParentLine: 90
+  line 56, col 6 to line 56, col 20 of module ParentLine: 90
+  line 57, col 6 to line 57, col 91 of module ParentLine: 90
+<StageLocalConflict line 59, col 1 to line 59, col 18 of module ParentLine>: 2:90
+  line 60, col 6 to line 60, col 27 of module ParentLine: 402
+  |line 60, col 6 to line 60, col 11 of module ParentLine: 312
+  line 61, col 6 to line 61, col 21 of module ParentLine: 90
+  line 62, col 6 to line 62, col 17 of module ParentLine: 90
+  line 63, col 6 to line 63, col 92 of module ParentLine: 90
+<DrainEnqueueFail line 65, col 1 to line 65, col 16 of module ParentLine>: 11:51
+  line 66, col 6 to line 66, col 20 of module ParentLine: 363
+  |line 66, col 14 to line 66, col 20 of module ParentLine: 312
+  line 67, col 6 to line 67, col 17 of module ParentLine: 171
+  |line 67, col 14 to line 67, col 17 of module ParentLine: 120
+  line 68, col 6 to line 68, col 17 of module ParentLine: 153
+  |line 68, col 7 to line 68, col 17 of module ParentLine: 102
+  line 69, col 6 to line 69, col 24 of module ParentLine: 51
+  line 70, col 6 to line 70, col 96 of module ParentLine: 51
+<DrainLocalWins line 72, col 1 to line 72, col 14 of module ParentLine>: 38:102
+  line 73, col 6 to line 73, col 20 of module ParentLine: 414
+  |line 73, col 14 to line 73, col 20 of module ParentLine: 312
+  line 74, col 6 to line 74, col 17 of module ParentLine: 222
+  |line 74, col 14 to line 74, col 17 of module ParentLine: 120
+  line 75, col 6 to line 75, col 32 of module ParentLine: 102
+  line 76, col 6 to line 76, col 31 of module ParentLine: 102
+  line 77, col 6 to line 77, col 92 of module ParentLine: 102
+<ArriveIncompleteHeader line 79, col 1 to line 79, col 22 of module ParentLine>: 14:72
+  line 80, col 6 to line 80, col 46 of module ParentLine: 384
+  |line 80, col 6 to line 80, col 11 of module ParentLine: 312
+  |line 80, col 17 to line 80, col 46 of module ParentLine: 312
+  line 81, col 6 to line 81, col 33 of module ParentLine: 72
+  line 82, col 6 to line 82, col 27 of module ParentLine: 72
+  line 83, col 6 to line 83, col 16 of module ParentLine: 72
+  line 84, col 6 to line 84, col 18 of module ParentLine: 72
+  line 85, col 6 to line 85, col 20 of module ParentLine: 72
+  line 86, col 6 to line 86, col 69 of module ParentLine: 72
+<DrainRemoteChild line 88, col 1 to line 88, col 16 of module ParentLine>: 1:18
+  line 89, col 6 to line 89, col 32 of module ParentLine: 330
+  |line 89, col 6 to line 89, col 11 of module ParentLine: 312
+  line 90, col 6 to line 90, col 20 of module ParentLine: 54
+  |line 90, col 14 to line 90, col 20 of module ParentLine: 36
+  line 91, col 6 to line 91, col 28 of module ParentLine: 18
+  line 92, col 6 to line 92, col 31 of module ParentLine: 18
+  line 93, col 6 to line 93, col 31 of module ParentLine: 18
+  line 94, col 6 to line 94, col 21 of module ParentLine: 18
+  line 95, col 6 to line 95, col 77 of module ParentLine: 18
+<FinishRemoteTransfer line 97, col 1 to line 97, col 20 of module ParentLine>: 23:36
+  line 98, col 6 to line 98, col 32 of module ParentLine: 348
+  |line 98, col 6 to line 98, col 11 of module ParentLine: 312
+  line 99, col 6 to line 99, col 31 of module ParentLine: 36
+  line 100, col 6 to line 100, col 21 of module ParentLine: 36
+  line 101, col 6 to line 101, col 21 of module ParentLine: 36
+  line 102, col 6 to line 102, col 86 of module ParentLine: 36
+<RecordConflict line 104, col 1 to line 104, col 14 of module ParentLine>: 30:30
+  line 105, col 6 to line 105, col 27 of module ParentLine: 342
+  |line 105, col 6 to line 105, col 11 of module ParentLine: 312
+  line 106, col 6 to line 106, col 21 of module ParentLine: 120
+  |line 106, col 6 to line 106, col 13 of module ParentLine: 90
+  |line 106, col 17 to line 106, col 21 of module ParentLine: 90
+  line 107, col 6 to line 107, col 21 of module ParentLine: 30
+  line 108, col 6 to line 108, col 99 of module ParentLine: 30
+<RefuseIncompatibleAdoption line 110, col 1 to line 110, col 26 of module ParentLine>: 84:188
+  line 111, col 6 to line 111, col 20 of module ParentLine: 500
+  |line 111, col 6 to line 111, col 13 of module ParentLine: 312
+  |line 111, col 17 to line 111, col 20 of module ParentLine: 312
+  line 112, col 6 to line 112, col 21 of module ParentLine: 376
+  |line 112, col 6 to line 112, col 13 of module ParentLine: 188
+  |line 112, col 17 to line 112, col 21 of module ParentLine: 188
+  line 113, col 6 to line 113, col 23 of module ParentLine: 188
+  line 114, col 6 to line 114, col 97 of module ParentLine: 188
+<AdoptCompatibleHeader line 116, col 1 to line 116, col 21 of module ParentLine>: 30:96
+  line 117, col 6 to line 117, col 20 of module ParentLine: 408
+  |line 117, col 6 to line 117, col 13 of module ParentLine: 312
+  |line 117, col 17 to line 117, col 20 of module ParentLine: 312
+  line 118, col 6 to line 118, col 20 of module ParentLine: 284
+  |line 118, col 6 to line 118, col 13 of module ParentLine: 188
+  |line 118, col 17 to line 118, col 20 of module ParentLine: 188
+  line 119, col 6 to line 119, col 14 of module ParentLine: 260
+  |line 119, col 6 to line 119, col 10 of module ParentLine: 164
+  line 120, col 6 to line 120, col 31 of module ParentLine: 96
+  line 121, col 6 to line 121, col 22 of module ParentLine: 96
+  line 122, col 6 to line 122, col 24 of module ParentLine: 96
+  line 123, col 6 to line 123, col 79 of module ParentLine: 96
+<FinishRound line 133, col 1 to line 133, col 11 of module ParentLine>: 0:12
+  line 134, col 6 to line 134, col 30 of module ParentLine: 324
+  |line 134, col 6 to line 134, col 11 of module ParentLine: 312
+  line 135, col 6 to line 135, col 17 of module ParentLine: 108
+  |line 135, col 6 to line 135, col 12 of module ParentLine: 96
+  |line 135, col 16 to line 135, col 17 of module ParentLine: 96
+  line 136, col 6 to line 136, col 19 of module ParentLine: 42
+  |line 136, col 6 to line 136, col 12 of module ParentLine: 30
+  |line 136, col 16 to line 136, col 19 of module ParentLine: 30
+  line 137, col 6 to line 137, col 21 of module ParentLine: 12
+  line 138, col 6 to line 138, col 100 of module ParentLine: 12
+<KeepUnresolvedVisible line 140, col 1 to line 140, col 21 of module ParentLine>: 24:66
+  line 141, col 6 to line 141, col 30 of module ParentLine: 378
+  |line 141, col 6 to line 141, col 11 of module ParentLine: 312
+  line 142, col 6 to line 142, col 17 of module ParentLine: 162
+  |line 142, col 6 to line 142, col 12 of module ParentLine: 96
+  |line 142, col 16 to line 142, col 17 of module ParentLine: 96
+  line 143, col 6 to line 143, col 20 of module ParentLine: 66
+  line 144, col 6 to line 144, col 100 of module ParentLine: 66
+<Settled line 146, col 1 to line 146, col 7 of module ParentLine>: 0:18
+  line 147, col 6 to line 147, col 30 of module ParentLine: 330
+  |line 147, col 6 to line 147, col 11 of module ParentLine: 312
+  line 148, col 6 to line 148, col 17 of module ParentLine: 114
+  |line 148, col 6 to line 148, col 12 of module ParentLine: 96
+  |line 148, col 16 to line 148, col 17 of module ParentLine: 96
+  line 149, col 6 to line 149, col 20 of module ParentLine: 48
+  |line 149, col 6 to line 149, col 12 of module ParentLine: 30
+  |line 149, col 16 to line 149, col 20 of module ParentLine: 30
+  line 150, col 6 to line 150, col 19 of module ParentLine: 18
+<InvParentDomain line 159, col 1 to line 159, col 15 of module ParentLine>
+  line 159, col 20 to line 159, col 42 of module ParentLine: 312
+<InvBoundedRows line 160, col 1 to line 160, col 14 of module ParentLine>
+  line 160, col 19 to line 160, col 106 of module ParentLine: 312
+<InvCompleteAggregate line 162, col 1 to line 162, col 20 of module ParentLine>
+  line 162, col 25 to line 165, col 30 of module ParentLine: 312
+  |line 162, col 25 to line 162, col 49 of module ParentLine: 312
+  |line 163, col 3 to line 165, col 30 of module ParentLine: 96
+<InvQueuedParentManifest line 166, col 1 to line 166, col 23 of module ParentLine>
+  line 166, col 28 to line 166, col 76 of module ParentLine: 312
+  |line 166, col 28 to line 166, col 49 of module ParentLine: 312
+  |line 166, col 54 to line 166, col 76 of module ParentLine: 90
+<InvMissingChildVisible line 167, col 1 to line 167, col 22 of module ParentLine>
+  line 167, col 27 to line 167, col 64 of module ParentLine: 312
+  |line 167, col 27 to line 167, col 53 of module ParentLine: 312
+  |line 167, col 58 to line 167, col 64 of module ParentLine: 36
+<InvConflictEvidence line 168, col 1 to line 168, col 19 of module ParentLine>
+  line 168, col 24 to line 168, col 71 of module ParentLine: 312
+  |line 168, col 24 to line 168, col 43 of module ParentLine: 312
+  |line 168, col 49 to line 168, col 70 of module ParentLine: 312
+  ||line 168, col 49 to line 168, col 58 of module ParentLine: 312
+  ||line 168, col 63 to line 168, col 70 of module ParentLine: 94
+<InvNoSilentForeignGraft line 169, col 1 to line 169, col 23 of module ParentLine>
+  line 169, col 28 to line 169, col 76 of module ParentLine: 312
+  |line 169, col 28 to line 169, col 49 of module ParentLine: 312
+  |line 169, col 54 to line 169, col 76 of module ParentLine: 90
+End of statistics.
+1086 states generated, 312 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 5 and the 95th percentile is 3).
+Finished in 01s at (2026-12-07 19:29:49)
+
+

@@ -47,18 +47,60 @@ export interface FifoResult {
 }
 
 /**
+ * 批次在某笔订单发生时是否已经生效。
+ *
+ * 普通进货（含缺少 origin 的老数据）维持既有口径：始终参与 FIFO 与兜底均价。
+ * 结转库存（opening）以 `createdAt` 为生效时点：只有订单时间**严格晚于**它才可见，
+ * 开账前的历史销售永远不能扣到、也不能被它的零成本摊薄兜底均价。
+ *
+ * 这是生效门槛的**唯一来源**：FIFO 分配、兜底均价与 repo 的场次快照重算都复用它，
+ * 任何一处单独重写比较都可能漂移成「快照重算漏掉/多算场次」的静默错误。
+ */
+export function isBatchEffectiveAt(batch: Batch, orderCreatedAt: string): boolean {
+  if (batch.origin !== 'opening') return true;
+  // ISO 可以含不同时区偏移；比较实际毫秒时点，等时刻的不同写法仍不可消费 opening。
+  // 旧数据若任一时间无法解析，NaN 的比较返回 false，不能凭字符串顺序穿越零成本库存。
+  return Date.parse(orderCreatedAt) > Date.parse(batch.createdAt);
+}
+
+/**
  * 各商品加权平均进价（分/基本单位）。用于成本缺失时的兜底估算，
  * 以及记账页给赠品显示"约 ¥X 成本"。
+ *
+ * 传入 `orderCreatedAt` 时只统计该订单发生时已生效的批次（供 FIFO 兜底估算用）：
+ * 结转库存是后补的历史数据，不能让它在开账前就已结账的明细里"穿越"成兜底成本。
  */
-export function productAvgCostFen(batches: Batch[]): Map<string, number> {
+export function productAvgCostFen(batches: Batch[], orderCreatedAt?: string): Map<string, number> {
   const qty = new Map<string, number>();
   const cost = new Map<string, number>();
+  const exact = new Map<string, { qty: bigint; cost: bigint }>();
+  const legacy = new Set<string>();
   for (const b of batches) {
+    if (orderCreatedAt !== undefined && !isBatchEffectiveAt(b, orderCreatedAt)) continue;
     qty.set(b.productId, (qty.get(b.productId) ?? 0) + b.qtyBase);
     cost.set(b.productId, (cost.get(b.productId) ?? 0) + b.qtyBase * b.unitCostFen);
+    if (Number.isSafeInteger(b.qtyBase) && b.qtyBase >= 0 && Number.isSafeInteger(b.unitCostFen) && b.unitCostFen >= 0) {
+      const total = exact.get(b.productId) ?? { qty: 0n, cost: 0n };
+      total.qty += BigInt(b.qtyBase);
+      total.cost += BigInt(b.qtyBase) * BigInt(b.unitCostFen);
+      exact.set(b.productId, total);
+    } else {
+      // Retain the nonthrowing historical calculation for malformed/fractional legacy products.
+      legacy.add(b.productId);
+    }
   }
   const avg = new Map<string, number>();
-  for (const [pid, q] of qty) avg.set(pid, q > 0 ? Math.round((cost.get(pid) ?? 0) / q) : 0);
+  for (const [pid, q] of qty) {
+    const total = exact.get(pid);
+    if (total && !legacy.has(pid)) {
+      // Exact nonnegative half-up rounding; conversion stays safe because an average
+      // is bounded by the individual safe unit costs, even when either sum is huge.
+      const rounded = total.qty > 0n ? (2n * total.cost + total.qty) / (2n * total.qty) : 0n;
+      avg.set(pid, Number(rounded));
+    } else {
+      avg.set(pid, q > 0 ? Math.round((cost.get(pid) ?? 0) / q) : 0);
+    }
+  }
   return avg;
 }
 
@@ -73,38 +115,54 @@ export function productAvgCostFen(batches: Batch[]): Map<string, number> {
  * 在类型与写入路径上都必填，兜底会悄悄改变既有口径。
  */
 export function batchOrderKey(b: Batch): string {
-  return `${b.receivedAt}|${b.createdAt}|${b.id}`;
+  // 同到货日的创建时间也按实际时刻排序；与 repo.isFifoLast 继续共享这一条排序键。
+  const createdAt = Date.parse(b.createdAt);
+  const keyTime = Number.isFinite(createdAt) ? new Date(createdAt).toISOString() : b.createdAt;
+  return `${b.receivedAt}|${keyTime}|${b.id}`;
 }
 
-/** 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新队列下标 */
+/**
+ * 从某商品的批次队列按 FIFO 扣 need；返回扣到的成本、剩余需求与新游标。
+ *
+ * 关键约束：尚未生效的 opening 批次只能在本笔明细里跳过，**不能**推进共享游标，
+ * 否则同一商品后续（opening 生效后）的明细会从更后面开始扣，永远漏掉它；
+ * 反过来也不能因为它不可用就中止扫描，否则它后面的普通进货也扣不到。
+ * 因此游标单独取「从 startIdx 起第一个仍有剩余的批次」——未生效批次库存还在，
+ * 游标就停在它身上，等生效后的订单来扣。注意这与本次扫描位置 scan 是两回事。
+ */
 function takeFromBatches(
   arr: Batch[],
   startIdx: number,
   need: number,
+  orderCreatedAt: string,
   batchRemaining: Map<string, number>
-): { cost: number; left: number; idx: number } {
-  let idx = startIdx;
+): { cost: number; left: number; cursor: number } {
+  let scan = startIdx;
   let left = need;
   let cost = 0;
-  while (left > 0 && idx < arr.length) {
-    const b = arr[idx];
+  while (left > 0 && scan < arr.length) {
+    const b = arr[scan];
     const remain = batchRemaining.get(b.id) ?? 0;
-    if (remain <= 0) {
-      idx++;
+    if (remain <= 0 || !isBatchEffectiveAt(b, orderCreatedAt)) {
+      scan++;
       continue;
     }
     const take = Math.min(remain, left);
     cost += take * b.unitCostFen;
     batchRemaining.set(b.id, remain - take);
     left -= take;
-    if (remain - take === 0) idx++;
   }
-  return { cost, left, idx };
+  let cursor = startIdx;
+  while (cursor < arr.length && (batchRemaining.get(arr[cursor].id) ?? 0) <= 0) cursor++;
+  return { cost, left, cursor };
 }
 
 /**
  * FIFO 成本重放：进货批次按到货时间先进先出，销售明细按时间顺序扣批。
  * 两台设备的数据合并后按时间重排，结果就是合并后的真实成本。
+ *
+ * 结转库存（opening）额外受生效时点约束：只能被 `createdAt` 之后（严格晚于）
+ * 的订单消耗；开账前的销售既不扣它，兜底均价也不把它的数量/零成本算进去。
  */
 export function fifoAllocate(
   batches: Batch[],
@@ -139,20 +197,27 @@ export function fifoAllocate(
   const batchRemaining = new Map<string, number>();
   for (const b of batches) batchRemaining.set(b.id, b.qtyBase);
 
-  // 商品兜底均价（分/基本单位）
-  const avgCost = productAvgCostFen(batches);
-
-  // 销售明细按订单时间排序（同样把每行的订单时间预算一次，比较函数里不再查 Map）
-  const timed: { line: SaleLine; at: string }[] = [];
-  for (const l of lines) {
-    if (!orderTime.has(l.orderId)) continue;
-    timed.push({ line: l, at: orderTime.get(l.orderId) as string });
+  // 预计算订单的实际时点和明细排序键，避免比较函数反复查 Map / 解析时间。
+  const orderInstant = new Map<string, number>();
+  for (const [id, at] of orderTime) orderInstant.set(id, Date.parse(at));
+  const timed: { line: SaleLine; at: string; instant: number }[] = [];
+  for (const line of lines) {
+    const at = orderTime.get(line.orderId);
+    if (at === undefined) continue;
+    timed.push({ line, at, instant: orderInstant.get(line.orderId)! });
   }
   timed.sort((a, b) => {
-    if (a.at !== b.at) return a.at < b.at ? -1 : 1;
+    const elapsed = a.instant - b.instant;
+    if (Number.isFinite(elapsed)) {
+      // 时区写法不同但时点相同仍按明细 id 排队，有限 opening 先给真正更早的销售。
+      if (elapsed !== 0) return elapsed;
+    } else if (a.at !== b.at) {
+      // 旧数据的坏时间沿用原字符串排序。
+      return a.at < b.at ? -1 : 1;
+    }
     return a.line.id < b.line.id ? -1 : a.line.id > b.line.id ? 1 : 0;
   });
-  const sorted = timed.map((x) => x.line);
+  const sorted = timed.map((row) => row.line);
 
   const lineCost = new Map<string, number>();
   const uncoveredQtyByLine = new Map<string, number>();
@@ -160,25 +225,29 @@ export function fifoAllocate(
   let uncoveredCostFen = 0;
 
   for (const line of sorted) {
+    const orderCreatedAt = orderTime.get(line.orderId)!;
     const arr = byProduct.get(line.productId) ?? [];
     const taken = takeFromBatches(
       arr,
       queueIdx.get(line.productId) ?? 0,
       line.qtyBase,
+      orderCreatedAt,
       batchRemaining
     );
     const need = taken.left;
     let got = taken.cost;
 
     if (need > 0) {
-      const unit = avgCost.get(line.productId) ?? 0;
+      // 兜底均价按「本笔订单发生时已生效的批次」现算：后补的零成本结转库存
+      // 不得改写开账前明细的估算成本与 uncoveredQtyByLine。
+      const unit = productAvgCostFen(arr, orderCreatedAt).get(line.productId) ?? 0;
       got += need * unit;
       uncoveredQty += need;
       uncoveredCostFen += need * unit;
       uncoveredQtyByLine.set(line.id, need);
     }
 
-    queueIdx.set(line.productId, taken.idx);
+    queueIdx.set(line.productId, taken.cursor);
     lineCost.set(line.id, got);
   }
 

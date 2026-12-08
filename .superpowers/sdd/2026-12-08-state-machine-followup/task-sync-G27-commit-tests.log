@@ -1,0 +1,162 @@
+$ vitest run
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 定稿后的撤销指纹不被旧远端重放重新授权，保留用户后改备注
+[sync] 全量重放完成，已应用 1 行
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 今日首次同步做全量重放
+
+stdout | tests/remote-order-undo.test.ts > 完整订单远端撤销 > 同一远端版本重放不替换首次 before 快照
+[sync] 全量重放完成，已应用 1 行
+
+stderr | tests/remote-order-undo.test.ts > 完整订单远端撤销 > closed 汇总重算失败不回滚或伪报整单撤销失败
+[sync] 订单撤销已完成，但场次汇总重算失败（s1） Error: summary storage failed
+    at Object.hook (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\remote-order-undo.test.ts:236:32)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/sync-ack.test.ts (12 tests) 1770ms
+   ✓ 推送确认只清除本次发送的版本 > saveRecord 的 POST 等待响应时 deleteRecord 同 id：删除仍 pending，下一轮发墓碑  449ms
+stdout | tests/sync-cursor.test.ts > 拉取起点与重叠窗口 > 重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-cursor.test.ts > 拉取起点与重叠窗口 > 重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/remote-order-undo.test.ts (14 tests) 2013ms
+   ✓ 完整订单远端撤销 > 真实 syncNow 改成 20元/2件后撤销为 10元/1件，删除新明细并用新业务版本回推  575ms
+ ✓ tests/repo-numeric.test.ts (68 tests) 2741ms
+stdout | tests/sync-cursor.test.ts > 每日重放的 capped 判定（H-1） > 探测页还有数据：判 capped 并落续扫游标，下一轮从那继续而不是回 0
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-cursor.test.ts > 每日重放的 capped 判定（H-1） > 探测页还有数据：判 capped 并落续扫游标，下一轮从那继续而不是回 0
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-cursor.test.ts (23 tests) 3198ms
+   ✓ 拉取起点与重叠窗口 > 同日 replay 已完成且 overlap 超过配额时，后续轮仍从真实尾部安全续扫  1203ms
+   ✓ 每日重放的 capped 判定（H-1） > 恰好 MAX_PAGES×PAGE_SIZE 行：探测页为空 → 落今日标记，下一轮不再从 0 重放  593ms
+   ✓ 每日重放的 capped 判定（H-1） > 探测页还有数据：判 capped 并落续扫游标，下一轮从那继续而不是回 0  506ms
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 回推与防回声 > 每日重放轮也会回推 5 分钟窗口外的 keep-local 行
+[sync] 全量重放完成，已应用 0 行
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-inbound.test.ts > 重放轮与 pending 的交互 > 每日重放轮同样跳过 pending 行：不覆盖本地、不重复入队、不写冲突
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/mock-rpc.test.ts (14 tests) 3288ms
+   ✓ mock RPC HTTP protocol > defaults to v1 and returns PGRST202 for capability discovery without requiring epochs  322ms
+   ✓ mock RPC HTTP protocol > selects CLI schema mode from MOCK_SCHEMA_MODE=v1  1326ms
+   ✓ mock RPC HTTP protocol > selects CLI schema mode from MOCK_SCHEMA_MODE=v2  1076ms
+ ✓ tests/repo.test.ts (74 tests) 3187ms
+ ✓ tests/sync-reconnect.test.ts (24 tests) 3287ms
+   ✓ sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations  623ms
+   ✓ sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots  309ms
+   ✓ sync reconnect > ignores device settings while retaining legacy complete order groups  315ms
+ ✓ tests/sync-reconcile.test.ts (16 tests) 3679ms
+   ✓ confirmed reconnect atomic baseline upload > persists the exact sorted remote projection including clear marker only when uploads are queued  373ms
+   ✓ confirmed reconnect atomic baseline upload > choosing a local order queues delete only for that order remote-extra live lines  348ms
+   ✓ confirmed reconnect atomic baseline upload > pauses with no remote mutation when another device updates after confirmation before RPC  427ms
+   ✓ confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=false)  401ms
+   ✓ confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=true)  536ms
+stderr | tests/sync-inbound.test.ts > opening batch 远端变更后的已结账快照 > opening 快照写入失败时批次仍已提交、sync 成功，不能伪报入站失败
+[repo] 结转库存变更后重算场次快照失败，报表数字稍后需重算对齐 Error: remote opening summary storage failed
+    at Object.failSummary (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\tests\sync-inbound.test.ts:965:39)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:119:63
+    at Array.map (<anonymous>)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\hooks\hooks-middleware.ts:89:41
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:812:21
+    at callListener (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:495:11)
+    at endMicroTickScope (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:544:17)
+    at F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\helpers\promise.js:614:24
+    at FDBRequest.successHandler [as onsuccess] (F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\node_modules\.pnpm\dexie@4.4.7\node_modules\dexie\src\dbcore\dbcore-indexeddb.ts:427:47)
+    at invoke (file:///F:/AIXM/%E7%83%9F%E8%8A%B1%E7%88%86%E7%AB%B9/.agents/worktrees/state-machine-followup/node_modules/.pnpm/fake-indexeddb@6.2.7/node_modules/fake-indexeddb/build/esm/lib/FakeEventTarget.js:14:16)
+
+ ✓ tests/sync-inbound.test.ts (73 tests) 4927ms
+   ✓ 清空账本 vs 本地待推送改动（H1） > 今日已重放也保留 capped 清空续扫义务，重启后页尾外墓碑不产生删除提示  1002ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/backup-validation.test.ts (36 tests) 493ms
+ ✓ tests/merge.test.ts (32 tests) 1264ms
+   ✓ importMerge > 拒绝两份合法离线分支合并后派生出不安全摘要并完整回滚  326ms
+ ✓ tests/fifo-exhaustive.test.ts (4 tests) 6135ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 0/2, 2 products, absent/1/2 quantities and void/restore states  1936ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 1/2, 2 products, absent/1/2 quantities and void/restore states  1865ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 2/0, 2 products, absent/1/2 quantities and void/restore states  1272ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 2/2, 2 products, absent/1/2 quantities and void/restore states  1061ms
+ ✓ tests/backup.test.ts (10 tests) 452ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-control.test.ts (23 tests) 710ms
+ ✓ tests/mock-supabase.test.ts (14 tests) 686ms
+   ✓ mock Supabase HTTP contracts > rejects an invalid ledger anywhere in a batch before writing any row  377ms
+ ✓ tests/data-recovery.test.ts (19 tests) 1323ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/repo-concurrency.test.ts (17 tests) 1193ms
+ ✓ tests/sync-legacy-parent-tombstone.test.ts (2 tests) 1027ms
+   ✓ sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false)  803ms
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=false preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":false,"missingUpsertReachable":false,"deleteWasQueued":false,"finalDeletedPayload":false}
+
+stdout | tests/sync-missing-upsert.test.ts > G27 missing-row upsert production reachability > late repush after intentional deletion=true preserves the actual business intent
+{"candidate":"sync/G27","intentionalDelete":true,"missingUpsertReachable":true,"deleteWasQueued":true,"finalDeletedPayload":true}
+
+ ✓ tests/sync-missing-upsert.test.ts (2 tests) 222ms
+ ✓ tests/sync-config-safety.test.ts (8 tests) 357ms
+ ✓ tests/sync-unknown-kind.test.ts (2 tests) 255ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts (27 tests) 5474ms
+   ✓ 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推  479ms
+   ✓ 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标  1000ms
+   ✓ 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成  791ms
+   ✓ 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全  976ms
+ ✓ tests/sync-generation.test.ts (2 tests) 223ms
+ ✓ tests/sync-ledger.test.ts (3 tests) 303ms
+ ✓ tests/sync-protocol.test.ts (16 tests) 351ms
+ ✓ tests/clear-cloud.test.ts (4 tests) 548ms
+ ✓ tests/mock-in-filter.test.ts (1 test) 252ms
+ ✓ tests/seed.test.ts (7 tests) 739ms
+   ✓ sample seed maintenance boundary > interleaving harness exits and cleans up when the acquisition read hook never runs  321ms
+ ✓ tests/sync-conflict-schema.test.ts (1 test) 44ms
+ ✓ tests/outbox.test.ts (7 tests) 159ms
+ ✓ tests/session-migrate.test.ts (4 tests) 354ms
+ ✓ tests/schema-help.test.ts (2 tests) 8ms
+ ✓ tests/calc.test.ts (40 tests) 38ms
+ ✓ tests/session.test.ts (12 tests) 20ms
+ ✓ tests/recordDraft.test.ts (7 tests) 14ms
+ ✓ tests/sync-ui-state.test.ts (3 tests) 5ms
+ ✓ tests/sync-resolve.test.ts (17 tests) 13ms
+
+ Test Files  37 passed (37)
+      Tests  640 passed (640)
+   Start at  03:46:29
+   Duration  14.76s (transform 13.83s, setup 22.57s, collect 20.22s, tests 50.75s, environment 27ms, prepare 12.84s)
+

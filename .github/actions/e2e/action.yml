@@ -138,6 +138,10 @@ runs:
       shell: bash
       run: python scripts/e2e-update.py --dist dist
 
+    - name: e2e opening stock (zero-cost carryover)
+      shell: bash
+      run: python scripts/e2e-opening-stock.py --base http://127.0.0.1:4173/
+
     # 实际 SQL/RLS、PostgREST HTTP、多连接并发需独立测试环境，按运维手册另行执行。
     # 此 action 不调用缺环境即失败的协议脚本，也不把环境缺失记成通过或 skip。
     # 依赖前面已启动的 dev server（http://127.0.0.1:5173/，a11y-check.py 的默认 BASE，不传参即用它）。

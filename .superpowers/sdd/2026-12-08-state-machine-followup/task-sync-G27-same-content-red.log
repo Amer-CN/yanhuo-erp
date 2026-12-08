@@ -1,0 +1,60 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false) 429ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true)
+{"candidate":"sync/G27","localLinePreserved":false,"oldPendingCleared":true,"finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ × tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true) 261ms
+   → expected { Object (localLineAfterDrain, pendingAfterDrain, ...) } to match object { Object (localLineAfterDrain, pendingAfterDrain, ...) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true)
+AssertionError: expected { Object (localLineAfterDrain, pendingAfterDrain, ...) } to match object { Object (localLineAfterDrain, pendingAfterDrain, ...) }
+
+- Expected
++ Received
+
+@@ -1,20 +1,7 @@
+  {
+-   "localLineAfterDrain": {
+-     "amountFen": 100,
+-     "discountFen": 0,
+-     "gift": false,
+-     "id": "legacy-line",
+-     "listUnitPriceFen": 100,
+-     "orderId": "legacy-order",
+-     "productId": "p1",
+-     "qty": 1,
+-     "qtyBase": 1,
+-     "unit": "base",
+-     "unitPriceFen": 100,
+-     "updatedAt": "2026-11-01T10:00:00.000Z",
+-   },
++   "localLineAfterDrain": undefined,
+    "pendingAfterDrain": undefined,
+    "queueAfterDrain": undefined,
+    "remoteLine": {
+      "data": {
+        "amountFen": 100,
+
+ ❯ tests/sync-legacy-parent-tombstone.test.ts:138:95
+    136|       finalPostedLineDeleted: sentLine?.deleted, finalPostedAmountFen:…
+    137|       finalRemoteLineDeleted: remoteLine?.deleted, finalRemoteAmountFe…
+    138|     expect({ localLineAfterDrain, pendingAfterDrain, queueAfterDrain, …
+       |                                                                                               ^
+    139|       localLineAfterDrain: line,
+    140|       pendingAfterDrain: undefined,
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  03:15:58
+   Duration  6.73s (transform 3.17s, setup 3.62s, collect 282ms, tests 694ms, environment 0ms, prepare 395ms)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,503 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ❯ tests/repo-numeric.test.ts (66 tests | 63 failed) 558ms
+   × public numeric writer boundaries > createProduct rejects invalid boxQty=NaN without rows or queue 47ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid boxQty=Infinity without rows or queue 10ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid boxQty=-Infinity without rows or queue 6ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid boxQty=9007199254740992 without rows or queue 5ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=NaN 13ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=Infinity 9ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=-Infinity 5ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=9007199254740992 5ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid priceList=NaN without rows or queue 16ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid priceList=Infinity without rows or queue 8ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid priceList=-Infinity without rows or queue 7ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid priceList=9007199254740992 without rows or queue 8ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=NaN 7ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=Infinity 5ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=-Infinity 8ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=9007199254740992 13ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid sortOrder=NaN without rows or queue 11ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid sortOrder=Infinity without rows or queue 5ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid sortOrder=-Infinity without rows or queue 4ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > createProduct rejects invalid sortOrder=9007199254740992 without rows or queue 5ms
+     → promise resolved "{ …(11) }" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=NaN 4ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=Infinity 17ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=-Infinity 5ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=9007199254740992 5ms
+     → promise resolved "undefined" instead of rejecting
+   × public numeric writer boundaries > createBatch rejects finite unsafe qtyBase 14ms
+     → promise resolved "{ …(13) }" instead of rejecting
+   × public numeric writer boundaries > createBatch rejects finite unsafe unitCostFen 6ms
+     → promise resolved "{ …(13) }" instead of rejecting
+   × public numeric writer boundaries > save rejects unsafe qtyBase and preserves all rows/outbox 12ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects unsafe amount and preserves all rows/outbox 11ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects missing list price and preserves all rows/outbox 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects NaN list price and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects infinite list price and preserves all rows/outbox 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects unsafe list price and preserves all rows/outbox 8ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects overflow list product and preserves all rows/outbox 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects NaN display qty and preserves all rows/outbox 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects infinite display qty and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects unsafe display qty and preserves all rows/outbox 4ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > save rejects safe line amounts whose total exceeds safe range 4ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects unsafe qtyBase and preserves all rows/outbox 9ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects unsafe amount and preserves all rows/outbox 11ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects missing list price and preserves all rows/outbox 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects NaN list price and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects infinite list price and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects unsafe list price and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects overflow list product and preserves all rows/outbox 10ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects NaN display qty and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects infinite display qty and preserves all rows/outbox 9ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects unsafe display qty and preserves all rows/outbox 8ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > update rejects safe line amounts whose total exceeds safe range 8ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects unsafe qtyBase and preserves all rows/outbox 15ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects unsafe amount and preserves all rows/outbox 12ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects missing list price and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects NaN list price and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects infinite list price and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects unsafe list price and preserves all rows/outbox 10ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects overflow list product and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects NaN display qty and preserves all rows/outbox 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects infinite display qty and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects unsafe display qty and preserves all rows/outbox 7ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects safe line amounts whose total exceeds safe range 12ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > close rejects repeated safe orders overflowing persisted revenue and rolls back 9ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > close rejects unsafe FIFO cost derived from safe batch and sale fields 5ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch rejects overflowing lifetime count before changing ledger or outbox 8ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   × public numeric writer boundaries > patch summary sum overflow aborts order/lines/count/queue together 6ms
+     → promise resolved "{ …(10) }" instead of rejecting
+   ✓ public numeric writer boundaries > preserves finite rounding/clamping, fractional sort positions, omitted qty, zero gift and signed adjustment 9ms
+   ✓ public numeric writer boundaries > outbox failure rolls back a valid numeric update exactly 11ms
+   ✓ public numeric writer boundaries > legacy missing patch count defaults to zero on add and undo 9ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 63 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid boxQty=NaN without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid boxQty=Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid boxQty=-Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid boxQty=9007199254740992 without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid priceList=NaN without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid priceList=Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid priceList=-Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid priceList=9007199254740992 without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid sortOrder=NaN without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid sortOrder=Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid sortOrder=-Infinity without rows or queue
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createProduct rejects invalid sortOrder=9007199254740992 without rows or queue
+AssertionError: promise resolved "{ …(11) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "archived": false,
++   "boxQty": NaN,
++   "category": "炮",
++   "createdAt": "2026-12-07T10:27:22.170Z",
++   "id": "1e8f22e8-a44c-4674-b243-07e8d846466d",
++   "name": "炮",
++   "negotiable": true,
++   "priceList": 100,
++   "sortOrder": 1796639242171,
++   "unitBase": "个",
++   "updatedAt": "2026-12-07T10:27:22.170Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:17:65
+     15|     it.each([NaN, Infinity, -Infinity, MAX + 1])(`createProduct reject…
+     16|       const before = await state();
+     17|       await expect(createProduct({ ...product, [field]: value })).reje…
+       |                                                                 ^
+     18|       expect(await state()).toEqual(before);
+     19|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=NaN
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=-Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=9007199254740992
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=NaN
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=-Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=9007199254740992
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=NaN
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=-Infinity
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=9007199254740992
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected: 
+Error {
+  "message": "rejected promise",
+}
+
++ Received: 
+undefined
+
+ ❯ tests/repo-numeric.test.ts:23:59
+     21|       const p = await createProduct(product);
+     22|       const before = await state();
+     23|       await expect(updateProduct(p.id, { [field]: value })).rejects.to…
+       |                                                           ^
+     24|       expect(await state()).toEqual(before);
+     25|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createBatch rejects finite unsafe qtyBase
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > createBatch rejects finite unsafe unitCostFen
+AssertionError: promise resolved "{ …(13) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "batchNo": undefined,
++   "createdAt": "2026-12-07T10:27:22.374Z",
++   "deviceId": "dev-test",
++   "expiryDate": undefined,
++   "id": "68bf0564-16d8-44d3-b9de-a399fa1c5c7f",
++   "origin": "purchase",
++   "produceDate": undefined,
++   "productId": "p1",
++   "qtyBase": 9007199254740992,
++   "receivedAt": "2026-12-07",
++   "supplier": undefined,
++   "unitCostFen": 1,
++   "updatedAt": "2026-12-07T10:27:22.374Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:29:104
+     27|   it.each(['qtyBase', 'unitCostFen'] as const)('createBatch rejects fi…
+     28|     const before = await state();
+     29|     await expect(createBatch({ productId: 'p1', qtyBase: 1, unitCostFe…
+       |                                                                                                        ^
+     30|     expect(await state()).toEqual(before);
+     31|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects unsafe qtyBase and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects unsafe amount and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects missing list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects NaN list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects infinite list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects unsafe list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects overflow list product and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects NaN display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects infinite display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects unsafe display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects unsafe qtyBase and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects unsafe amount and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects missing list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects NaN list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects infinite list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects unsafe list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects overflow list product and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects NaN display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects infinite display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects unsafe display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects unsafe qtyBase and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects unsafe amount and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects missing list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects NaN list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects infinite list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects unsafe list price and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects overflow list product and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects NaN display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects infinite display qty and preserves all rows/outbox
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects unsafe display qty and preserves all rows/outbox
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "createdAt": "2026-12-07T10:27:22.394Z",
++   "deviceId": "dev-test",
++   "id": "adaf9d2b-70ee-4e2f-86d1-735ecb6b99f8",
++   "lineIds": [
++     "f8e2bdd0-2ae3-4d93-a09c-98e9a4eee996",
++   ],
++   "note": undefined,
++   "operator": "我",
++   "payMethod": "cash",
++   "sessionId": "b7d318c2-1dd9-4ee8-aba8-56b1187e512d",
++   "totalFen": 100,
++   "updatedAt": "2026-12-07T10:27:22.394Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:56:26
+     54|       const args = input([line(patch)]);
+     55|       const action = mode === 'save' ? saveRecord(args) : mode === 'up…
+     56|       await expect(action).rejects.toMatchObject({ code });
+       |                          ^
+     57|       expect(await state()).toEqual(before);
+     58|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > save rejects safe line amounts whose total exceeds safe range
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > update rejects safe line amounts whose total exceeds safe range
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects safe line amounts whose total exceeds safe range
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "createdAt": "2026-12-07T10:27:22.460Z",
++   "deviceId": "dev-test",
++   "id": "27a49710-b4e8-45d5-b54d-07279997acd2",
++   "lineIds": [
++     "b715bce3-8ffb-41ef-aaff-fb6df3053d14",
++     "19e7dbd1-1dc1-406f-b59e-701b88788087",
++   ],
++   "note": undefined,
++   "operator": "我",
++   "payMethod": "cash",
++   "sessionId": "bc28f443-fc9d-4d12-90a3-7f95b7d9e8ca",
++   "totalFen": 9007199254740992,
++   "updatedAt": "2026-12-07T10:27:22.460Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:64:174
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > close rejects repeated safe orders overflowing persisted revenue and rolls back
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "closedAt": "2026-12-07T10:27:22.652Z",
++   "closedBy": "我",
++   "deviceId": "dev-test",
++   "id": "0e248a01-49de-41dc-98bd-6e9ea61ff50a",
++   "openedBy": "我",
++   "patchedCount": 0,
++   "startedAt": "2026-12-07T10:27:22.648Z",
++   "status": "closed",
++   "summary": {
++     "alipayFen": 0,
++     "cashFen": 9007199254740992,
++     "costFen": 0,
++     "discountFen": 0,
++     "giftCostFen": 0,
++     "giftQty": 0,
++     "grossFen": 9007199254740992,
++     "lineCount": 2,
++     "orderCount": 2,
++     "revenueFen": 9007199254740992,
++     "uncoveredQty": 2,
++     "voidedCount": 0,
++     "voidedFen": 0,
++     "wechatFen": 0,
++   },
++   "updatedAt": "2026-12-07T10:27:22.652Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:73:53
+     71|     await saveRecord(input([line({ amountFen: 1, listUnitPriceFen: 0 }…
+     72|     const before = await state();
+     73|     await expect(closeSession(first.sessionId!, '我')).rejects.toMatchO…
+       |                                                     ^
+     74|     expect(await state()).toEqual(before);
+     75|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > close rejects unsafe FIFO cost derived from safe batch and sale fields
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "closedAt": "2026-12-07T10:27:22.659Z",
++   "closedBy": "我",
++   "deviceId": "dev-test",
++   "id": "24857cc4-03a1-498f-a54d-aede774de00d",
++   "openedBy": "我",
++   "patchedCount": 0,
++   "startedAt": "2026-12-07T10:27:22.657Z",
++   "status": "closed",
++   "summary": {
++     "alipayFen": 0,
++     "cashFen": 100,
++     "costFen": 18014398509481982,
++     "discountFen": 100,
++     "giftCostFen": 0,
++     "giftQty": 0,
++     "grossFen": -18014398509481882,
++     "lineCount": 1,
++     "orderCount": 1,
++     "revenueFen": 100,
++     "uncoveredQty": 0,
++     "voidedCount": 0,
++     "voidedFen": 0,
++     "wechatFen": 0,
++   },
++   "updatedAt": "2026-12-07T10:27:22.659Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:80:53
+     78|     const order = await saveRecord(input([line({ qtyBase: 2 })]));
+     79|     const before = await state();
+     80|     await expect(closeSession(order.sessionId!, '我')).rejects.toMatchO…
+       |                                                     ^
+     81|     expect(await state()).toEqual(before);
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch rejects overflowing lifetime count before changing ledger or outbox
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "createdAt": "2026-12-07T10:27:22.665Z",
++   "deviceId": "dev-test",
++   "id": "4691269e-526e-4e8a-b34a-b597a8bfeb8c",
++   "lineIds": [
++     "35613833-cab8-41e0-84de-c380be4e00f6",
++   ],
++   "note": undefined,
++   "operator": "我",
++   "payMethod": "cash",
++   "sessionId": "6bbc46ae-d32c-482a-b613-e327325980cd",
++   "totalFen": 100,
++   "updatedAt": "2026-12-07T10:27:22.665Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:88:87
+     86|     await db.sessions.update(order.sessionId!, { patchedCount: MAX });
+     87|     const before = await state();
+     88|     await expect(addPatchedRecord({ ...input([line()]), sessionId: ord…
+       |                                                                                       ^
+     89|     expect(await state()).toEqual(before);
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/63]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > patch summary sum overflow aborts order/lines/count/queue together
+AssertionError: promise resolved "{ …(10) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "createdAt": "2026-12-07T10:27:22.670Z",
++   "deviceId": "dev-test",
++   "id": "68eba9a3-e67f-4b4f-baf1-6b133a3101f7",
++   "lineIds": [
++     "c03eb118-70e5-49cd-93dd-02bdba8e2d8e",
++   ],
++   "note": undefined,
++   "operator": "我",
++   "payMethod": "cash",
++   "sessionId": "ea5ffa7a-4c83-425e-afc9-9b453e4bf727",
++   "totalFen": 1,
++   "updatedAt": "2026-12-07T10:27:22.670Z",
+  }
+
+ ❯ tests/repo-numeric.test.ts:95:124
+     93|     await closeSession(order.sessionId!, '我');
+     94|     const before = await state();
+     95|     await expect(addPatchedRecord({ ...input([line({ amountFen: 1, lis…
+       |                                                                                                                            ^
+     96|     expect(await state()).toEqual(before);
+     97|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/63]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  63 failed | 3 passed (66)
+   Start at  18:27:20
+   Duration  2.12s (transform 335ms, setup 490ms, collect 30ms, tests 558ms, environment 0ms, prepare 188ms)
+

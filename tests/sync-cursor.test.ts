@@ -7,6 +7,7 @@ import { makeOrder, resetDb } from './helpers';
 
 const store = new Map<string, string>();
 let getPages: unknown[][] = [];
+let serverRows: Record<string, unknown>[] | null = null;
 const getUrls: string[] = [];
 /** 每次推送的 payload（批量推送各算一次），用于断言去列降级后的 body */
 const pushPayloads: Record<string, unknown>[][] = [];
@@ -46,6 +47,22 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   getUrls.push(u);
   const thrown = pullErrors.shift();
   if (thrown) throw thrown;
+  if (serverRows) {
+    const p = new URL(u).searchParams;
+    const gte = p.get('updated_at')?.startsWith('gte.') ? Number(p.get('updated_at')?.slice(4)) : null;
+    const composite = p.get('or')?.match(/updated_at\.gt\.(\d+),and\(updated_at\.eq\.(\d+),id\.gt\.([^)]+)\)/);
+    const gtTs = composite ? Number(composite[1]) : null;
+    const gtId = composite?.[3] ?? '';
+    const limit = Number(p.get('limit') ?? 500);
+    const page = serverRows.filter((row) => {
+      const ts = Number(row.updated_at);
+      const id = String(row.id);
+      if (gte !== null) return ts >= gte;
+      if (gtTs !== null) return ts > gtTs || (ts === gtTs && id > gtId);
+      return true;
+    }).sort((a, b) => Number(a.updated_at) - Number(b.updated_at) || String(a.id).localeCompare(String(b.id))).slice(0, limit);
+    return new Response(JSON.stringify(page), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   const page = getPages.shift() ?? [];
   return new Response(JSON.stringify(page), {
     status: 200,
@@ -57,6 +74,7 @@ beforeEach(async () => {
   await resetDb();
   store.clear();
   getPages = [];
+  serverRows = null;
   getUrls.length = 0;
   pushPayloads.length = 0;
   pushStatuses = [];
@@ -206,6 +224,65 @@ describe('拉取起点与重叠窗口', () => {
     });
   });
 
+  it('overlap 首页落后于水位时仍按已扫描页尾翻页，不跳过剩余 overlap 行', async () => {
+    const watermark = 10_000_000;
+    store.set('yh-sync-last-pull', String(watermark));
+    store.set('yh-sync-last-pull-id', 'mystery:watermark');
+    store.set('yh-sync-last-sync', String(watermark));
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    serverRows = Array.from({ length: 1200 }, (_, i) => ({
+      id: `mystery:scan-${String(i).padStart(4, '0')}`,
+      record_id: `scan-${i}`,
+      kind: 'mystery',
+      data: {},
+      updated_at: watermark - 300_000 + i,
+      deleted: false
+    }));
+
+    const result = await syncNow(CFG);
+
+    expect(result.pulled).toBe(1200);
+    expect(getUrls).toHaveLength(3); // 500 + 500 + 200 rows
+    expect(params(getUrls[0]).get('updated_at')).toBe(`gte.${watermark - 300_000}`);
+    expect(params(getUrls[1]).get('or')).toBe(
+      `(updated_at.gt.${watermark - 299_501},and(updated_at.eq.${watermark - 299_501},id.gt.mystery:scan-0499))`
+    );
+    expect(params(getUrls[2]).get('or')).toBe(
+      `(updated_at.gt.${watermark - 299_001},and(updated_at.eq.${watermark - 299_001},id.gt.mystery:scan-0999))`
+    );
+    // 单调持久水位不回退到 overlap 历史；请求游标独立地扫描完 1200 行。
+    expect(store.get('yh-sync-last-pull')).toBe(String(watermark));
+    expect(store.get('yh-sync-last-pull-id')).toBe('mystery:watermark');
+  });
+
+  it('同日 replay 已完成且 overlap 超过配额时，后续轮仍从真实尾部安全续扫', async () => {
+    const watermark = 10_000_000;
+    store.set('yh-sync-last-pull', String(watermark));
+    store.set('yh-sync-last-pull-id', 'mystery:watermark');
+    const today = new Date();
+    store.set('yh-sync-last-replay', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+    serverRows = Array.from({ length: 10001 }, (_, i) => ({
+      id: `mystery:cap-${String(i).padStart(5, '0')}`, record_id: `cap-${i}`, kind: 'mystery', data: {},
+      updated_at: watermark - 300000 + i, deleted: false
+    }));
+    expect((await syncNow(CFG)).hasMore).toBe(true);
+    const pendingScan = (await db.syncMeta.toArray()).find((row) => row.key.startsWith('pull-scan:'));
+    expect(pendingScan).toMatchObject({ cursor: { ts: watermark - 290001, id: 'mystery:cap-09999' } });
+    db.close();
+    await db.open();
+    const before = getUrls.length;
+    const second = await syncNow(CFG);
+    expect(second.pulled).toBe(1);
+    expect(params(getUrls[before]).get('or')).toBe('(updated_at.gt.9709999,and(updated_at.eq.9709999,id.gt.mystery:cap-09999))');
+    expect(second.hasMore).toBe(false);
+    expect(store.get('yh-sync-last-pull')).toBe(String(watermark));
+    expect((await db.syncMeta.toArray()).some((row) => row.key.startsWith('pull-scan:'))).toBe(false);
+    const nextCycle = getUrls.length;
+    await syncNow(CFG);
+    expect(params(getUrls[nextCycle]).get('updated_at')).toBe(`gte.${watermark - 300000}`);
+  });
+
   it('重叠窗口只作用于请求起点，持久化水位仍按真实行尾推进', async () => {
     store.set('yh-sync-last-pull', '10000000');
     store.set('yh-sync-last-pull-id', 'order:prev');
@@ -315,7 +392,11 @@ describe('每日重放的 capped 判定（H-1）', () => {
     await syncNow(CFG);
     const urls = getUrls.slice(before);
     expect(urls).toHaveLength(2); // 增量轮 + 重放轮
-    expect(params(urls[0]).get('updated_at')).toBe(`gte.${BASE + 9999 - 300000}`);
+    // 尚未完成的增量扫描也使用独立持久页尾，完成后下一个新扫描周期才再次 overlap。
+    expect(params(urls[0]).get('updated_at')).toBeNull();
+    expect(params(urls[0]).get('or')).toBe(
+      `(updated_at.gt.${BASE + 9999},and(updated_at.eq.${BASE + 9999},id.gt.mystery:r09999))`
+    );
     // 每日重放续扫严格从已扫过的真实游标继续；重复扣 5 分钟会在密集账本永远扫前 1 万行。
     expect(params(urls[1]).get('updated_at')).toBeNull();
     expect(params(urls[1]).get('or')).toBe(
@@ -435,7 +516,8 @@ describe('schema 缺列降级重试（M2）', () => {
 
     // 只尝试了一次，没有把「Failed to fetch」当成缺列去重试
     expect(pushPayloads).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // A zero-watermark nonempty queue now probes clear before attempting the sole POST.
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('on_conflict'))).toHaveLength(1);
     expect(await pendingCount()).toBe(1);
     // 推送就失败了，拉取根本没跑
     expect(getUrls).toHaveLength(0);

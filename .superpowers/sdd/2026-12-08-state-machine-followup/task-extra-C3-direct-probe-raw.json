@@ -1,0 +1,46 @@
+{
+  "probe": "task-extra-C3",
+  "browser": "Chromium non-persistent context",
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "syncDisabledBeforeFixtureBootstrap": true,
+  "directProductionShowToast": true,
+  "actualProductionModules": [
+    "src/ui/useSync.ts",
+    "src/ui/AppShell.tsx useToast/ToastHost",
+    "src/ui/kit.tsx Toast"
+  ],
+  "actualSyncBeforeClick": {
+    "localPricesAfterActualSync": [
+      2300,
+      3400
+    ],
+    "toastText": "另一台手机改了 2 条记录",
+    "actionText": "查看",
+    "actualShowToastCalls": []
+  },
+  "toastBeforeClick": "另一台手机改了 2 条记录",
+  "actionBeforeClick": "查看",
+  "afterActualToastHostAction": {
+    "toastText": "另一台手机改了 2 条记录：「云端礼花甲」、「云端礼花乙」",
+    "actionText": "知道了",
+    "toastNodes": 1,
+    "toastStateMessage": "另一台手机改了 2 条记录：「云端礼花甲」、「云端礼花乙」",
+    "allActualShowToastCalls": []
+  },
+  "fakeRequests": [
+    {
+      "method": "POST",
+      "path": "/fake-supabase/rest/v1/rpc/yh_sync_capabilities",
+      "fixture": "capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/fake-supabase/rest/v1/yh_records",
+      "query": "ledger=eq.task-extra-c3-fixture-ledger&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+      "fixture": "records"
+    }
+  ],
+  "blockedExternalRequests": [],
+  "browserConsoleErrors": [],
+  "interpretation": "actual sync ingestion generates reportImpact action; the real ToastHost invokes it then clears the replacement"
+}

@@ -1,0 +1,184 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ❯ tests/calc.test.ts (40 tests | 3 failed | 31 skipped) 17ms
+   ↓ 钱和数量的格式 > 分转字符串
+   ↓ 钱和数量的格式 > 字符串转分
+   ↓ 钱和数量的格式 > 数量显示拆箱
+   ↓ 钱和数量的格式 > strToFen 处理负号、尾点、千分位，并拒绝三位小数
+   ↓ 钱和数量的格式 > fenToStr 处理超过 1e9 的分值与小数取整
+   ↓ 钱和数量的格式 > fenToStr 先取整再判符号：非整数分不会出现 -0.00
+   ↓ 取整口径（负数半入方向） > Math.round 是向 +∞ 取整而不是四舍五入：10.5→11、-2.5→-2
+   × exact weighted batch average > rounds exact M−0.5 up to M regardless row order (false) 13ms
+     → expected 9007199254740990 to be 9007199254740991 // Object.is equality
+   × exact weighted batch average > rounds exact M−0.5 up to M regardless row order (true) 1ms
+     → expected 9007199254740990 to be 9007199254740991 // Object.is equality
+   × exact weighted batch average > handles quantity sum overflow and exact quotient rounding without precision loss 0ms
+     → expected 3 to be 2 // Object.is equality
+   ✓ exact weighted batch average > keeps nonnegative half-up rounding 1/2 0ms
+   ✓ exact weighted batch average > keeps nonnegative half-up rounding 1/1 0ms
+   ✓ exact weighted batch average > keeps nonnegative half-up rounding 1/0 0ms
+   ✓ exact weighted batch average > keeps nonnegative half-up rounding 2/1 0ms
+   ✓ exact weighted batch average > retains opening effective-time filter with exact large costs 0ms
+   ✓ exact weighted batch average > keeps nonthrowing legacy behavior for fractional, negative and nonfinite fields 0ms
+   ↓ 库存与 FIFO 成本 > 库存 = 进货 − 销售
+   ↓ 库存与 FIFO 成本 > FIFO 先吃早批次：100×100 + 50×200
+   ↓ 库存与 FIFO 成本 > 作废订单不计库存和成本
+   ↓ 库存与 FIFO 成本 > 没有批次可扣时用均价兜底
+   ↓ 库存与 FIFO 成本 > 调整（盘亏）计入库存
+   ↓ 报表 > 历史本地 line 缺 discountFen 时场次与单品让利按 0 防御，不传播 NaN
+   ↓ 报表 > 临期预警只看有剩余的批次
+   ↓ 报表 > 窗口内的临期批次按 daysLeft 升序返回，已过期的排最前
+   ↓ 报表 > warnDays 边界：恰好落在预警上限当天的批次也算命中
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'+08 opening 之后的 UTC 销售'
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'-08 opening 之前的 UTC 销售'
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'-08 opening 与 UTC 销售同一时刻'
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'UTC opening 之前的 +08 销售'
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'UTC opening 与 +08 销售同一时刻'
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 按实际时刻判断 FIFO 与超卖兜底：'UTC opening 之后的 -08 销售'
+   ↓ 结转库存（opening）的生效时点 > opening 生效时间无法证明时不穿越旧数据：{"createdAt":"2026-12-05T10:00:00.000Z","orderAt":"malformed-legacy-order"}
+   ↓ 结转库存（opening）的生效时点 > opening 生效时间无法证明时不穿越旧数据：{"createdAt":"!malformed-legacy-opening","orderAt":"2026-12-05T11:00:00.000Z"}
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 销售明细按真实先后分配同一份有限结转库存
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 销售同一时刻的不同写法仍按明细 id 稳定排队
+   ↓ 结转库存（opening）的生效时点 > opening ISO offset 同到货日批次的创建先后按实际时刻排队
+   ↓ 结转库存（opening）的生效时点 > 录入前的订单只扣普通进货；游标不会跳过未生效 opening，也不会被它挡住
+   ↓ 结转库存（opening）的生效时点 > 录入前的超卖兜底均价只算当时可用批次：后补零成本 opening 不改旧行成本与缺失量
+   ↓ 结转库存（opening）的生效时点 > 录入后先扣 opening 再扣之后的普通进货；跨批总成本精确，opening 覆盖的场次毛利=收入
+   ↓ 结转库存（opening）的生效时点 > 缺少 origin 的老批次与显式 purchase 的 FIFO 结果完全一致
+ ❯ tests/repo-numeric.test.ts (68 tests | 1 failed | 67 skipped) 81ms
+   ↓ public numeric writer boundaries > createProduct rejects invalid boxQty=NaN without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid boxQty=Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid boxQty=-Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid boxQty=9007199254740992 without rows or queue
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=NaN
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=-Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid boxQty=9007199254740992
+   ↓ public numeric writer boundaries > createProduct rejects invalid priceList=NaN without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid priceList=Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid priceList=-Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid priceList=9007199254740992 without rows or queue
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=NaN
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=-Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid priceList=9007199254740992
+   ↓ public numeric writer boundaries > createProduct rejects invalid sortOrder=NaN without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid sortOrder=Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid sortOrder=-Infinity without rows or queue
+   ↓ public numeric writer boundaries > createProduct rejects invalid sortOrder=9007199254740992 without rows or queue
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=NaN
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=-Infinity
+   ↓ public numeric writer boundaries > updateProduct retains exact data and queue for invalid sortOrder=9007199254740992
+   ↓ public numeric writer boundaries > createBatch rejects finite unsafe qtyBase
+   ↓ public numeric writer boundaries > createBatch rejects finite unsafe unitCostFen
+   ↓ public numeric writer boundaries > createBatch rejects a safe qty × cost product that overflows before writing
+   ↓ public numeric writer boundaries > save rejects unsafe qtyBase and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects unsafe amount and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects missing list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects NaN list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects infinite list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects unsafe list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects overflow list product and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects NaN display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects infinite display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects unsafe display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > save rejects safe line amounts whose total exceeds safe range
+   ↓ public numeric writer boundaries > update rejects unsafe qtyBase and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects unsafe amount and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects missing list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects NaN list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects infinite list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects unsafe list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects overflow list product and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects NaN display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects infinite display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects unsafe display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > update rejects safe line amounts whose total exceeds safe range
+   ↓ public numeric writer boundaries > patch rejects unsafe qtyBase and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects unsafe amount and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects missing list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects NaN list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects infinite list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects unsafe list price and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects overflow list product and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects NaN display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects infinite display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects unsafe display qty and preserves all rows/outbox
+   ↓ public numeric writer boundaries > patch rejects safe line amounts whose total exceeds safe range
+   ↓ public numeric writer boundaries > close rejects repeated safe orders overflowing persisted revenue and rolls back
+   × public numeric writer boundaries > uses exact weighted FIFO fallback when source cost sum exceeds safe integer range 80ms
+     → expected 9007199254740990 to be 9007199254740991 // Object.is equality
+   ↓ public numeric writer boundaries > close rejects unsafe FIFO cost derived from safe batch and sale fields
+   ↓ public numeric writer boundaries > patch rejects overflowing lifetime count before changing ledger or outbox
+   ↓ public numeric writer boundaries > patch summary sum overflow aborts order/lines/count/queue together
+   ↓ public numeric writer boundaries > preserves finite rounding/clamping, fractional sort positions, omitted qty, zero gift and signed adjustment
+   ↓ public numeric writer boundaries > outbox failure rolls back a valid numeric update exactly
+   ↓ public numeric writer boundaries > legacy missing patch count defaults to zero on add and undo
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/calc.test.ts > exact weighted batch average > rounds exact M−0.5 up to M regardless row order (false)
+ FAIL  tests/calc.test.ts > exact weighted batch average > rounds exact M−0.5 up to M regardless row order (true)
+AssertionError: expected 9007199254740990 to be 9007199254740991 // Object.is equality
+
+- Expected
++ Received
+
+- 9007199254740991
++ 9007199254740990
+
+ ❯ tests/calc.test.ts:127:74
+    125|     const M = Number.MAX_SAFE_INTEGER;
+    126|     const rows = [batch('a', 1, M, '2026-01-01'), batch('b', 1, M - 1,…
+    127|     expect(productAvgCostFen(reverse ? rows.reverse() : rows).get('p1'…
+       |                                                                          ^
+    128|   });
+    129|   it('handles quantity sum overflow and exact quotient rounding withou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/calc.test.ts > exact weighted batch average > handles quantity sum overflow and exact quotient rounding without precision loss
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/calc.test.ts:131:111
+    129|   it('handles quantity sum overflow and exact quotient rounding withou…
+    130|     const M = Number.MAX_SAFE_INTEGER;
+    131|     expect(productAvgCostFen([batch('a', M, 2, '2026-01-01'), batch('b…
+       |                                                                                                               ^
+    132|   });
+    133|   it.each([[1, 2, 2], [1, 1, 1], [1, 0, 1], [2, 1, 2]])('keeps nonnega…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/repo-numeric.test.ts > public numeric writer boundaries > uses exact weighted FIFO fallback when source cost sum exceeds safe integer range
+AssertionError: expected 9007199254740990 to be 9007199254740991 // Object.is equality
+
+- Expected
++ Received
+
+- 9007199254740991
++ 9007199254740990
+
+ ❯ tests/repo-numeric.test.ts:88:88
+     86|       const order = await saveRecord(input([line({ qtyBase: 1, amountF…
+     87|       await closeSession(order.sessionId!, '我');
+     88|       if (i === 2) expect((await db.sessions.get(order.sessionId!))?.s…
+       |                                                                                        ^
+     89|     }
+     90|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 6 passed | 98 skipped (108)
+   Start at  18:52:38
+   Duration  1.59s (transform 372ms, setup 1.04s, collect 76ms, tests 98ms, environment 1ms, prepare 447ms)
+

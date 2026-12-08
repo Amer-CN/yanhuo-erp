@@ -1,0 +1,196 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 50 and seed -2729406332560217705 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 19344] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\state-machine-followup\formal\tla\DraftLifecycleIdentity.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Parsing file E:\Temp\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module DraftLifecycleIdentity
+Starting... (2026-12-08 20:19:14)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 20:19:14.
+Error: Invariant LoadedIdentity is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ slot = "new"
+/\ recoveryRejected = FALSE
+/\ recoveryPayload = "none"
+/\ blocked = FALSE
+/\ rejected = FALSE
+/\ submitted = FALSE
+/\ loadedTarget = "none"
+/\ recoveryAccepted = FALSE
+/\ observed = FALSE
+/\ envelope = "none"
+/\ payload = "none"
+/\ value = 0
+/\ phase = "fixture"
+/\ recoveryMode = "edit"
+/\ accepted = FALSE
+/\ mountKey = "new"
+/\ reviewTarget = "none"
+
+State 2: <StoreRow line 24, col 2 to line 26, col 122 of module DraftLifecycleIdentity>
+/\ slot = "edit:B"
+/\ recoveryRejected = FALSE
+/\ recoveryPayload = "A"
+/\ blocked = FALSE
+/\ rejected = FALSE
+/\ submitted = FALSE
+/\ loadedTarget = "none"
+/\ recoveryAccepted = FALSE
+/\ observed = FALSE
+/\ envelope = "A"
+/\ payload = "A"
+/\ value = 1
+/\ phase = "read"
+/\ recoveryMode = "edit"
+/\ accepted = FALSE
+/\ mountKey = "edit:B"
+/\ reviewTarget = "none"
+
+State 3: <LoadMatch line 29, col 2 to line 30, col 166 of module DraftLifecycleIdentity>
+/\ slot = "edit:B"
+/\ recoveryRejected = FALSE
+/\ recoveryPayload = "A"
+/\ blocked = FALSE
+/\ rejected = FALSE
+/\ submitted = FALSE
+/\ loadedTarget = "A"
+/\ recoveryAccepted = FALSE
+/\ observed = FALSE
+/\ envelope = "A"
+/\ payload = "A"
+/\ value = 1
+/\ phase = "recovery"
+/\ recoveryMode = "edit"
+/\ accepted = TRUE
+/\ mountKey = "edit:B"
+/\ reviewTarget = "none"
+
+The coverage statistics at 2026-12-08 20:19:15
+<Init line 17, col 1 to line 17, col 4 of module DraftLifecycleIdentity>: 2:2
+  line 18, col 2 to line 22, col 54 of module DraftLifecycleIdentity: 2
+<StoreRow line 23, col 1 to line 23, col 23 of module DraftLifecycleIdentity>: 4050:4738
+  line 24, col 5 to line 24, col 19 of module DraftLifecycleIdentity: 2799926
+  |line 24, col 5 to line 24, col 9 of module DraftLifecycleIdentity: 2795188
+  line 24, col 24 to line 24, col 36 of module DraftLifecycleIdentity: 4738
+  line 24, col 41 to line 24, col 47 of module DraftLifecycleIdentity: 4738
+  line 24, col 52 to line 24, col 62 of module DraftLifecycleIdentity: 4738
+  line 24, col 67 to line 24, col 76 of module DraftLifecycleIdentity: 4738
+  line 24, col 81 to line 24, col 88 of module DraftLifecycleIdentity: 4738
+  line 25, col 5 to line 25, col 56 of module DraftLifecycleIdentity: 4738
+  line 26, col 5 to line 26, col 122 of module DraftLifecycleIdentity: 4738
+<LoadMatch line 28, col 1 to line 28, col 9 of module DraftLifecycleIdentity>: 3:6
+  line 29, col 5 to line 29, col 16 of module DraftLifecycleIdentity: 693
+  |line 29, col 5 to line 29, col 9 of module DraftLifecycleIdentity: 690
+  line 27, col 12 to line 27, col 24 of module DraftLifecycleIdentity: 692
+  |line 27, col 12 to line 27, col 15 of module DraftLifecycleIdentity: 689
+  |line 27, col 17 to line 27, col 24 of module DraftLifecycleIdentity: 689
+  line 27, col 29 to line 27, col 35 of module DraftLifecycleIdentity: 3
+  |line 27, col 29 to line 27, col 33 of module DraftLifecycleIdentity: 139
+  line 27, col 41 to line 27, col 54 of module DraftLifecycleIdentity: 5
+  |line 27, col 41 to line 27, col 48 of module DraftLifecycleIdentity: 4
+  line 27, col 59 to line 27, col 70 of module DraftLifecycleIdentity: 7
+  |line 27, col 60 to line 27, col 70 of module DraftLifecycleIdentity: 4
+  line 27, col 75 to line 27, col 98 of module DraftLifecycleIdentity: 4
+  |line 27, col 75 to line 27, col 81 of module DraftLifecycleIdentity: 3
+  |line 27, col 83 to line 27, col 98 of module DraftLifecycleIdentity: 3
+  ||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 3
+  |||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 3
+  ||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 3
+  ||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 2
+  |||line 8, col 21 to line 8, col 45 of module DraftLifecycleIdentity: 2
+  ||||line 8, col 21 to line 8, col 30 of module DraftLifecycleIdentity: 2
+  ||||line 8, col 35 to line 8, col 45 of module DraftLifecycleIdentity: 1
+  ||line 27, col 90 to line 27, col 97 of module DraftLifecycleIdentity: 3
+  line 29, col 32 to line 29, col 48 of module DraftLifecycleIdentity: 5
+  line 29, col 53 to line 29, col 66 of module DraftLifecycleIdentity: 5
+  |line 29, col 63 to line 29, col 66 of module DraftLifecycleIdentity: 6
+  line 29, col 71 to line 29, col 91 of module DraftLifecycleIdentity: 5
+  |line 29, col 85 to line 29, col 91 of module DraftLifecycleIdentity: 6
+  line 30, col 5 to line 30, col 166 of module DraftLifecycleIdentity: 5
+<LoadMismatch line 31, col 1 to line 31, col 12 of module DraftLifecycleIdentity>: 685:685
+  line 32, col 5 to line 32, col 16 of module DraftLifecycleIdentity: 1373
+  |line 32, col 5 to line 32, col 9 of module DraftLifecycleIdentity: 688
+  line 32, col 21 to line 32, col 28 of module DraftLifecycleIdentity: 1372
+  |line 32, col 22 to line 32, col 28 of module DraftLifecycleIdentity: 687
+  ||line 27, col 12 to line 27, col 99 of module DraftLifecycleIdentity: 687
+  |||line 27, col 12 to line 27, col 35 of module DraftLifecycleIdentity: 687
+  ||||line 27, col 12 to line 27, col 24 of module DraftLifecycleIdentity: 687
+  ||||line 27, col 29 to line 27, col 35 of module DraftLifecycleIdentity: 137
+  |||line 27, col 41 to line 27, col 98 of module DraftLifecycleIdentity: 2
+  ||||line 27, col 41 to line 27, col 70 of module DraftLifecycleIdentity: 2
+  |||||line 27, col 41 to line 27, col 54 of module DraftLifecycleIdentity: 2
+  |||||line 27, col 59 to line 27, col 70 of module DraftLifecycleIdentity: 1
+  line 32, col 33 to line 32, col 49 of module DraftLifecycleIdentity: 685
+  line 32, col 54 to line 32, col 67 of module DraftLifecycleIdentity: 685
+  line 33, col 5 to line 33, col 179 of module DraftLifecycleIdentity: 685
+<NoRecovery line 38, col 1 to line 38, col 10 of module DraftLifecycleIdentity>: 0:0
+  line 39, col 5 to line 39, col 39 of module DraftLifecycleIdentity: 688
+  line 39, col 44 to line 39, col 58 of module DraftLifecycleIdentity: 0
+  line 40, col 5 to line 40, col 188 of module DraftLifecycleIdentity: 0
+<RecoveryAccept line 41, col 1 to line 41, col 14 of module DraftLifecycleIdentity>: 0:0
+  line 42, col 5 to line 42, col 39 of module DraftLifecycleIdentity: 688
+  line 44, col 5 to line 44, col 19 of module DraftLifecycleIdentity: 0
+  line 44, col 24 to line 44, col 45 of module DraftLifecycleIdentity: 0
+  line 45, col 5 to line 45, col 171 of module DraftLifecycleIdentity: 0
+<RecoveryMismatch line 46, col 1 to line 46, col 16 of module DraftLifecycleIdentity>: 0:0
+  line 47, col 5 to line 47, col 57 of module DraftLifecycleIdentity: 688
+  line 48, col 5 to line 48, col 19 of module DraftLifecycleIdentity: 0
+  line 48, col 24 to line 48, col 45 of module DraftLifecycleIdentity: 0
+  line 48, col 50 to line 48, col 62 of module DraftLifecycleIdentity: 0
+  line 49, col 5 to line 49, col 163 of module DraftLifecycleIdentity: 0
+<ReviewRecovery line 50, col 1 to line 50, col 14 of module DraftLifecycleIdentity>: 0:0
+  line 51, col 5 to line 51, col 38 of module DraftLifecycleIdentity: 688
+  line 51, col 43 to line 51, col 57 of module DraftLifecycleIdentity: 0
+  line 51, col 62 to line 51, col 83 of module DraftLifecycleIdentity: 0
+  line 51, col 88 to line 51, col 100 of module DraftLifecycleIdentity: 0
+  line 52, col 5 to line 52, col 167 of module DraftLifecycleIdentity: 0
+<Submit line 53, col 1 to line 53, col 6 of module DraftLifecycleIdentity>: 0:0
+  line 54, col 5 to line 54, col 42 of module DraftLifecycleIdentity: 688
+  line 54, col 47 to line 54, col 59 of module DraftLifecycleIdentity: 0
+  line 54, col 64 to line 54, col 78 of module DraftLifecycleIdentity: 0
+  line 55, col 5 to line 55, col 178 of module DraftLifecycleIdentity: 0
+<BlockedSubmit line 56, col 1 to line 56, col 13 of module DraftLifecycleIdentity>: 0:0
+  line 57, col 5 to line 57, col 44 of module DraftLifecycleIdentity: 688
+  line 57, col 49 to line 57, col 61 of module DraftLifecycleIdentity: 0
+  line 57, col 66 to line 57, col 79 of module DraftLifecycleIdentity: 0
+  line 58, col 5 to line 58, col 179 of module DraftLifecycleIdentity: 0
+<Next line 59, col 1 to line 59, col 4 of module DraftLifecycleIdentity (62 6 62 35)>: 0:0
+  line 62, col 6 to line 62, col 17 of module DraftLifecycleIdentity: 688
+  line 62, col 22 to line 62, col 35 of module DraftLifecycleIdentity: 0
+<TypeOK line 63, col 1 to line 63, col 6 of module DraftLifecycleIdentity>
+  line 63, col 11 to line 65, col 89 of module DraftLifecycleIdentity: 4739
+<LoadedIdentity line 66, col 1 to line 66, col 14 of module DraftLifecycleIdentity>
+  line 66, col 19 to line 66, col 98 of module DraftLifecycleIdentity: 4739
+  |line 66, col 19 to line 66, col 26 of module DraftLifecycleIdentity: 4739
+  |line 66, col 32 to line 66, col 97 of module DraftLifecycleIdentity: 3
+  ||line 66, col 32 to line 66, col 44 of module DraftLifecycleIdentity: 3
+  ||line 66, col 50 to line 66, col 96 of module DraftLifecycleIdentity: 3
+  |||line 66, col 50 to line 66, col 63 of module DraftLifecycleIdentity: 3
+  |||line 66, col 68 to line 66, col 96 of module DraftLifecycleIdentity: 2
+  ||||line 66, col 68 to line 66, col 79 of module DraftLifecycleIdentity: 2
+  ||||line 66, col 81 to line 66, col 96 of module DraftLifecycleIdentity: 2
+  |||||line 7, col 14 to line 9, col 35 of module DraftLifecycleIdentity: 2
+  ||||||line 7, col 19 to line 7, col 43 of module DraftLifecycleIdentity: 2
+  |||||||line 7, col 19 to line 7, col 28 of module DraftLifecycleIdentity: 2
+  |||||||line 7, col 33 to line 7, col 43 of module DraftLifecycleIdentity: 1
+  ||||||line 8, col 21 to line 8, col 52 of module DraftLifecycleIdentity: 1
+  |||||line 66, col 88 to line 66, col 95 of module DraftLifecycleIdentity: 2
+<RecoveryIdentity line 67, col 1 to line 67, col 16 of module DraftLifecycleIdentity>
+  line 67, col 21 to line 67, col 58 of module DraftLifecycleIdentity: 4738
+<RecoveryCannotSubmit line 68, col 1 to line 68, col 20 of module DraftLifecycleIdentity>
+  line 68, col 25 to line 68, col 67 of module DraftLifecycleIdentity: 4738
+End of statistics.
+4741 states generated, 4739 distinct states found, 4049 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 31 and the 95th percentile is 1).
+Finished in 01s at (2026-12-08 20:19:15)
+

@@ -1,0 +1,210 @@
+[
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\App.tsx",
+    "sha256": "17FE776CFB5B20501FB3E900E09FF5BA9C5FE3B3111FB9113AE38D548A6CDD76"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\backup.ts",
+    "sha256": "DB53D2CD007CF550C4158C3C8B705E6D27C5A92B05374644EEE8B9ADDE951306"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\backupValidation.ts",
+    "sha256": "6A8F04FBFB05294E39E77EFAA694ABC0D2A117A2C9893AD1B8D516CE5DB34D8B"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\calc.ts",
+    "sha256": "E3587A213204BAD9FE2CF60E280E6FC7D79091016CDDD7FB96560683511DFAF4"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\canonical.ts",
+    "sha256": "D6EC681DC57F261649AABF3ACBDB7B80A0EC0D7FFDA0CB62C35C9F4F265F00A4"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\dataRecovery.ts",
+    "sha256": "036318C72331991B3A1D2463A7FB72C67CC6DCDFC0FA344A8EEE9710149B0B37"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\db.ts",
+    "sha256": "58B5D7DD43197DBB766D67BCDB41F60BEFD4D4FA5513FBD293E52F948A33C3CE"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\merge.ts",
+    "sha256": "70298D33C6ED0E790DD523B586BDCFA476E6B64759F199D19B7FA33A07AEA6F1"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\outbox.ts",
+    "sha256": "FAC78008D6C43416A4B51DF06A4DCB34397B74AE8C72DB430B4E8C79581700D5"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\remoteOrderUndo.ts",
+    "sha256": "E024D7CE25F2E1CB2BBF119242D5150CE80AF0DEB3F5BC0CD60FD28AF3C24FF4"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\repo.ts",
+    "sha256": "6F2C4924352EFD8333767B81412646C43DD0212FAA63DAA6158C7299BB498D91"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\seed.ts",
+    "sha256": "0655FD29A276F40AB46763ABB16AD1478C8A7564608677C183032F58FB53C062"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\sessionLogic.ts",
+    "sha256": "30B0D071CB99F4D8399923F8AC5BD659AA6516E563391CFD238D4A9043F54768"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\sync.ts",
+    "sha256": "BEF89F3206ABFF4385880D5A99195620F08B7843719FF9E121B72EC8A6F5A9C3"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncControl.ts",
+    "sha256": "E0B5E350A05996D25F9582F970CA4B9FE375125618682BD06D966F004C1C40DC"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncDefaults.ts",
+    "sha256": "904E8CC3BB6387EF3D7B1FD5C0C04301F2D0F6806F8B020DE2482B75119A2524"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncProtocol.ts",
+    "sha256": "9B4B6BD5A2CD74A16FB2733E1431C735C3695C1006B8F0EAEF6B2E1128A49080"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncReconcile.ts",
+    "sha256": "6C7FAE3B133980F7564DB0D6D863A812DC7ECF9A7DB0F8E75DEA176848C8F351"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncReconnect.ts",
+    "sha256": "53DD111625DE499D7198AD1A5AA4ECC0C8D4D40D1ED27BCB02108E046EF61C41"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncResolve.ts",
+    "sha256": "2F8714AF38F506A1B75D5C518D5259A3008BD36D15E65038573C0B65D52F8971"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\syncTypes.ts",
+    "sha256": "730F4903994959CE971390788D277404DD6C7B940B14C057714770F1DC480457"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\types.ts",
+    "sha256": "8BB053D502A57DEDBA94A68F3126746B7016CD2EB4C6B59ED46E3E7CE2481D2C"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\db\\util.ts",
+    "sha256": "CC5FAF5A1BFEDDA9BCDA5A51093C70525BE6979CB4AC96A14EE35E9C18AF1947"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\main.tsx",
+    "sha256": "0FDDA7EC466B87D127F022DBFA2D9AC925B68DE9E9E322BCBF00393F591EC278"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\types\\build.d.ts",
+    "sha256": "6C65FC4F800EFEC7B0495595338C7345EE13631E74CF50BB5BB063BE8355B7AC"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\types\\glasskit-droplet.d.ts",
+    "sha256": "BC8D0BD0B29F6B1E4AB10C58FFAB19D8589DBE615E24D5F3B08D6BE0B8230A6F"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\actionSlot.tsx",
+    "sha256": "37F4CFB53416FE56FC73280937B34E2FB58795D5BE863FF1B2F99FECE973FD59"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\AppShell.tsx",
+    "sha256": "09EBFC7228192B91B900D2011A8001AFA3CF298F0922D6139AB44EEE2140171A"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\CloseSessionFlow.tsx",
+    "sha256": "43F34E438A0C39639196A0807D9C48B5BD29A60204A45130AD09C405FE7DBA96"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\CloseSessionSheet.tsx",
+    "sha256": "01DDEB479CDD6F9EDECA989C9D35104DEF26B5C2FB56669B2F1B03D5C865CF67"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\ErrorBoundary.tsx",
+    "sha256": "B59C2D2C4379C5A353889941D09A4B4438C108A2DF254FE6290CFA44FD36316E"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\kit.tsx",
+    "sha256": "BA60F864619B69FD2674BB00459C2D9AF8C5082FC5E944DCD6F5AD83F7A5D7A0"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\MorePage.tsx",
+    "sha256": "A98692F9947E63D9322A28CC7DF2DE34D7245EE2B05442696FF58B7DF1570C09"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\HistoryPage.tsx",
+    "sha256": "3E8AD4E4F4070B9A86EEEE6D40A3E38DCEBFF125A425A097DEA49FEE58B2B9F2"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\ProductsPage.tsx",
+    "sha256": "F871A2FA3537B39FCD169B9E71A9349E05FE09973E54CA7067BE5868293478B7"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\PurchasePage.tsx",
+    "sha256": "CF98ABB66D030148B45BF5AF804ACC58070DAF93873AEBC7DA4454E3DD845FB7"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\RecordPage.tsx",
+    "sha256": "FA47B7B3F1CDE5AF5F7A1AB1F809B29BE89E0FF693E1A37F62E47382DC01FD29"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\ReportPage.tsx",
+    "sha256": "B6FBF17CE9CC06EDFE8DF2129CE9A799901F66D26BA41486DBECE0A7B2B5350E"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\SettingsPage.tsx",
+    "sha256": "15A2D959253DECC8638B0C24A0EDB95D4F974E3928B8F074BEC1864A941C6E12"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\pages\\StockPage.tsx",
+    "sha256": "3B29841048AA88A24ACEA3731D7DF803BE1D06C012176CFA6A70D92650052821"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\ProductPicker.tsx",
+    "sha256": "168E0A4884F2476DA0056889ABC3B97908A904177FD54369A0E1569BBE244EBF"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\quantityInput.ts",
+    "sha256": "0E8537BA1D5C49FD58821A4E9653445E217676444115E35389BB0609049483C8"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\recordDraft.ts",
+    "sha256": "683D7C06E47CCBA1245AA208A41CE6EA91607979046DE77C1966D8F56285EEB9"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\RecordEditor.tsx",
+    "sha256": "ADB12DF6C1BC4D83BAB9783C2E0D83D47BEBAB124ECBFA60AA65E4833F9C4672"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\RecordLineCard.tsx",
+    "sha256": "EA07442CD1BBFB26798ABB0F8877EC41EA114DBD496C5EE02D11122EC9CF2AD4"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\sellSession.ts",
+    "sha256": "0B608126072D47539E371471BF8D7D7D9AC8F411B5FDC507695E2A6B7A2A82EF"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\SyncPanel.tsx",
+    "sha256": "D7D8A989BD153F39B7A71C794955DA0C0DAA073395AE0518D6C43DB375F40E09"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\UpdateBar.tsx",
+    "sha256": "A8DA3359884FDBFD214E33B78D9D035B2B3F5676667B35F5EC851157F6940653"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\useAppUpdate.tsx",
+    "sha256": "1AE25DA0861770B7572E6E06DB7037D5486BCAB6AFC9AE0A6A4F1494BD3858E1"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\useBoot.ts",
+    "sha256": "846E1438B2ABB0B0BF8CCE215CCE5640B785C1B9274F8BCC796E11C7F9E14C25"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\useRecordDraft.ts",
+    "sha256": "1DF92E09D5B26C5B4A898C08F62691817F603181494C1561E975BC26560EDE14"
+  },
+  {
+    "path": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\src\\ui\\useSync.ts",
+    "sha256": "8E2670D2B7A67C4BC868D02D6C4A33DCEC62E10295D70AA9F1F04282A224E8AA"
+  }
+]

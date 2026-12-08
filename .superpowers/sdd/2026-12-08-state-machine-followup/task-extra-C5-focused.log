@@ -1,0 +1,90 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/outbox.test.ts > outbox > 同毫秒每次入队均生成唯一 revision，主键仍去重 32ms
+ ✓ tests/outbox.test.ts > outbox > 批量和事务内入队也生成新 revision，queuedAt 保持批内序号排序 8ms
+ ✓ tests/outbox.test.ts > outbox > 单条 enqueue 本机专属 setting 是空操作，不向 Dexie put undefined 3ms
+ ✓ tests/outbox.test.ts > outbox > 同 kind:recordId 重复入队只留 1 条，op 以最后一次为准 3ms
+ ✓ tests/outbox.test.ts > outbox > enqueueMany 批量入队并去重 4ms
+ ✓ tests/outbox.test.ts > outbox > enqueueAllLocal 覆盖全部 7 张表（含 settings） 10ms
+ ✓ tests/outbox.test.ts > outbox > clearOutbox 清空 10ms
+ ✓ tests/repo.test.ts > saveRecord > 新建自动开一场，金额=明细之和，outbox 有 order + 每条 line 41ms
+ ✓ tests/repo.test.ts > saveRecord > 已结账场次抛 SESSION_CLOSED 12ms
+ ✓ tests/repo.test.ts > saveRecord > 空明细 / 数量 / 金额 / 0 元非赠品各有明确错误码 9ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 删除本机不存在的订单保持 no-op，不制造远端 tombstone 7ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 编辑整组替换明细，旧 line 入队 delete，totalFen 重算 23ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > open 场次可删；closed 场次删除抛 SESSION_CLOSED 18ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 保留在提交前竞争编辑写入的新金额、备注与明细清单 12ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 保留在提交前竞争编辑写入的新金额、备注与明细清单 12ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 次生明细读取失败仍报告主订单提交成功 8ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 次生明细读取失败仍报告主订单提交成功 16ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 入队失败回滚最新订单与标志 19ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 入队失败回滚最新订单与标志 8ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 丢失的订单不创建发件箱残留 3ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 丢失的订单不创建发件箱残留 3ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 作废/恢复切换 voided，库存与报表随之变化 11ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 已结账场次作废/恢复会重算快照；open 场次不写快照 19ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > 快照预计算后竞争 reopen 不会被陈旧 whole-session 写回复活 12ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > void 早单后更新其他已结账场次 12ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > restore 早单后更新其他已结账场次 9ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > update 早单后更新其他已结账场次 32ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > delete 早单后更新其他已结账场次 12ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > undo 早单后更新其他已结账场次 10ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > save 实际时间早于其他设备后场时也重排后场成本 9ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > patch 实际时间早于其他设备后场时也重排后场成本 11ms
+ ✓ tests/repo.test.ts > closeSession > 写 summary 并标记 closed；重复结账抛 ALREADY_CLOSED 10ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记与另一笔补记竞争时保留新单及其计数 13ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记入队失败时订单、明细、计数与快照一起回滚 10ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 并发撤销两笔补记读取最新计数与账本，不丢失另一笔删除 13ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 真实旧 JSON 备份缺 patchedCount 时补记与撤销使用零基数 14ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 旧 JSON 备份缺 patchedCount 时直接撤销补记不产生 NaN 6ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 补记只允许 closed：patchedCount 递增且 summary 更新 11ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > refreshSessionSummary 重算并写回；场次不存在返回 undefined 7ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 写入零成本 opening 批次并原子入队 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > 普通 createBatch 显式标记 purchase 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 0 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -1 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 1.5 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 NaN 且不写批次或 outbox 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 Infinity 且不写批次或 outbox 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -Infinity 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 9007199254740992 且不写批次或 outbox 2ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 接受最大安全整数数量 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 入队失败时回滚批次并保留原有账本 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写结转生效前已结账的超卖快照 9ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写与生效时刻同毫秒销售的历史场次 8ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 重算含生效后销售的已结账场次：opening 覆盖后成本归零 8ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 不得让尾采购误判库存充足：补录进货仍须恢复开账前场次的兜底成本 12ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 后的普通尾采购没有成本影响时逐字保留所有已结账场次与 session outbox 13ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗 13ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 NaN 且无落库或入队残留 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 Infinity 且无落库或入队残留 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 -Infinity 且无落库或入队残留 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0 correction 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0.4 return 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -0.4 loss 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 correction 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 2 loss 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 return 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 商品新增会 trim 并夹紧数值；编辑标记非示例；被流水引用的删除改为停用 24ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 进货默认按本地日期入账；删除批次会入队 delete 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 已卖出的批次不能删（BATCH_IN_USE）；没卖过的照常删除 9ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 删掉没卖过的批次不改变明细成本与已结账快照（判定门槛即保证） 14ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 批次占用判定只看该商品明细（别的商品卖超不影响） 14ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 补录队尾进货补齐超卖后，已结账场次快照按新成本重算 7ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 队尾进货且没超卖时不重写已结账快照（避免无谓重写与同步抖动） 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 设置读写、设备 ID 稳定、启动默认设置只补缺失项 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 库存调整写入并登记发件箱 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整量按 Math.round 落库：负数半入朝 +∞（-2.5 → -2，不是 -3） 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > loadAll 返回 7 张业务表，且每张表条数与 count() 一致 6ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > clearAllData 清空业务表、冲突留痕与发件箱，并重置迁移标记 10ms
+ ✓ tests/repo.test.ts > 测试脚手架自检 > resetDb 后 conflicts 与 outbox 均为 0 3ms
+ ✓ tests/repo.test.ts > reopenSession > 补记计数是历史操作计数，作废与重开重结不重置；时间推断列表会归零 9ms
+ ✓ tests/repo.test.ts > reopenSession > 次生快照失败不回滚已作废订单，保留诊断与原快照 5ms
+ ✓ tests/repo.test.ts > reopenSession > 结账后可重开并清理结账字段；下一场已开始则拒绝 11ms
+
+ Test Files  2 passed (2)
+      Tests  81 passed (81)
+   Start at  18:59:10
+   Duration  2.25s (transform 408ms, setup 974ms, collect 141ms, tests 735ms, environment 1ms, prepare 426ms)
+

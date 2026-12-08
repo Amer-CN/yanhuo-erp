@@ -1,0 +1,320 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 58 and seed -3812717670610360518 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 24044] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\DraftLifecycle.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Parsing file E:\Temp\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module DraftLifecycle
+Starting... (2026-12-07 22:25:06)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:25:07.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.7E-13
+The coverage statistics at 2026-12-07 22:25:07
+<Init line 18, col 1 to line 18, col 4 of module DraftLifecycle>: 1:1
+  line 19, col 2 to line 25, col 60 of module DraftLifecycle: 1
+<MountA line 26, col 1 to line 26, col 9 of module DraftLifecycle>: 3:3
+  line 27, col 5 to line 27, col 18 of module DraftLifecycle: 6882
+  |line 27, col 5 to line 27, col 9 of module DraftLifecycle: 6879
+  line 27, col 23 to line 27, col 54 of module DraftLifecycle: 6
+  |line 27, col 23 to line 27, col 23 of module DraftLifecycle: 3
+  |line 27, col 29 to line 27, col 54 of module DraftLifecycle: 3
+  line 28, col 5 to line 28, col 63 of module DraftLifecycle: 3
+  line 29, col 5 to line 29, col 36 of module DraftLifecycle: 3
+  line 30, col 5 to line 30, col 137 of module DraftLifecycle: 3
+<BeginSubmit line 31, col 1 to line 31, col 11 of module DraftLifecycle>: 3:18
+  line 32, col 5 to line 32, col 13 of module DraftLifecycle: 2311
+  |line 32, col 5 to line 32, col 9 of module DraftLifecycle: 2293
+  line 32, col 18 to line 32, col 37 of module DraftLifecycle: 222
+  |line 32, col 18 to line 32, col 30 of module DraftLifecycle: 204
+  line 32, col 42 to line 32, col 49 of module DraftLifecycle: 18
+  line 33, col 5 to line 33, col 82 of module DraftLifecycle: 18
+  line 34, col 5 to line 34, col 156 of module DraftLifecycle: 18
+<EditDuringSaving line 35, col 1 to line 35, col 16 of module DraftLifecycle>: 12:18
+  line 36, col 5 to line 36, col 13 of module DraftLifecycle: 2311
+  |line 36, col 5 to line 36, col 9 of module DraftLifecycle: 2293
+  line 36, col 18 to line 36, col 40 of module DraftLifecycle: 222
+  |line 36, col 18 to line 36, col 30 of module DraftLifecycle: 204
+  line 36, col 45 to line 36, col 52 of module DraftLifecycle: 111
+  |line 36, col 45 to line 36, col 50 of module DraftLifecycle: 93
+  line 36, col 57 to line 36, col 65 of module DraftLifecycle: 18
+  line 37, col 5 to line 37, col 157 of module DraftLifecycle: 18
+<QueueA line 39, col 1 to line 39, col 6 of module DraftLifecycle>: 36:99
+  line 40, col 5 to line 40, col 13 of module DraftLifecycle: 2392
+  |line 40, col 5 to line 40, col 9 of module DraftLifecycle: 2293
+  line 40, col 18 to line 40, col 25 of module DraftLifecycle: 99
+  |line 40, col 18 to line 40, col 23 of module DraftLifecycle: 204
+  line 40, col 30 to line 40, col 50 of module DraftLifecycle: 279
+  |line 40, col 30 to line 40, col 43 of module DraftLifecycle: 180
+  |line 40, col 45 to line 40, col 50 of module DraftLifecycle: 180
+  line 41, col 5 to line 41, col 46 of module DraftLifecycle: 99
+  line 42, col 5 to line 42, col 155 of module DraftLifecycle: 99
+<FlushA line 43, col 1 to line 43, col 6 of module DraftLifecycle>: 27:99
+  line 44, col 5 to line 44, col 13 of module DraftLifecycle: 2392
+  |line 44, col 5 to line 44, col 9 of module DraftLifecycle: 2293
+  line 44, col 18 to line 44, col 33 of module DraftLifecycle: 99
+  |line 44, col 18 to line 44, col 31 of module DraftLifecycle: 204
+  line 44, col 38 to line 44, col 61 of module DraftLifecycle: 198
+  |line 44, col 38 to line 44, col 57 of module DraftLifecycle: 99
+  line 45, col 5 to line 45, col 76 of module DraftLifecycle: 99
+  |line 45, col 11 to line 45, col 76 of module DraftLifecycle: 99
+  ||line 45, col 12 to line 45, col 15 of module DraftLifecycle: 99
+  ||line 45, col 24 to line 45, col 75 of module DraftLifecycle: 99
+  ||line 45, col 40 to line 45, col 75 of module DraftLifecycle: 99
+  |||line 11, col 15 to line 11, col 63 of module DraftLifecycle: 99
+  ||||line 11, col 16 to line 11, col 26 of module DraftLifecycle: 99
+  ||||line 11, col 40 to line 11, col 48 of module DraftLifecycle: 99
+  |||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 99
+  ||||||line 7, col 19 to line 7, col 43 of module DraftLifecycle: 99
+  |||||||line 7, col 19 to line 7, col 28 of module DraftLifecycle: 99
+  |||||||line 7, col 33 to line 7, col 43 of module DraftLifecycle: 66
+  ||||||line 8, col 21 to line 8, col 52 of module DraftLifecycle: 33
+  ||||line 11, col 51 to line 11, col 62 of module DraftLifecycle: 99
+  |||line 45, col 44 to line 45, col 55 of module DraftLifecycle: 99
+  |||line 45, col 57 to line 45, col 70 of module DraftLifecycle: 99
+  line 46, col 5 to line 46, col 79 of module DraftLifecycle: 99
+  line 47, col 5 to line 47, col 50 of module DraftLifecycle: 99
+  line 48, col 5 to line 48, col 41 of module DraftLifecycle: 99
+  line 49, col 5 to line 49, col 116 of module DraftLifecycle: 99
+<ClearDuringSaving line 52, col 1 to line 52, col 17 of module DraftLifecycle>: 12:81
+  line 53, col 5 to line 53, col 13 of module DraftLifecycle: 2374
+  |line 53, col 5 to line 53, col 9 of module DraftLifecycle: 2293
+  line 53, col 18 to line 53, col 40 of module DraftLifecycle: 285
+  |line 53, col 18 to line 53, col 30 of module DraftLifecycle: 204
+  line 53, col 45 to line 53, col 52 of module DraftLifecycle: 81
+  |line 53, col 45 to line 53, col 50 of module DraftLifecycle: 93
+  line 54, col 5 to line 54, col 54 of module DraftLifecycle: 81
+  line 55, col 5 to line 55, col 79 of module DraftLifecycle: 81
+  line 56, col 5 to line 56, col 61 of module DraftLifecycle: 81
+  line 57, col 5 to line 57, col 109 of module DraftLifecycle: 81
+<UnmountWhileSaving line 60, col 1 to line 60, col 18 of module DraftLifecycle>: 48:93
+  line 61, col 5 to line 61, col 13 of module DraftLifecycle: 2386
+  |line 61, col 5 to line 61, col 9 of module DraftLifecycle: 2293
+  line 61, col 18 to line 61, col 40 of module DraftLifecycle: 297
+  |line 61, col 18 to line 61, col 30 of module DraftLifecycle: 204
+  line 62, col 5 to line 62, col 52 of module DraftLifecycle: 93
+  line 63, col 5 to line 63, col 108 of module DraftLifecycle: 93
+  |line 63, col 11 to line 63, col 108 of module DraftLifecycle: 93
+  ||line 63, col 12 to line 63, col 15 of module DraftLifecycle: 93
+  ||line 63, col 24 to line 63, col 107 of module DraftLifecycle: 93
+  ||line 63, col 40 to line 63, col 107 of module DraftLifecycle: 93
+  |||line 63, col 43 to line 63, col 58 of module DraftLifecycle: 93
+  |||line 63, col 65 to line 63, col 100 of module DraftLifecycle: 45
+  ||||line 11, col 15 to line 11, col 63 of module DraftLifecycle: 45
+  |||||line 11, col 16 to line 11, col 26 of module DraftLifecycle: 45
+  |||||line 11, col 40 to line 11, col 48 of module DraftLifecycle: 45
+  ||||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 45
+  |||||||line 7, col 19 to line 7, col 43 of module DraftLifecycle: 45
+  ||||||||line 7, col 19 to line 7, col 28 of module DraftLifecycle: 45
+  ||||||||line 7, col 33 to line 7, col 43 of module DraftLifecycle: 30
+  |||||||line 8, col 21 to line 8, col 52 of module DraftLifecycle: 15
+  |||||line 11, col 51 to line 11, col 62 of module DraftLifecycle: 45
+  ||||line 63, col 69 to line 63, col 80 of module DraftLifecycle: 45
+  ||||line 63, col 82 to line 63, col 95 of module DraftLifecycle: 45
+  line 64, col 5 to line 64, col 50 of module DraftLifecycle: 93
+  line 65, col 5 to line 65, col 41 of module DraftLifecycle: 93
+  line 66, col 5 to line 66, col 42 of module DraftLifecycle: 93
+  line 67, col 5 to line 67, col 79 of module DraftLifecycle: 93
+  line 68, col 5 to line 68, col 90 of module DraftLifecycle: 93
+<MountB line 69, col 1 to line 69, col 9 of module DraftLifecycle>: 144:396
+  line 70, col 5 to line 70, col 19 of module DraftLifecycle: 7275
+  |line 70, col 5 to line 70, col 9 of module DraftLifecycle: 6879
+  line 70, col 24 to line 70, col 55 of module DraftLifecycle: 792
+  |line 70, col 24 to line 70, col 24 of module DraftLifecycle: 396
+  |line 70, col 30 to line 70, col 55 of module DraftLifecycle: 396
+  line 71, col 5 to line 71, col 53 of module DraftLifecycle: 396
+  line 72, col 5 to line 72, col 74 of module DraftLifecycle: 396
+  line 73, col 5 to line 73, col 124 of module DraftLifecycle: 396
+<EditB line 74, col 1 to line 74, col 5 of module DraftLifecycle>: 144:396
+  line 75, col 5 to line 75, col 13 of module DraftLifecycle: 2689
+  |line 75, col 5 to line 75, col 9 of module DraftLifecycle: 2293
+  line 75, col 18 to line 75, col 22 of module DraftLifecycle: 396
+  line 75, col 27 to line 75, col 34 of module DraftLifecycle: 2334
+  |line 75, col 27 to line 75, col 32 of module DraftLifecycle: 1938
+  line 75, col 39 to line 75, col 47 of module DraftLifecycle: 396
+  line 76, col 5 to line 76, col 157 of module DraftLifecycle: 396
+<QueueB line 77, col 1 to line 77, col 6 of module DraftLifecycle>: 144:396
+  line 78, col 5 to line 78, col 13 of module DraftLifecycle: 2689
+  |line 78, col 5 to line 78, col 9 of module DraftLifecycle: 2293
+  line 78, col 18 to line 78, col 22 of module DraftLifecycle: 396
+  line 78, col 27 to line 78, col 34 of module DraftLifecycle: 2334
+  |line 78, col 27 to line 78, col 32 of module DraftLifecycle: 1938
+  line 78, col 39 to line 78, col 54 of module DraftLifecycle: 1938
+  |line 78, col 39 to line 78, col 52 of module DraftLifecycle: 1542
+  line 78, col 59 to line 78, col 67 of module DraftLifecycle: 1542
+  |line 78, col 60 to line 78, col 67 of module DraftLifecycle: 1146
+  line 79, col 5 to line 79, col 46 of module DraftLifecycle: 396
+  line 80, col 5 to line 80, col 155 of module DraftLifecycle: 396
+<FlushB line 81, col 1 to line 81, col 6 of module DraftLifecycle>: 216:396
+  line 82, col 5 to line 82, col 13 of module DraftLifecycle: 2689
+  |line 82, col 5 to line 82, col 9 of module DraftLifecycle: 2293
+  line 82, col 18 to line 82, col 22 of module DraftLifecycle: 396
+  line 82, col 27 to line 82, col 42 of module DraftLifecycle: 2334
+  |line 82, col 27 to line 82, col 40 of module DraftLifecycle: 1938
+  line 82, col 47 to line 82, col 70 of module DraftLifecycle: 792
+  |line 82, col 47 to line 82, col 66 of module DraftLifecycle: 396
+  line 83, col 5 to line 83, col 76 of module DraftLifecycle: 396
+  |line 83, col 11 to line 83, col 76 of module DraftLifecycle: 396
+  ||line 83, col 12 to line 83, col 15 of module DraftLifecycle: 396
+  ||line 83, col 24 to line 83, col 75 of module DraftLifecycle: 396
+  ||line 83, col 40 to line 83, col 75 of module DraftLifecycle: 396
+  |||line 11, col 15 to line 11, col 63 of module DraftLifecycle: 396
+  ||||line 11, col 16 to line 11, col 26 of module DraftLifecycle: 396
+  ||||line 11, col 40 to line 11, col 48 of module DraftLifecycle: 396
+  |||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 396
+  ||||||line 7, col 19 to line 7, col 50 of module DraftLifecycle: 396
+  ||||||line 8, col 21 to line 8, col 45 of module DraftLifecycle: 396
+  |||||||line 8, col 21 to line 8, col 30 of module DraftLifecycle: 396
+  |||||||line 8, col 35 to line 8, col 45 of module DraftLifecycle: 264
+  ||||line 11, col 51 to line 11, col 62 of module DraftLifecycle: 396
+  |||line 83, col 44 to line 83, col 55 of module DraftLifecycle: 396
+  |||line 83, col 57 to line 83, col 70 of module DraftLifecycle: 396
+  line 84, col 5 to line 84, col 59 of module DraftLifecycle: 396
+  line 85, col 5 to line 85, col 50 of module DraftLifecycle: 396
+  line 86, col 5 to line 86, col 79 of module DraftLifecycle: 396
+  line 87, col 5 to line 87, col 107 of module DraftLifecycle: 396
+<SaveSuccessCurrent line 88, col 1 to line 88, col 18 of module DraftLifecycle>: 18:93
+  line 89, col 5 to line 89, col 13 of module DraftLifecycle: 2386
+  |line 89, col 5 to line 89, col 9 of module DraftLifecycle: 2293
+  line 89, col 18 to line 89, col 40 of module DraftLifecycle: 297
+  |line 89, col 18 to line 89, col 30 of module DraftLifecycle: 204
+  line 89, col 45 to line 89, col 78 of module DraftLifecycle: 186
+  |line 89, col 45 to line 89, col 63 of module DraftLifecycle: 93
+  |line 89, col 65 to line 89, col 78 of module DraftLifecycle: 93
+  line 90, col 5 to line 90, col 73 of module DraftLifecycle: 93
+  line 91, col 5 to line 91, col 61 of module DraftLifecycle: 93
+  line 92, col 5 to line 92, col 54 of module DraftLifecycle: 93
+  line 93, col 5 to line 93, col 49 of module DraftLifecycle: 93
+  line 94, col 5 to line 94, col 68 of module DraftLifecycle: 93
+  line 95, col 5 to line 95, col 87 of module DraftLifecycle: 93
+<SaveSuccessOld line 96, col 1 to line 96, col 14 of module DraftLifecycle>: 465:588
+  line 97, col 5 to line 97, col 29 of module DraftLifecycle: 2881
+  |line 97, col 5 to line 97, col 9 of module DraftLifecycle: 2293
+  |line 97, col 15 to line 97, col 29 of module DraftLifecycle: 2293
+  line 97, col 34 to line 97, col 56 of module DraftLifecycle: 2658
+  |line 97, col 34 to line 97, col 46 of module DraftLifecycle: 2070
+  line 98, col 5 to line 98, col 73 of module DraftLifecycle: 588
+  line 99, col 5 to line 99, col 71 of module DraftLifecycle: 588
+  line 100, col 5 to line 100, col 44 of module DraftLifecycle: 588
+  line 101, col 5 to line 101, col 49 of module DraftLifecycle: 588
+  line 102, col 5 to line 102, col 68 of module DraftLifecycle: 588
+  line 103, col 5 to line 103, col 103 of module DraftLifecycle: 588
+<SaveFailure line 104, col 1 to line 104, col 11 of module DraftLifecycle>: 681:681
+  line 105, col 5 to line 105, col 27 of module DraftLifecycle: 2974
+  |line 105, col 5 to line 105, col 17 of module DraftLifecycle: 2293
+  line 106, col 5 to line 106, col 45 of module DraftLifecycle: 681
+  line 107, col 5 to line 107, col 156 of module DraftLifecycle: 681
+<WitnessLateSuccess line 115, col 1 to line 115, col 18 of module DraftLifecycle>: 213:213
+  line 115, col 23 to line 115, col 30 of module DraftLifecycle: 213
+  line 115, col 35 to line 115, col 57 of module DraftLifecycle: 963
+  |line 115, col 35 to line 115, col 47 of module DraftLifecycle: 750
+  line 113, col 5 to line 113, col 24 of module DraftLifecycle: 639
+  |line 113, col 5 to line 113, col 8 of module DraftLifecycle: 426
+  |line 113, col 17 to line 113, col 24 of module DraftLifecycle: 426
+  line 113, col 29 to line 113, col 58 of module DraftLifecycle: 213
+  line 114, col 5 to line 114, col 155 of module DraftLifecycle: 213
+<WitnessLateFailure line 116, col 1 to line 116, col 18 of module DraftLifecycle>: 108:108
+  line 116, col 23 to line 116, col 30 of module DraftLifecycle: 108
+  line 116, col 35 to line 116, col 55 of module DraftLifecycle: 858
+  |line 116, col 35 to line 116, col 47 of module DraftLifecycle: 750
+  line 113, col 5 to line 113, col 24 of module DraftLifecycle: 324
+  |line 113, col 5 to line 113, col 8 of module DraftLifecycle: 216
+  |line 113, col 17 to line 113, col 24 of module DraftLifecycle: 216
+  line 113, col 29 to line 113, col 58 of module DraftLifecycle: 108
+  line 114, col 5 to line 114, col 155 of module DraftLifecycle: 108
+<WitnessSavingEditFlush line 117, col 1 to line 117, col 22 of module DraftLifecycle>: 18:18
+  line 117, col 27 to line 117, col 35 of module DraftLifecycle: 2311
+  |line 117, col 27 to line 117, col 31 of module DraftLifecycle: 2293
+  line 117, col 40 to line 117, col 62 of module DraftLifecycle: 222
+  |line 117, col 40 to line 117, col 52 of module DraftLifecycle: 204
+  line 117, col 67 to line 117, col 81 of module DraftLifecycle: 111
+  |line 117, col 67 to line 117, col 79 of module DraftLifecycle: 93
+  line 118, col 5 to line 118, col 30 of module DraftLifecycle: 111
+  |line 118, col 5 to line 118, col 14 of module DraftLifecycle: 93
+  |line 118, col 16 to line 118, col 30 of module DraftLifecycle: 93
+  ||line 11, col 15 to line 11, col 63 of module DraftLifecycle: 93
+  |||line 11, col 16 to line 11, col 26 of module DraftLifecycle: 93
+  |||line 11, col 40 to line 11, col 48 of module DraftLifecycle: 93
+  ||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 93
+  |||||line 7, col 19 to line 7, col 43 of module DraftLifecycle: 93
+  ||||||line 7, col 19 to line 7, col 28 of module DraftLifecycle: 93
+  ||||||line 7, col 33 to line 7, col 43 of module DraftLifecycle: 62
+  |||||line 8, col 21 to line 8, col 52 of module DraftLifecycle: 31
+  |||line 11, col 51 to line 11, col 62 of module DraftLifecycle: 93
+  ||line 118, col 20 to line 118, col 23 of module DraftLifecycle: 93
+  line 113, col 5 to line 113, col 24 of module DraftLifecycle: 54
+  |line 113, col 5 to line 113, col 8 of module DraftLifecycle: 36
+  |line 113, col 17 to line 113, col 24 of module DraftLifecycle: 36
+  line 113, col 29 to line 113, col 58 of module DraftLifecycle: 18
+  line 114, col 5 to line 114, col 155 of module DraftLifecycle: 18
+<Next line 119, col 1 to line 119, col 4 of module DraftLifecycle (124 6 124 27)>: 0:1593
+  line 108, col 9 to line 108, col 45 of module DraftLifecycle: 3886
+  |line 108, col 9 to line 108, col 21 of module DraftLifecycle: 2293
+  |line 108, col 27 to line 108, col 45 of module DraftLifecycle: 2293
+  line 124, col 14 to line 124, col 27 of module DraftLifecycle: 1593
+<TypeOK line 125, col 1 to line 125, col 6 of module DraftLifecycle>
+  line 126, col 2 to line 132, col 45 of module DraftLifecycle: 2293
+<CapturedSubmitStable line 134, col 1 to line 134, col 20 of module DraftLifecycle>
+  line 134, col 25 to line 134, col 72 of module DraftLifecycle: 2293
+  |line 134, col 25 to line 134, col 47 of module DraftLifecycle: 2293
+  |line 134, col 52 to line 134, col 72 of module DraftLifecycle: 804
+<CapturedFlush line 135, col 1 to line 135, col 13 of module DraftLifecycle>
+  line 135, col 18 to line 135, col 86 of module DraftLifecycle: 2293
+  |line 135, col 18 to line 135, col 53 of module DraftLifecycle: 2293
+  ||line 135, col 18 to line 135, col 34 of module DraftLifecycle: 2293
+  ||line 135, col 39 to line 135, col 53 of module DraftLifecycle: 1164
+  |line 135, col 58 to line 135, col 86 of module DraftLifecycle: 48
+<OtherKeyPreserved line 136, col 1 to line 136, col 17 of module DraftLifecycle>
+  line 136, col 22 to line 136, col 74 of module DraftLifecycle: 2293
+  |line 136, col 53 to line 136, col 74 of module DraftLifecycle: 9172
+  |line 136, col 31 to line 136, col 50 of module DraftLifecycle: 2293
+<LaterDraftPreserved line 133, col 1 to line 133, col 19 of module DraftLifecycle>
+  line 133, col 24 to line 133, col 72 of module DraftLifecycle: 2293
+  |line 133, col 24 to line 133, col 31 of module DraftLifecycle: 2293
+  |line 133, col 37 to line 133, col 71 of module DraftLifecycle: 750
+  ||line 133, col 37 to line 133, col 62 of module DraftLifecycle: 750
+  |||line 133, col 37 to line 133, col 46 of module DraftLifecycle: 750
+  |||line 133, col 48 to line 133, col 62 of module DraftLifecycle: 750
+  ||||line 11, col 15 to line 11, col 63 of module DraftLifecycle: 750
+  |||||line 11, col 16 to line 11, col 26 of module DraftLifecycle: 750
+  |||||line 11, col 40 to line 11, col 48 of module DraftLifecycle: 750
+  ||||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 750
+  |||||||line 7, col 19 to line 7, col 50 of module DraftLifecycle: 750
+  |||||||line 8, col 21 to line 8, col 45 of module DraftLifecycle: 750
+  ||||||||line 8, col 21 to line 8, col 30 of module DraftLifecycle: 750
+  ||||||||line 8, col 35 to line 8, col 45 of module DraftLifecycle: 498
+  |||||line 11, col 51 to line 11, col 62 of module DraftLifecycle: 750
+  ||||line 133, col 52 to line 133, col 55 of module DraftLifecycle: 750
+  ||line 133, col 67 to line 133, col 71 of module DraftLifecycle: 750
+<PayloadDestination line 137, col 1 to line 137, col 18 of module DraftLifecycle>
+  line 137, col 23 to line 137, col 80 of module DraftLifecycle: 2293
+  |line 137, col 38 to line 137, col 80 of module DraftLifecycle: 11465
+  ||line 137, col 38 to line 137, col 52 of module DraftLifecycle: 11465
+  ||line 137, col 57 to line 137, col 80 of module DraftLifecycle: 11131
+  |||line 137, col 57 to line 137, col 70 of module DraftLifecycle: 11131
+  |||line 137, col 72 to line 137, col 80 of module DraftLifecycle: 11131
+  ||||line 7, col 14 to line 9, col 35 of module DraftLifecycle: 11131
+  |||||line 7, col 19 to line 7, col 43 of module DraftLifecycle: 11131
+  ||||||line 7, col 19 to line 7, col 28 of module DraftLifecycle: 11131
+  ||||||line 7, col 33 to line 7, col 43 of module DraftLifecycle: 8954
+  |||||line 8, col 21 to line 8, col 45 of module DraftLifecycle: 6777
+  ||||||line 8, col 21 to line 8, col 30 of module DraftLifecycle: 6777
+  ||||||line 8, col 35 to line 8, col 45 of module DraftLifecycle: 4484
+  ||||line 137, col 79 to line 137, col 79 of module DraftLifecycle: 11131
+  |line 137, col 32 to line 137, col 35 of module DraftLifecycle: 2293
+End of statistics.
+5290 states generated, 2293 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 3).
+Finished in 01s at (2026-12-07 22:25:07)
+
+

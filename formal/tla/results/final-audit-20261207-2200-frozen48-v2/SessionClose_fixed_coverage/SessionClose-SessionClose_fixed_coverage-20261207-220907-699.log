@@ -1,0 +1,96 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 21 and seed 2881256663294497614 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 7888] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\SessionClose.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SessionClose
+Starting... (2026-12-07 22:09:08)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:09:08.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 9.8E-18
+The coverage statistics at 2026-12-07 22:09:08
+<Init line 12, col 1 to line 12, col 4 of module SessionClose>: 1:1
+  line 12, col 9 to line 12, col 159 of module SessionClose: 1
+<AddOrder line 13, col 1 to line 13, col 11 of module SessionClose>: 3:4
+  line 13, col 19 to line 13, col 33 of module SessionClose: 44
+  |line 13, col 19 to line 13, col 24 of module SessionClose: 40
+  line 13, col 38 to line 13, col 58 of module SessionClose: 12
+  |line 13, col 38 to line 13, col 38 of module SessionClose: 8
+  |line 13, col 44 to line 13, col 58 of module SessionClose: 8
+  line 13, col 63 to line 13, col 87 of module SessionClose: 4
+  line 13, col 92 to line 13, col 183 of module SessionClose: 4
+<CloseRead line 14, col 1 to line 14, col 9 of module SessionClose>: 0:0
+  line 14, col 17 to line 14, col 67 of module SessionClose: 20
+  line 14, col 72 to line 14, col 89 of module SessionClose: 0
+  line 14, col 94 to line 14, col 111 of module SessionClose: 0
+  line 14, col 116 to line 14, col 198 of module SessionClose: 0
+<CloseCommit line 15, col 1 to line 15, col 11 of module SessionClose>: 0:0
+  line 15, col 19 to line 15, col 53 of module SessionClose: 20
+  line 15, col 58 to line 15, col 75 of module SessionClose: 0
+  line 15, col 80 to line 15, col 104 of module SessionClose: 0
+  line 15, col 109 to line 15, col 123 of module SessionClose: 0
+  line 15, col 128 to line 15, col 197 of module SessionClose: 0
+<CloseAtomic line 16, col 1 to line 16, col 11 of module SessionClose>: 4:4
+  line 16, col 19 to line 16, col 31 of module SessionClose: 24
+  |line 16, col 19 to line 16, col 24 of module SessionClose: 20
+  |line 16, col 28 to line 16, col 31 of module SessionClose: 20
+  line 16, col 36 to line 16, col 49 of module SessionClose: 24
+  |line 16, col 36 to line 16, col 40 of module SessionClose: 20
+  line 16, col 54 to line 16, col 68 of module SessionClose: 24
+  |line 16, col 54 to line 16, col 59 of module SessionClose: 20
+  line 16, col 73 to line 16, col 90 of module SessionClose: 4
+  line 16, col 95 to line 16, col 117 of module SessionClose: 4
+  line 16, col 122 to line 16, col 139 of module SessionClose: 4
+  line 16, col 144 to line 16, col 158 of module SessionClose: 4
+  line 16, col 163 to line 16, col 222 of module SessionClose: 4
+<PatchRead line 17, col 1 to line 17, col 9 of module SessionClose>: 0:0
+  line 17, col 17 to line 17, col 91 of module SessionClose: 20
+  line 17, col 96 to line 17, col 119 of module SessionClose: 0
+  line 17, col 124 to line 17, col 142 of module SessionClose: 0
+  line 17, col 147 to line 17, col 224 of module SessionClose: 0
+<PatchCommit line 18, col 1 to line 18, col 14 of module SessionClose>: 0:0
+  line 18, col 22 to line 18, col 85 of module SessionClose: 40
+  line 18, col 90 to line 18, col 116 of module SessionClose: 0
+  line 18, col 121 to line 18, col 160 of module SessionClose: 0
+  line 18, col 165 to line 18, col 179 of module SessionClose: 0
+  line 18, col 184 to line 18, col 251 of module SessionClose: 0
+<PatchAtomic line 19, col 1 to line 19, col 14 of module SessionClose>: 12:16
+  line 19, col 22 to line 19, col 34 of module SessionClose: 56
+  |line 19, col 22 to line 19, col 27 of module SessionClose: 40
+  |line 19, col 31 to line 19, col 34 of module SessionClose: 40
+  line 19, col 39 to line 19, col 52 of module SessionClose: 56
+  |line 19, col 39 to line 19, col 43 of module SessionClose: 40
+  line 19, col 57 to line 19, col 73 of module SessionClose: 56
+  |line 19, col 57 to line 19, col 62 of module SessionClose: 40
+  line 19, col 78 to line 19, col 101 of module SessionClose: 48
+  |line 19, col 78 to line 19, col 78 of module SessionClose: 32
+  |line 19, col 84 to line 19, col 101 of module SessionClose: 32
+  line 19, col 106 to line 19, col 132 of module SessionClose: 16
+  line 19, col 137 to line 19, col 170 of module SessionClose: 16
+  line 19, col 175 to line 19, col 189 of module SessionClose: 16
+  line 19, col 194 to line 19, col 261 of module SessionClose: 16
+<Next line 20, col 1 to line 20, col 4 of module SessionClose (20 181 20 255)>: 0:4
+  line 20, col 181 to line 20, col 197 of module SessionClose: 24
+  |line 20, col 181 to line 20, col 186 of module SessionClose: 20
+  line 20, col 202 to line 20, col 219 of module SessionClose: 20
+  |line 20, col 202 to line 20, col 208 of module SessionClose: 16
+  |line 20, col 212 to line 20, col 219 of module SessionClose: 16
+  line 20, col 224 to line 20, col 237 of module SessionClose: 8
+  |line 20, col 224 to line 20, col 228 of module SessionClose: 4
+  line 20, col 242 to line 20, col 255 of module SessionClose: 4
+End of statistics.
+29 states generated, 20 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 3 and the 95th percentile is 3).
+Finished in 01s at (2026-12-07 22:09:08)
+
+

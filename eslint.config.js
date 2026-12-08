@@ -15,7 +15,7 @@ function warnOnly(rules) {
 }
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'node_modules', '.perf', 'coverage', 'docs/screenshots'] },
+  { ignores: ['dist', 'dev-dist', 'node_modules', '.perf', 'coverage', 'docs/screenshots', '.superpowers/formal/boot-probe/tabbit-isolation.js'] },
   {
     files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended, prettier],

@@ -1,0 +1,19 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ✓ tests/session.test.ts (12 tests) 11ms
+ ✓ tests/calc.test.ts (40 tests) 21ms
+ ✓ tests/repo-concurrency.test.ts (17 tests) 363ms
+ ✓ tests/repo-numeric.test.ts (68 tests) 810ms
+ ✓ tests/repo.test.ts (74 tests) 1137ms
+ ✓ tests/fifo-exhaustive.test.ts (4 tests) 4596ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 0/2, 2 products, absent/1/2 quantities and void/restore states  1760ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 1/2, 2 products, absent/1/2 quantities and void/restore states  978ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 2/0, 2 products, absent/1/2 quantities and void/restore states  1047ms
+   ✓ bounded FIFO implementation / independent unit oracle > timestamps 2/2, 2 products, absent/1/2 quantities and void/restore states  809ms
+
+ Test Files  6 passed (6)
+      Tests  215 passed (215)
+   Start at  18:55:27
+   Duration  6.57s (transform 628ms, setup 3.33s, collect 586ms, tests 6.94s, environment 1ms, prepare 1.53s)
+

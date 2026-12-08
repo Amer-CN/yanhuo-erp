@@ -1,0 +1,38 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictCountAfterConvergence":1,"displayedRetainedRemote":"¥10.00 · 微信 · 2026-11-01 18:00","adoptedPayMethod":"wechat","adoptedBusinessTime":"2026-12-01T10:00:00.000Z","latestFakeCloudPayMethod":"alipay","outboxAfterAdoption":0}
+
+ × tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 66ms
+   → expected 'wechat' to be 'alipay' // Object.is equality
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind
+ ↓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+AssertionError: expected 'wechat' to be 'alipay' // Object.is equality
+
+Expected: "alipay"
+Received: "wechat"
+
+ ❯ tests/sync-diagnostics-audit.test.ts:132:32
+    130|       outboxAfterAdoption: await db.outbox.count() }));
+    131|     // Conditional policy hypothesis: "用云端" should never apply an olde…
+    132|     expect(adopted?.payMethod).toBe('alipay');
+       |                                ^
+    133|     await syncNow(CFG);
+    134|     expect(await db.orders.get('same-id')).toMatchObject({ payMethod: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  04:36:06
+   Duration  1.03s (transform 220ms, setup 280ms, collect 54ms, tests 67ms, environment 0ms, prepare 106ms)
+
+
+EXIT=1

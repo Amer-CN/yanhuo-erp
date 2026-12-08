@@ -1,0 +1,164 @@
+{
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "syncDisabledBeforeBootstrap": true,
+  "sourceSha256Before": "51d9d9b24629a6e5c7cdea22ebee5794883f955da3284fdd253bcdea3db0a99c",
+  "checks": [
+    {
+      "name": "three recent manual dates and all committed protection snapshots are visible",
+      "passed": true,
+      "actual": {
+        "visibleExpected": {
+          "2026-12-08 10:00": true,
+          "2026-12-07 10:00": true,
+          "2026-12-06 10:00": true,
+          "2026-12-05 10:00": true,
+          "2026-12-04 10:00": true,
+          "2026-12-03 10:00": true
+        },
+        "text": "本地备份\n\n保留最近 3 个日期的备份，以及迁移、合并或恢复前的保护快照。清缓存或换机前，先导出一份。\n\n立即备份\n\n2026-12-08 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-07 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-06 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-05 10:00 · 迁移前 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-04 10:00 · 恢复前安全备份 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-03 10:00 · 合并前安全备份 · 0 单 · ¥0.00\n\n恢复\n导出"
+      }
+    },
+    {
+      "name": "pending reserved snapshot is hidden",
+      "passed": true,
+      "actual": "本地备份\n\n保留最近 3 个日期的备份，以及迁移、合并或恢复前的保护快照。清缓存或换机前，先导出一份。\n\n立即备份\n\n2026-12-08 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-07 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-06 10:00 · 手动 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-05 10:00 · 迁移前 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-04 10:00 · 恢复前安全备份 · 0 单 · ¥0.00\n\n恢复\n导出\n\n2026-12-03 10:00 · 合并前安全备份 · 0 单 · ¥0.00\n\n恢复\n导出"
+    },
+    {
+      "name": "actual native readonly loader reads all seven stored snapshots",
+      "passed": true,
+      "actual": [
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "getAll",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 0
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 7
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "getAll",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 7
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 7
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "getAll",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 7
+        }
+      ]
+    },
+    {
+      "name": "fixture retained all six committed rows plus one active pending reservation",
+      "passed": true,
+      "actual": {
+        "count": 7,
+        "pending": 1,
+        "syncDisabled": "1"
+      }
+    }
+  ],
+  "seededCount": 7,
+  "databaseState": {
+    "count": 7,
+    "pending": 1,
+    "syncDisabled": "1"
+  },
+  "nativeReads": [
+    {
+      "stage": "mount",
+      "db": "yanhuo-erp-backup",
+      "store": "snapshots",
+      "method": "getAll",
+      "success": true,
+      "requestedAbort": false,
+      "actualAbort": false,
+      "requestError": null,
+      "resultCount": 0
+    },
+    {
+      "stage": "mount",
+      "db": "yanhuo-erp-backup",
+      "store": "snapshots",
+      "method": "count",
+      "success": true,
+      "requestedAbort": false,
+      "actualAbort": false,
+      "requestError": null,
+      "resultCount": 7
+    },
+    {
+      "stage": "mount",
+      "db": "yanhuo-erp-backup",
+      "store": "snapshots",
+      "method": "getAll",
+      "success": true,
+      "requestedAbort": false,
+      "actualAbort": false,
+      "requestError": null,
+      "resultCount": 7
+    },
+    {
+      "stage": "mount",
+      "db": "yanhuo-erp-backup",
+      "store": "snapshots",
+      "method": "count",
+      "success": true,
+      "requestedAbort": false,
+      "actualAbort": false,
+      "requestError": null,
+      "resultCount": 7
+    },
+    {
+      "stage": "mount",
+      "db": "yanhuo-erp-backup",
+      "store": "snapshots",
+      "method": "getAll",
+      "success": true,
+      "requestedAbort": false,
+      "actualAbort": false,
+      "requestError": null,
+      "resultCount": 7
+    }
+  ],
+  "blockedExternalRequests": [],
+  "pageErrors": [],
+  "sourceSha256After": "51d9d9b24629a6e5c7cdea22ebee5794883f955da3284fdd253bcdea3db0a99c",
+  "passed": true
+}

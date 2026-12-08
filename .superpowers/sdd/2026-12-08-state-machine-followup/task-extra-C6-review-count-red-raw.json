@@ -1,0 +1,372 @@
+{
+  "case": "C6 conflict-count pending/error gate review RED",
+  "checks": [
+    {
+      "name": "real conflicts.count remains pending behind native readwrite lock",
+      "passed": true,
+      "actual": {
+        "event": {
+          "stage": "count-pending",
+          "success": false,
+          "requestError": null,
+          "actualAbort": false
+        },
+        "lockAcquired": true,
+        "lockDone": false,
+        "ui": {
+          "text": "同步冲突\n\n正在读取冲突数量…",
+          "claimsNoConflicts": false,
+          "hasAvailableAction": false,
+          "availableActions": []
+        }
+      }
+    },
+    {
+      "name": "pending count does not present successful empty summary",
+      "passed": true,
+      "actual": {
+        "text": "同步冲突\n\n正在读取冲突数量…",
+        "claimsNoConflicts": false,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "pending count clearly remains loading, not empty",
+      "passed": true,
+      "actual": {
+        "text": "同步冲突\n\n正在读取冲突数量…",
+        "claimsNoConflicts": false,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "count request really aborts with native AbortError",
+      "passed": true,
+      "actual": {
+        "ui": {
+          "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+          "claimsNoConflicts": false,
+          "hasAvailableAction": true,
+          "availableActions": [
+            "重新读取"
+          ]
+        },
+        "native": {
+          "success": false,
+          "requestError": "AbortError",
+          "actualAbort": true,
+          "transactionComplete": false,
+          "abortRequested": null
+        },
+        "abortCall": {
+          "called": true
+        }
+      }
+    },
+    {
+      "name": "failed count does not present successful empty summary",
+      "passed": true,
+      "actual": {
+        "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+        "claimsNoConflicts": false,
+        "hasAvailableAction": true,
+        "availableActions": [
+          "重新读取"
+        ]
+      }
+    },
+    {
+      "name": "failed count leaves a view or retry action available",
+      "passed": true,
+      "actual": {
+        "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+        "claimsNoConflicts": false,
+        "hasAvailableAction": true,
+        "availableActions": [
+          "重新读取"
+        ]
+      }
+    },
+    {
+      "name": "failed count did not delete the stored conflict",
+      "passed": true,
+      "actual": {
+        "conflicts": 1,
+        "syncDisabled": "1",
+        "reads": [
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "count-pending",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": false,
+            "requestError": "AbortError",
+            "actualAbort": true,
+            "resultCount": null,
+            "transactionComplete": false
+          },
+          {
+            "stage": "count-pending",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "existing list-abort fixture permits real successful conflict count",
+      "passed": true,
+      "actual": [
+        {
+          "stage": "seed",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestError": null,
+          "actualAbort": false,
+          "resultCount": 1,
+          "transactionComplete": true
+        },
+        {
+          "stage": "list-abort-mount",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestError": null,
+          "actualAbort": false,
+          "resultCount": 1,
+          "transactionComplete": true
+        }
+      ]
+    },
+    {
+      "name": "allowed count still reaches existing native list-abort UI",
+      "passed": true,
+      "actual": {
+        "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+        "actualReads": [
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "list-abort-mount",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "list-abort-mount",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "getAll",
+            "success": false,
+            "requestError": "AbortError",
+            "actualAbort": true,
+            "resultCount": null,
+            "transactionComplete": false,
+            "abortRequested": true
+          }
+        ]
+      }
+    }
+  ],
+  "sourceHashBefore": "83effbc8fc96dd2ad2f84ee305a7d8877147d79b5b8616ac8d1ad211077ad7ea",
+  "expectedPolicy": "pending/failed conflict count must not claim no conflicts and must offer retry or viewing conflicts",
+  "fixture": "actual SettingsPage, real Dexie loaders, native IndexedDB only; no loader stubs",
+  "countCaseSeeded": {
+    "conflicts": 1,
+    "syncDisabled": "1"
+  },
+  "nativeCountPending": {
+    "event": {
+      "stage": "count-pending",
+      "success": false,
+      "requestError": null,
+      "actualAbort": false
+    },
+    "lockAcquired": true,
+    "lockDone": false,
+    "ui": {
+      "text": "同步冲突\n\n正在读取冲突数量…",
+      "claimsNoConflicts": false,
+      "hasAvailableAction": false,
+      "availableActions": []
+    }
+  },
+  "abortCall": {
+    "called": true
+  },
+  "lockRelease": {
+    "done": true,
+    "error": null
+  },
+  "nativeCountFailure": {
+    "ui": {
+      "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+      "claimsNoConflicts": false,
+      "hasAvailableAction": true,
+      "availableActions": [
+        "重新读取"
+      ]
+    },
+    "native": {
+      "success": false,
+      "requestError": "AbortError",
+      "actualAbort": true,
+      "transactionComplete": false,
+      "abortRequested": null
+    },
+    "abortCall": {
+      "called": true
+    }
+  },
+  "countCaseRetained": {
+    "conflicts": 1,
+    "syncDisabled": "1",
+    "reads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "count-pending",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": false,
+        "requestError": "AbortError",
+        "actualAbort": true,
+        "resultCount": null,
+        "transactionComplete": false
+      },
+      {
+        "stage": "count-pending",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": false
+      }
+    ]
+  },
+  "countCasePageErrors": [],
+  "countCaseBlockedRequests": [],
+  "listAbortSeeded": {
+    "conflicts": 1,
+    "syncDisabled": "1"
+  },
+  "listAbortNativeCount": [
+    {
+      "stage": "seed",
+      "db": "yanhuo-erp",
+      "store": "conflicts",
+      "method": "count",
+      "success": true,
+      "requestError": null,
+      "actualAbort": false,
+      "resultCount": 1,
+      "transactionComplete": true
+    },
+    {
+      "stage": "list-abort-mount",
+      "db": "yanhuo-erp",
+      "store": "conflicts",
+      "method": "count",
+      "success": true,
+      "requestError": null,
+      "actualAbort": false,
+      "resultCount": 1,
+      "transactionComplete": true
+    }
+  ],
+  "listAbortState": {
+    "text": "同步冲突\n\n读取失败，不能确认为空。The transaction was aborted, so the request cannot be fulfilled. AbortError: The transaction was aborted, so the request cannot be fulfilled.\n\n重新读取",
+    "actualReads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "list-abort-mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "list-abort-mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "getAll",
+        "success": false,
+        "requestError": "AbortError",
+        "actualAbort": true,
+        "resultCount": null,
+        "transactionComplete": false,
+        "abortRequested": true
+      }
+    ]
+  },
+  "listAbortPageErrors": [],
+  "listAbortBlockedRequests": [],
+  "sourceHashAfter": "83effbc8fc96dd2ad2f84ee305a7d8877147d79b5b8616ac8d1ad211077ad7ea",
+  "failedChecks": [],
+  "passedChecks": 9,
+  "totalChecks": 9,
+  "passed": true
+}

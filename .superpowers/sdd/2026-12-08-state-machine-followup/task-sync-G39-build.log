@@ -1,0 +1,35 @@
+$ tsc --noEmit && vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 2131 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/db/backup.ts is dynamically imported by F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/db/dataRecovery.ts but also statically imported by F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/CloseSessionFlow.tsx, F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/pages/SettingsPage.tsx, F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/useBoot.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/manifest.webmanifest                          0.37 kB
+dist/index.html                                    1.41 kB │ gzip:   0.93 kB
+dist/assets/index-D_-8ClTR.css                   185.68 kB │ gzip:  27.63 kB
+dist/assets/quantityInput-BdH5j7dv.js              0.28 kB │ gzip:   0.29 kB
+dist/assets/plus-CAtdq0Y5.js                       0.36 kB │ gzip:   0.28 kB
+dist/assets/ban-D19JGGDe.js                        0.39 kB │ gzip:   0.30 kB
+dist/assets/trash-BH_uV-p5.js                      0.55 kB │ gzip:   0.35 kB
+dist/assets/sun-Cp6i7V6a.js                        1.07 kB │ gzip:   0.49 kB
+dist/assets/ProductPicker-DatJ1iMd.js              2.62 kB │ gzip:   1.46 kB
+dist/assets/ProductsPage-oF1z00dY.js               4.49 kB │ gzip:   2.17 kB
+dist/assets/HistoryPage-DIWzU0SN.js                5.37 kB │ gzip:   2.43 kB
+dist/assets/workbox-window.prod.es5-BqEJf4Xk.js    5.71 kB │ gzip:   2.34 kB
+dist/assets/PurchasePage-DY7T18Bt.js               7.92 kB │ gzip:   3.45 kB
+dist/assets/StockPage-iy1jKfBx.js                  9.60 kB │ gzip:   3.99 kB
+dist/assets/ReportPage-C-CTdqas.js                19.63 kB │ gzip:   6.81 kB
+dist/assets/RecordEditor-B_Z-806_.js              20.41 kB │ gzip:   7.61 kB
+dist/assets/SettingsPage-CP9VXLzM.js              64.69 kB │ gzip:  22.34 kB
+dist/assets/index-joBaMV2j.js                    425.95 kB │ gzip: 139.08 kB
+✓ built in 5.66s
+
+PWA v0.21.2
+mode      generateSW
+precache  25 entries (907.54 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-2fbc6a65.js

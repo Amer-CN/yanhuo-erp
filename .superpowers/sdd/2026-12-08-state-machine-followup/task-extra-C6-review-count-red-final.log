@@ -1,0 +1,13 @@
+{
+  "passed": false,
+  "passedChecks": 8,
+  "totalChecks": 9,
+  "failedChecks": [
+    "pending count keeps a view or retry action available"
+  ],
+  "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C6-review-count-red-raw.json"
+}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C6-review-count.py", line 285, in <module>
+    raise AssertionError("C6 review count RED: "+"; ".join(result["failedChecks"]))
+AssertionError: C6 review count RED: pending count keeps a view or retry action available

@@ -1,0 +1,17 @@
+{
+  "model": "SessionClose",
+  "config": "SessionClose_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvSummaryCoversOrders",
+  "matchedViolation": "InvSummaryCoversOrders",
+  "statesGenerated": 18,
+  "distinctStates": 17,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-final-a137f78760de432cac33290337948e0f\\SessionClose-SessionClose_buggy\\SessionClose-SessionClose_buggy-20261207-041820-416.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-final-a137f78760de432cac33290337948e0f\\SessionClose-SessionClose_buggy\\SessionClose-SessionClose_buggy-20261207-041820-416.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-final-a137f78760de432cac33290337948e0f\\SessionClose-SessionClose_buggy\\SessionClose-SessionClose_buggy-20261207-041820-416.log.stderr.txt"
+}

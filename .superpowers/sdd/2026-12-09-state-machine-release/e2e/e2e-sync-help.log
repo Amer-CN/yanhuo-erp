@@ -1,0 +1,2 @@
+OK: enabled=False, displayed and copied SQL are canonical; RLS remains scoped
+OK: enabled=True, displayed and copied SQL are canonical; RLS remains scoped

@@ -1,0 +1,2287 @@
+[
+  {
+    "id": "push-named-record_updated_at",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'record_updated_at' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": "1796674463952"
+  },
+  {
+    "id": "push-named-schema_version",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'schema_version' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": "1796674464071"
+  },
+  {
+    "id": "push-two-optional-columns",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'record_updated_at' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'schema_version' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": "1796674464162"
+  },
+  {
+    "id": "push-unknown-device_id-persistent-two-runs",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+    "pending": 1,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "push-unknown-clear_epoch-persistent-two-runs",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 200,
+        "response": "{\"protocolVersion\":2,\"conflictTarget\":\"ledger,id\",\"ledgerScoped\":true,\"clearRpcEnabled\":true,\"clearEpoch\":0,\"epochHeader\":\"x-yh-clear-epoch\",\"epochHeaderRequired\":false}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=ledger,id",
+        "epochHeader": "0",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'clear_epoch' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "clear_epoch",
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "clear_epoch": 0,
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=ledger,id",
+        "epochHeader": "0",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'clear_epoch' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "clear_epoch",
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "clear_epoch": 0,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 200,
+        "response": "{\"protocolVersion\":2,\"conflictTarget\":\"ledger,id\",\"ledgerScoped\":true,\"clearRpcEnabled\":true,\"clearEpoch\":0,\"epochHeader\":\"x-yh-clear-epoch\",\"epochHeaderRequired\":false}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=ledger,id",
+        "epochHeader": "0",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'clear_epoch' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "clear_epoch",
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "clear_epoch": 0,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'clear_epoch' column of 'yh_records' in the schema cache\"}",
+    "pending": 1,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "push-unnamed-pgrst204-persistent",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Column lookup failed\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Column lookup failed\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Column lookup failed\"}",
+    "pending": 1,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-push-transient-unknown-then-201",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p2",
+            "device_id": "",
+            "data": {
+              "id": "p2",
+              "name": "商品p2",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": "1796674464588"
+  },
+  {
+    "id": "synthetic-only-push-truncated-column-name",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"message\":\"Could not find the record_updated_at column in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"message\":\"Could not find the record_updated_at column in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "pending": 1,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "push-unrelated-parse-400-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST100\",\"message\":\"Could not parse record_updated_at filter\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST100\",\"message\":\"Could not parse record_updated_at filter\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674464678"
+  },
+  {
+    "id": "push-unrelated-permission-403-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674464728"
+  },
+  {
+    "id": "push-unrelated-server-500-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 500,
+        "response": "{\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 500: {\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674464807"
+  },
+  {
+    "id": "push-unrelated-postgres-42703-push-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"42703\",\"message\":\"column record_updated_at does not exist\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"42703\",\"message\":\"column record_updated_at does not exist\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674464850"
+  },
+  {
+    "id": "push-network-then-fallback-permission-failure",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "thrown": "TypeError: Failed to fetch",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'record_updated_at' column of 'yh_records' in the schema cache\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "record_updated_at",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "record_updated_at": 1793527200000,
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"permission denied after compatibility retry\"}",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:p1",
+            "device_id": "",
+            "schema_version": 2,
+            "data": {
+              "id": "p1",
+              "name": "商品p1",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      }
+    ],
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied after compatibility retry\"}",
+    "pending": 1,
+    "warning": "远端缺少 record_updated_at 或 schema_version 列，已降级推送",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "pull-PGRST204-then-shared-push-flag",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"column yh_records.record_updated_at does not exist\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[{\"id\":\"product:remote-product\",\"record_id\":\"remote-product\",\"kind\":\"product\",\"data\":{\"id\":\"remote-product\",\"name\":\"fake-only downloaded product\",\"category\":\"炮\",\"unitBase\":\"个\",\"boxQty\":10,\"priceList\":1000,\"negotiable\":true,\"archived\":false,\"sortOrder\":0,\"createdAt\":\"2026-11-01T10:00:00.000Z\",\"updatedAt\":\"2026-11-01T10:00:00.000Z\"},\"updated_at\":9000,\"deleted\":false}]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:next-local",
+            "device_id": "",
+            "schema_version": 2,
+            "data": {
+              "id": "next-local",
+              "name": "商品next-local",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 列，拉取已降级；升级请先执行新版 supabase/schema.sql",
+    "lastPull": "9000",
+    "lastSync": "1796674464913"
+  },
+  {
+    "id": "pull-42703-then-shared-push-flag",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"42703\",\"message\":\"column yh_records.record_updated_at does not exist\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[{\"id\":\"product:remote-product\",\"record_id\":\"remote-product\",\"kind\":\"product\",\"data\":{\"id\":\"remote-product\",\"name\":\"fake-only downloaded product\",\"category\":\"炮\",\"unitBase\":\"个\",\"boxQty\":10,\"priceList\":1000,\"negotiable\":true,\"archived\":false,\"sortOrder\":0,\"createdAt\":\"2026-11-01T10:00:00.000Z\",\"updatedAt\":\"2026-11-01T10:00:00.000Z\"},\"updated_at\":9000,\"deleted\":false}]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?id=eq.__ledger_cleared__%3Ag40-local-only&select=id,updated_at,data&limit=1",
+        "select": "id,updated_at,data",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/yh_records?on_conflict=id",
+        "epochHeader": null,
+        "status": 201,
+        "response": "",
+        "rows": [
+          {
+            "keys": [
+              "data",
+              "deleted",
+              "device_id",
+              "id",
+              "kind",
+              "ledger",
+              "record_id",
+              "schema_version",
+              "updated_at"
+            ],
+            "id": "product:next-local",
+            "device_id": "",
+            "schema_version": 2,
+            "data": {
+              "id": "next-local",
+              "name": "商品next-local",
+              "category": "炮",
+              "unitBase": "个",
+              "boxQty": 10,
+              "priceList": 1000,
+              "negotiable": true,
+              "archived": false,
+              "sortOrder": 0,
+              "createdAt": "2026-11-01T10:00:00Z",
+              "updatedAt": "2026-11-01T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 列，拉取已降级；升级请先执行新版 supabase/schema.sql",
+    "lastPull": "9000",
+    "lastSync": "1796674464942"
+  },
+  {
+    "id": "pull-unrelated-unknown-device-column-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674464968"
+  },
+  {
+    "id": "pull-unrelated-unknown-schema-column-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'schema_version' column of 'yh_records' in the schema cache\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'schema_version' column of 'yh_records' in the schema cache\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465016"
+  },
+  {
+    "id": "pull-unrelated-unknown-postgres-column-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"42703\",\"message\":\"column device_id does not exist\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"42703\",\"message\":\"column device_id does not exist\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465038"
+  },
+  {
+    "id": "pull-unrelated-permission-mentions-record-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465051"
+  },
+  {
+    "id": "pull-unrelated-parse-mentions-record-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST100\",\"message\":\"invalid record_updated_at filter\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST100\",\"message\":\"invalid record_updated_at filter\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465115"
+  },
+  {
+    "id": "pull-unrelated-server-mentions-record-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 500,
+        "response": "{\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Supabase 500: {\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465143"
+  },
+  {
+    "id": "pull-network-then-retry",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "thrown": "TypeError: Failed to fetch"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": "Failed to fetch",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": "1796674465161"
+  },
+  {
+    "id": "pull-fallback-final-permission-error",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"message\":\"Could not find the 'record_updated_at' column of 'yh_records' in the schema cache\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"permission denied after pull compatibility retry\"}"
+      }
+    ],
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied after pull compatibility retry\"}",
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 列，拉取已降级；升级请先执行新版 supabase/schema.sql",
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-pull-transient-contrary-then-200",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 200,
+        "response": "[]"
+      }
+    ],
+    "observedError": null,
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 列，拉取已降级；升级请先执行新版 supabase/schema.sql",
+    "lastPull": null,
+    "lastSync": "1796674465291"
+  },
+  {
+    "id": "synthetic-only-pull-truncated-column-name",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 400,
+        "response": "{\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"message\":\"Could not find the record_updated_at column in the schema cache\"}"
+      }
+    ],
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "pending": 0,
+    "warning": null,
+    "lastPull": null,
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-pull-contrary-wording-persistent",
+    "fakeFetchOnly": true,
+    "syncDisabled": "1",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Crecord_updated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,record_updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/rpc/yh_sync_capabilities",
+        "status": 404,
+        "response": "{\"code\":\"PGRST202\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/rest/v1/yh_records?ledger=eq.g40-local-only&order=updated_at.asc%2Cid.asc&limit=500&select=id%2Crecord_id%2Ckind%2Cdata%2Cupdated_at%2Cdeleted",
+        "select": "id,record_id,kind,data,updated_at,deleted",
+        "status": 403,
+        "response": "{\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}"
+      }
+    ],
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}",
+    "pending": 0,
+    "warning": "远端缺少 record_updated_at 列，拉取已降级；升级请先执行新版 supabase/schema.sql",
+    "lastPull": null,
+    "lastSync": null
+  }
+]

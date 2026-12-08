@@ -1,0 +1,135 @@
+{
+  "dev": "http://127.0.0.1:5173/",
+  "preview": "http://127.0.0.1:4173/",
+  "syncMode": "local fake Supabase only; SYNC_URL/KEY/LEDGER/TEST_ONLY removed",
+  "cases": [
+    {
+      "name": "check-default-sync",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:10:29.6245227Z",
+      "endedAt": "2026-12-08T18:10:38.6285353Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\check-default-sync.log"
+    },
+    {
+      "name": "e2e-smoke",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:10:38.6343556Z",
+      "endedAt": "2026-12-08T18:10:51.6959478Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-smoke.log"
+    },
+    {
+      "name": "e2e-sync-local-mock",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:10:51.6967272Z",
+      "endedAt": "2026-12-08T18:11:26.2179400Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-sync-local-mock.log"
+    },
+    {
+      "name": "e2e-offline",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:11:26.2186984Z",
+      "endedAt": "2026-12-08T18:11:37.4438081Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-offline.log"
+    },
+    {
+      "name": "e2e-stability",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:11:37.4443432Z",
+      "endedAt": "2026-12-08T18:13:52.3179961Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-stability.log"
+    },
+    {
+      "name": "e2e-sync-recovery",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:13:52.3187991Z",
+      "endedAt": "2026-12-08T18:14:13.8418940Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-sync-recovery.log"
+    },
+    {
+      "name": "e2e-merge",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:14:13.8427423Z",
+      "endedAt": "2026-12-08T18:14:33.2875796Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-merge.log"
+    },
+    {
+      "name": "e2e-sheet-keyboard",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:14:33.2882194Z",
+      "endedAt": "2026-12-08T18:14:38.9309088Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-sheet-keyboard.log"
+    },
+    {
+      "name": "e2e-page-recovery",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:14:38.9327456Z",
+      "endedAt": "2026-12-08T18:14:44.7119170Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-page-recovery.log"
+    },
+    {
+      "name": "e2e-ui-edge",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:14:44.7125697Z",
+      "endedAt": "2026-12-08T18:15:10.4399967Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-ui-edge.log"
+    },
+    {
+      "name": "e2e-sync-help",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:15:10.4406794Z",
+      "endedAt": "2026-12-08T18:15:17.0772115Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-sync-help.log"
+    },
+    {
+      "name": "e2e-pwa-update",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:15:17.0778385Z",
+      "endedAt": "2026-12-08T18:15:44.9724962Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-pwa-update.log"
+    },
+    {
+      "name": "e2e-opening-stock",
+      "exitCode": 0,
+      "nonBlocking": false,
+      "passed": true,
+      "startedAt": "2026-12-08T18:15:44.9729545Z",
+      "endedAt": "2026-12-08T18:15:48.6550244Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\e2e-opening-stock.log"
+    },
+    {
+      "name": "a11y-observation",
+      "exitCode": 0,
+      "nonBlocking": true,
+      "passed": true,
+      "startedAt": "2026-12-08T18:15:48.6554248Z",
+      "endedAt": "2026-12-08T18:15:54.3611297Z",
+      "log": ".superpowers\\sdd\\2026-12-09-state-machine-release\\e2e\\a11y-observation.log"
+    }
+  ],
+  "blockingFailures": [],
+  "accepted": true
+}

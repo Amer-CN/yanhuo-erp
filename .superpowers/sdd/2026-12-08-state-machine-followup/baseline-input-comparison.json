@@ -1,0 +1,620 @@
+{
+  "sourceCount": 52,
+  "formalCount": 66,
+  "oldEvidenceMismatch": [],
+  "nonNewlineDiff": [],
+  "newCheckoutByteDiff": [
+    {
+      "path": "src\\db\\backupValidation.ts",
+      "kind": "source",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 165
+    },
+    {
+      "path": "src\\ui\\pages\\PurchasePage.tsx",
+      "kind": "source",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 531
+    },
+    {
+      "path": "src\\ui\\pages\\StockPage.tsx",
+      "kind": "source",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 619
+    },
+    {
+      "path": "formal\\tla\\Reconnect.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 127
+    },
+    {
+      "path": "formal\\tla\\BatchDelete_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 4
+    },
+    {
+      "path": "formal\\tla\\InventoryFifoUndoConcurrency.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 26
+    },
+    {
+      "path": "formal\\tla\\SessionClosePatchConcurrency.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 36
+    },
+    {
+      "path": "formal\\tla\\UiSubmit.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycle.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 139
+    },
+    {
+      "path": "formal\\tla\\ClearRecovery_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\PullReplay_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycleIdentity.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 70
+    },
+    {
+      "path": "formal\\tla\\UiSubmit_foreign.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycle_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\UiSubmit_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\SessionClose_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 6
+    },
+    {
+      "path": "formal\\tla\\InventoryFifoUndoConcurrency_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 2
+    },
+    {
+      "path": "formal\\tla\\SyncLease_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 5
+    },
+    {
+      "path": "formal\\tla\\InventoryFifo_after.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\OutboxPushAck_legacy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\Reconnect_fixed_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 11
+    },
+    {
+      "path": "formal\\tla\\OutboxPushAck_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\ClearDrop_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\SyncLease_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 5
+    },
+    {
+      "path": "formal\\tla\\InventoryFifo_products.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\matrix.json",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 53
+    },
+    {
+      "path": "formal\\tla\\InventoryFifo_before.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\SessionClose_fixed_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 4
+    },
+    {
+      "path": "formal\\tla\\BatchDelete_buggy_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\PullReplay_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\OutboxPushAck.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 42
+    },
+    {
+      "path": "formal\\tla\\BatchDelete.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 20
+    },
+    {
+      "path": "formal\\tla\\ParentLine_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\ClearRecovery.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 71
+    },
+    {
+      "path": "formal\\tla\\OutboxPushAck_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\UiSubmit.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 64
+    },
+    {
+      "path": "formal\\tla\\ClearDrop_zero.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\Reconnect_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 10
+    },
+    {
+      "path": "formal\\tla\\Reconnect_preview_mutant.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 10
+    },
+    {
+      "path": "formal\\tla\\ClearDrop_fixed_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\Reconnect_archive_mutant.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 10
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycle.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\PullReplay.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 60
+    },
+    {
+      "path": "formal\\tla\\ParentLine_same_page_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycleIdentity_recovery_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\ClearRecovery_fixed_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\SyncLease.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 60
+    },
+    {
+      "path": "formal\\tla\\ParentLine_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\SessionClosePatchConcurrency_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 5
+    },
+    {
+      "path": "formal\\tla\\SessionClose_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 6
+    },
+    {
+      "path": "formal\\tla\\SessionClose.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 24
+    },
+    {
+      "path": "formal\\tla\\InventoryFifo_ties.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\BatchDelete_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 4
+    },
+    {
+      "path": "formal\\tla\\SyncLease_fixed_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 5
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycleIdentity.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\run.ps1",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 98
+    },
+    {
+      "path": "formal\\tla\\SessionClose_buggy_coverage.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 4
+    },
+    {
+      "path": "formal\\tla\\ClearDrop_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\ClearRecovery_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\Reconnect_fixed.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 10
+    },
+    {
+      "path": "formal\\tla\\ParentLine.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 202
+    },
+    {
+      "path": "formal\\tla\\SessionClosePatchConcurrency_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 4
+    },
+    {
+      "path": "formal\\tla\\run-matrix.ps1",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 73
+    },
+    {
+      "path": "formal\\tla\\InventoryFifo_equal.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 1,
+      "newCrLf": 7
+    },
+    {
+      "path": "formal\\tla\\Reconnect_ack_mutant.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 10
+    },
+    {
+      "path": "formal\\tla\\ClearDrop.tla",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 85
+    },
+    {
+      "path": "formal\\tla\\UiSubmit_lateclear.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    },
+    {
+      "path": "formal\\tla\\DraftLifecycleIdentity_buggy.cfg",
+      "kind": "formal",
+      "oldMatchesEvidence": true,
+      "byteEqual": false,
+      "lfEqual": true,
+      "oldCrLf": 0,
+      "newCrLf": 3
+    }
+  ]
+}

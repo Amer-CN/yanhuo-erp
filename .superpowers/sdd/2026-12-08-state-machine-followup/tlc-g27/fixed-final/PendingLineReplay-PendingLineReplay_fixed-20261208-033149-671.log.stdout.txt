@@ -1,0 +1,146 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 101 and seed 3166960979312053176 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 27528] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\state-machine-followup\formal\tla\PendingLineReplay.tla
+Parsing file E:\Temp\Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module PendingLineReplay
+Starting... (2026-12-08 03:31:50)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 03:31:51.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.5E-18
+The coverage statistics at 2026-12-08 03:31:51
+<Init line 14, col 1 to line 14, col 4 of module PendingLineReplay>: 1:1
+  line 14, col 9 to line 27, col 30 of module PendingLineReplay: 1
+<ImportLegacy line 30, col 1 to line 30, col 12 of module PendingLineReplay>: 1:1
+  line 30, col 20 to line 30, col 36 of module PendingLineReplay: 15
+  |line 30, col 20 to line 30, col 24 of module PendingLineReplay: 14
+  line 31, col 20 to line 31, col 38 of module PendingLineReplay: 1
+  line 32, col 20 to line 32, col 39 of module PendingLineReplay: 1
+  line 33, col 20 to line 33, col 36 of module PendingLineReplay: 1
+  line 34, col 20 to line 34, col 41 of module PendingLineReplay: 1
+  line 35, col 20 to line 35, col 39 of module PendingLineReplay: 1
+  line 36, col 20 to line 36, col 35 of module PendingLineReplay: 1
+  line 37, col 20 to line 37, col 38 of module PendingLineReplay: 1
+  line 38, col 20 to line 39, col 70 of module PendingLineReplay: 1
+<AckImport line 41, col 1 to line 41, col 9 of module PendingLineReplay>: 1:1
+  line 41, col 17 to line 41, col 34 of module PendingLineReplay: 15
+  |line 41, col 17 to line 41, col 21 of module PendingLineReplay: 14
+  line 42, col 16 to line 42, col 31 of module PendingLineReplay: 1
+  line 43, col 16 to line 43, col 36 of module PendingLineReplay: 1
+  line 44, col 16 to line 44, col 37 of module PendingLineReplay: 1
+  line 45, col 16 to line 47, col 53 of module PendingLineReplay: 1
+<VoidDuringGet line 51, col 1 to line 51, col 13 of module PendingLineReplay>: 1:1
+  line 51, col 21 to line 51, col 35 of module PendingLineReplay: 15
+  |line 51, col 21 to line 51, col 25 of module PendingLineReplay: 14
+  line 52, col 21 to line 52, col 40 of module PendingLineReplay: 1
+  line 53, col 21 to line 53, col 40 of module PendingLineReplay: 1
+  line 54, col 21 to line 54, col 45 of module PendingLineReplay: 1
+  line 55, col 21 to line 55, col 37 of module PendingLineReplay: 1
+  line 56, col 21 to line 56, col 45 of module PendingLineReplay: 1
+  line 57, col 21 to line 57, col 36 of module PendingLineReplay: 1
+  line 58, col 21 to line 58, col 38 of module PendingLineReplay: 1
+  line 59, col 21 to line 60, col 77 of module PendingLineReplay: 1
+<AckParent line 62, col 1 to line 62, col 9 of module PendingLineReplay>: 1:1
+  line 62, col 17 to line 62, col 33 of module PendingLineReplay: 15
+  |line 62, col 17 to line 62, col 21 of module PendingLineReplay: 14
+  line 63, col 17 to line 63, col 37 of module PendingLineReplay: 1
+  line 64, col 17 to line 64, col 32 of module PendingLineReplay: 1
+  line 65, col 17 to line 67, col 73 of module PendingLineReplay: 1
+<ReceiveNewerLive line 70, col 1 to line 70, col 16 of module PendingLineReplay>: 1:1
+  line 70, col 24 to line 70, col 38 of module PendingLineReplay: 15
+  |line 70, col 24 to line 70, col 28 of module PendingLineReplay: 14
+  line 71, col 24 to line 71, col 47 of module PendingLineReplay: 2
+  |line 71, col 24 to line 71, col 33 of module PendingLineReplay: 1
+  line 72, col 24 to line 72, col 38 of module PendingLineReplay: 2
+  |line 72, col 24 to line 72, col 34 of module PendingLineReplay: 1
+  line 73, col 24 to line 73, col 43 of module PendingLineReplay: 1
+  line 74, col 24 to line 74, col 39 of module PendingLineReplay: 1
+  line 75, col 24 to line 75, col 42 of module PendingLineReplay: 1
+  line 76, col 24 to line 76, col 38 of module PendingLineReplay: 1
+  line 77, col 24 to line 79, col 67 of module PendingLineReplay: 1
+<SelectLocalDifferentContent line 81, col 1 to line 81, col 27 of module PendingLineReplay>: 1:1
+  line 81, col 35 to line 81, col 48 of module PendingLineReplay: 15
+  |line 81, col 35 to line 81, col 39 of module PendingLineReplay: 14
+  line 82, col 35 to line 82, col 65 of module PendingLineReplay: 1
+  line 83, col 35 to line 83, col 53 of module PendingLineReplay: 1
+  line 84, col 35 to line 84, col 53 of module PendingLineReplay: 1
+  line 85, col 35 to line 85, col 53 of module PendingLineReplay: 1
+  line 86, col 35 to line 88, col 94 of module PendingLineReplay: 1
+<SelectLocalSameContent line 90, col 1 to line 90, col 22 of module PendingLineReplay>: 1:1
+  line 90, col 30 to line 90, col 43 of module PendingLineReplay: 15
+  |line 90, col 30 to line 90, col 34 of module PendingLineReplay: 14
+  line 91, col 31 to line 91, col 61 of module PendingLineReplay: 1
+  line 92, col 31 to line 92, col 49 of module PendingLineReplay: 1
+  line 93, col 31 to line 93, col 50 of module PendingLineReplay: 1
+  line 94, col 31 to line 94, col 49 of module PendingLineReplay: 1
+  line 95, col 31 to line 97, col 90 of module PendingLineReplay: 1
+<AdvancePendingToLive line 101, col 1 to line 101, col 20 of module PendingLineReplay>: 2:2
+  line 101, col 28 to line 101, col 45 of module PendingLineReplay: 16
+  |line 101, col 28 to line 101, col 32 of module PendingLineReplay: 14
+  line 102, col 28 to line 102, col 38 of module PendingLineReplay: 2
+  line 103, col 28 to line 103, col 51 of module PendingLineReplay: 4
+  |line 103, col 28 to line 103, col 37 of module PendingLineReplay: 2
+  line 104, col 28 to line 104, col 46 of module PendingLineReplay: 4
+  |line 104, col 28 to line 104, col 37 of module PendingLineReplay: 2
+  line 105, col 28 to line 105, col 53 of module PendingLineReplay: 2
+  line 106, col 28 to line 106, col 47 of module PendingLineReplay: 2
+  line 107, col 28 to line 107, col 54 of module PendingLineReplay: 2
+  line 108, col 28 to line 108, col 50 of module PendingLineReplay: 2
+  line 109, col 28 to line 111, col 84 of module PendingLineReplay: 2
+<DrainFixedLocalWinner line 113, col 1 to line 113, col 21 of module PendingLineReplay>: 2:2
+  line 113, col 29 to line 113, col 50 of module PendingLineReplay: 16
+  |line 113, col 29 to line 113, col 33 of module PendingLineReplay: 14
+  line 114, col 29 to line 114, col 39 of module PendingLineReplay: 2
+  line 115, col 29 to line 115, col 47 of module PendingLineReplay: 4
+  |line 115, col 29 to line 115, col 38 of module PendingLineReplay: 2
+  line 116, col 29 to line 116, col 37 of module PendingLineReplay: 2
+  line 117, col 29 to line 117, col 48 of module PendingLineReplay: 2
+  line 118, col 29 to line 118, col 77 of module PendingLineReplay: 2
+  line 119, col 29 to line 119, col 78 of module PendingLineReplay: 2
+  line 120, col 29 to line 122, col 79 of module PendingLineReplay: 2
+<PostCommitRepush line 140, col 1 to line 140, col 16 of module PendingLineReplay>: 1:1
+  line 140, col 24 to line 140, col 40 of module PendingLineReplay: 15
+  |line 140, col 24 to line 140, col 28 of module PendingLineReplay: 14
+  line 141, col 24 to line 141, col 34 of module PendingLineReplay: 1
+  line 142, col 24 to line 142, col 44 of module PendingLineReplay: 2
+  |line 142, col 24 to line 142, col 40 of module PendingLineReplay: 1
+  line 143, col 24 to line 143, col 45 of module PendingLineReplay: 1
+  line 144, col 24 to line 144, col 41 of module PendingLineReplay: 1
+  line 145, col 24 to line 147, col 90 of module PendingLineReplay: 1
+<PushLine line 149, col 1 to line 149, col 8 of module PendingLineReplay>: 1:1
+  line 149, col 16 to line 149, col 32 of module PendingLineReplay: 15
+  |line 149, col 16 to line 149, col 20 of module PendingLineReplay: 14
+  line 150, col 16 to line 150, col 36 of module PendingLineReplay: 2
+  |line 150, col 16 to line 150, col 32 of module PendingLineReplay: 1
+  line 151, col 16 to line 151, col 40 of module PendingLineReplay: 1
+  line 152, col 16 to line 152, col 70 of module PendingLineReplay: 1
+  line 153, col 16 to line 153, col 37 of module PendingLineReplay: 1
+  line 154, col 16 to line 154, col 30 of module PendingLineReplay: 1
+  line 155, col 16 to line 156, col 97 of module PendingLineReplay: 1
+<Done line 158, col 1 to line 158, col 4 of module PendingLineReplay>: 0:2
+  line 158, col 12 to line 158, col 25 of module PendingLineReplay: 16
+  |line 158, col 12 to line 158, col 16 of module PendingLineReplay: 14
+  line 158, col 30 to line 158, col 43 of module PendingLineReplay: 2
+<InvDomain line 169, col 1 to line 169, col 9 of module PendingLineReplay>
+  line 169, col 14 to line 175, col 69 of module PendingLineReplay: 14
+<InvLocalWinnerPreserved line 176, col 1 to line 176, col 23 of module PendingLineReplay>
+  line 176, col 28 to line 176, col 51 of module PendingLineReplay: 14
+  |line 176, col 28 to line 176, col 38 of module PendingLineReplay: 14
+  |line 176, col 43 to line 176, col 51 of module PendingLineReplay: 8
+<InvNoUnintendedTombstone line 177, col 1 to line 177, col 24 of module PendingLineReplay>
+  line 177, col 29 to line 177, col 73 of module PendingLineReplay: 14
+  |line 177, col 29 to line 177, col 57 of module PendingLineReplay: 14
+  ||line 177, col 29 to line 177, col 42 of module PendingLineReplay: 14
+  ||line 177, col 47 to line 177, col 57 of module PendingLineReplay: 2
+  |line 177, col 62 to line 177, col 73 of module PendingLineReplay: 2
+End of statistics.
+16 states generated, 14 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 11.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).
+Finished in 01s at (2026-12-08 03:31:51)
+

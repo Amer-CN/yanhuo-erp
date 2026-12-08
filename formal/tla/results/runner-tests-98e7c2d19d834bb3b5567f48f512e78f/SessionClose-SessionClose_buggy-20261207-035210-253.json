@@ -1,0 +1,17 @@
+{
+  "model": "SessionClose",
+  "config": "SessionClose_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\fake-tlc.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: test)",
+  "rawExitCode": 1,
+  "status": "runtime-error",
+  "timedOut": false,
+  "expectedViolation": "InvSummaryCoversOrders",
+  "matchedViolation": "InvSummaryCoversOrders",
+  "statesGenerated": 2,
+  "distinctStates": 2,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\SessionClose-SessionClose_buggy-20261207-035210-253.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\SessionClose-SessionClose_buggy-20261207-035210-253.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\SessionClose-SessionClose_buggy-20261207-035210-253.log.stderr.txt"
+}

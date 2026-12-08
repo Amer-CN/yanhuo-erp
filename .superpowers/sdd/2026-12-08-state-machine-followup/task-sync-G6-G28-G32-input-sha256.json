@@ -1,0 +1,43 @@
+{
+  "head": "9e1b5b22b1878cdbe1f592945880ab023b7ae20a",
+  "baseline": "a2a38c4",
+  "generatedAt": "2026-12-08T04:47:56.6545227+08:00",
+  "inputs": [
+    {
+      "path": "src/db/sync.ts",
+      "sha256": "B4F80403366CBEC649AFA3ADDAB42C851E656155FCD7D97EAAC8A64687DF6FD8"
+    },
+    {
+      "path": "src/db/syncControl.ts",
+      "sha256": "E0B5E350A05996D25F9582F970CA4B9FE375125618682BD06D966F004C1C40DC"
+    },
+    {
+      "path": "src/db/syncReconnect.ts",
+      "sha256": "53DD111625DE499D7198AD1A5AA4ECC0C8D4D40D1ED27BCB02108E046EF61C41"
+    },
+    {
+      "path": "src/db/dataRecovery.ts",
+      "sha256": "036318C72331991B3A1D2463A7FB72C67CC6DCDFC0FA344A8EEE9710149B0B37"
+    },
+    {
+      "path": "src/db/syncResolve.ts",
+      "sha256": "2F8714AF38F506A1B75D5C518D5259A3008BD36D15E65038573C0B65D52F8971"
+    },
+    {
+      "path": "src/ui/useSync.ts",
+      "sha256": "8E2670D2B7A67C4BC868D02D6C4A33DCEC62E10295D70AA9F1F04282A224E8AA"
+    },
+    {
+      "path": "src/ui/pages/SettingsPage.tsx",
+      "sha256": "15A2D959253DECC8638B0C24A0EDB95D4F974E3928B8F074BEC1864A941C6E12"
+    },
+    {
+      "path": "tests/sync-diagnostics-audit.test.ts",
+      "sha256": "7E1E2411BEE5553988C786890531737E2B14F8172D2E5EAB6E3A1BFA54B142D9"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G28-native.py",
+      "sha256": "7CEC922CF02BB0B5B5A79327AB34C4A9411BDEF521AD3FA115680504016F2B09"
+    }
+  ]
+}

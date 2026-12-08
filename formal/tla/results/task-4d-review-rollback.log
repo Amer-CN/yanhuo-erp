@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ✓ tests/sync-reconnect.test.ts (24 tests | 22 skipped) 121ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 22 skipped (24)
+   Start at  19:12:03
+   Duration  1.65s (transform 347ms, setup 480ms, collect 63ms, tests 121ms, environment 0ms, prepare 182ms)
+

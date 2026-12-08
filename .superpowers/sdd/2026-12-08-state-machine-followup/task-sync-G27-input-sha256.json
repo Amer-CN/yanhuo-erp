@@ -1,0 +1,46 @@
+[
+  {
+    "path": "src/db/sync.ts",
+    "sha256": "B4F80403366CBEC649AFA3ADDAB42C851E656155FCD7D97EAAC8A64687DF6FD8"
+  },
+  {
+    "path": "tests/sync-legacy-parent-tombstone.test.ts",
+    "sha256": "C5229E6F986B10B472493F206AC9768D8A19249F9E1492FC2C5BB88F578CFA74"
+  },
+  {
+    "path": "tests/sync-missing-upsert.test.ts",
+    "sha256": "5DFBAC7EFA68C97F37E6A605AD930FD2279E6614FED28BFB3E3224E1F0F98736"
+  },
+  {
+    "path": "formal/tla/PendingLineReplay.tla",
+    "sha256": "D19A81A12E3C6F33E5A3CF9D22F71056A43CB568860D37E29DBF81C81EFD20BD"
+  },
+  {
+    "path": "formal/tla/PendingLineReplay_fixed.cfg",
+    "sha256": "E2F6694199DDA22E92A2E9799AEB782115198DCA46EF5643E7486ED977B6C685"
+  },
+  {
+    "path": "formal/tla/PendingLineReplay_buggy.cfg",
+    "sha256": "122F30C59688FF20114A1CA5871FF5DA21E3A97BFBDBB0E83CF6372C54447A04"
+  },
+  {
+    "path": "formal/tla/ParentLine.tla",
+    "sha256": "FC6561BB8E9722B108DDFFFD3979B419E16778E6671DE63FD1E397C5057C3CBE"
+  },
+  {
+    "path": "formal/tla/ParentLine_fixed.cfg",
+    "sha256": "968EFDE2CF12F1C5BD1164D18A9C43095231697BDF4CCB4FF4841BDF173656F9"
+  },
+  {
+    "path": "formal/tla/run.ps1",
+    "sha256": "21F1BFC780ED48F4EC09A831E40CAA6BB23E127A92085D660AFF407E89C79257"
+  },
+  {
+    "path": "formal/tla/run-matrix.ps1",
+    "sha256": "3206FEDB10121B0F966ECDB14CC0B100113EE9E2ACF3FEE991208BD367FC2174"
+  },
+  {
+    "path": "formal/tla/matrix.json",
+    "sha256": "96519A3C195BE5C950CFBD283CA532931C26A4AB508E98072AC4FBFCE9AA258C"
+  }
+]

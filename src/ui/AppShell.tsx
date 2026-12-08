@@ -484,8 +484,9 @@ export function ToastHost({ api, hidden }: { api: ToastApi; hidden: boolean }) {
       onAction={
         api.toast.action
           ? () => {
-              api.toast?.action?.onClick();
+              const action = api.toast?.action;
               api.clearToast();
+              action?.onClick();
             }
           : undefined
       }

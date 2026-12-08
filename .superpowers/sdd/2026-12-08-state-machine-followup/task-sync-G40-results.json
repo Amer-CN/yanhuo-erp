@@ -1,0 +1,262 @@
+[
+  {
+    "id": "push-named-record_updated_at",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674463952"
+  },
+  {
+    "id": "push-named-schema_version",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674464071"
+  },
+  {
+    "id": "push-two-optional-columns",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,400,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674464162"
+  },
+  {
+    "id": "push-unknown-device_id-persistent-two-runs",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,400,400",
+    "pullStatuses": "",
+    "pending": 1,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+    "lastSync": null
+  },
+  {
+    "id": "push-unknown-clear_epoch-persistent-two-runs",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,400,400",
+    "pullStatuses": "",
+    "pending": 1,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'clear_epoch' column of 'yh_records' in the schema cache\"}",
+    "lastSync": null
+  },
+  {
+    "id": "push-unnamed-pgrst204-persistent",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,400",
+    "pullStatuses": "",
+    "pending": 1,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Column lookup failed\"}",
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-push-transient-unknown-then-201",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,201,201",
+    "pullStatuses": "200,200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674464588"
+  },
+  {
+    "id": "synthetic-only-push-truncated-column-name",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,400",
+    "pullStatuses": "",
+    "pending": 1,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "lastSync": null
+  },
+  {
+    "id": "push-unrelated-parse-400-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"PGRST100\",\"message\":\"Could not parse record_updated_at filter\"}",
+    "lastSync": "1796674464678"
+  },
+  {
+    "id": "push-unrelated-permission-403-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "403,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}",
+    "lastSync": "1796674464728"
+  },
+  {
+    "id": "push-unrelated-server-500-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "500,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": "Supabase 500: {\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}",
+    "lastSync": "1796674464807"
+  },
+  {
+    "id": "push-unrelated-postgres-42703-push-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "400,201",
+    "pullStatuses": "200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"42703\",\"message\":\"column record_updated_at does not exist\"}",
+    "lastSync": "1796674464850"
+  },
+  {
+    "id": "push-network-then-fallback-permission-failure",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "TypeError: Failed to fetch,400,403",
+    "pullStatuses": "",
+    "pending": 1,
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied after compatibility retry\"}",
+    "lastSync": null
+  },
+  {
+    "id": "pull-PGRST204-then-shared-push-flag",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "201",
+    "pullStatuses": "400,200,200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674464913"
+  },
+  {
+    "id": "pull-42703-then-shared-push-flag",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "201",
+    "pullStatuses": "400,200,200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674464942"
+  },
+  {
+    "id": "pull-unrelated-unknown-device-column-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400,200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'device_id' column of 'yh_records' in the schema cache\"}",
+    "lastSync": "1796674464968"
+  },
+  {
+    "id": "pull-unrelated-unknown-schema-column-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400,200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"message\":\"Could not find the 'schema_version' column of 'yh_records' in the schema cache\"}",
+    "lastSync": "1796674465016"
+  },
+  {
+    "id": "pull-unrelated-unknown-postgres-column-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400,200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"42703\",\"message\":\"column device_id does not exist\"}",
+    "lastSync": "1796674465038"
+  },
+  {
+    "id": "pull-unrelated-permission-mentions-record-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "403,200",
+    "pending": 0,
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied for record_updated_at\"}",
+    "lastSync": "1796674465051"
+  },
+  {
+    "id": "pull-unrelated-parse-mentions-record-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400,200",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"PGRST100\",\"message\":\"invalid record_updated_at filter\"}",
+    "lastSync": "1796674465115"
+  },
+  {
+    "id": "pull-unrelated-server-mentions-record-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "500,200",
+    "pending": 0,
+    "observedError": "Supabase 500: {\"code\":\"XX000\",\"message\":\"record_updated_at service unavailable\"}",
+    "lastSync": "1796674465143"
+  },
+  {
+    "id": "pull-network-then-retry",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "TypeError: Failed to fetch,200",
+    "pending": 0,
+    "observedError": "Failed to fetch",
+    "lastSync": "1796674465161"
+  },
+  {
+    "id": "pull-fallback-final-permission-error",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400,403",
+    "pending": 0,
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"permission denied after pull compatibility retry\"}",
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-pull-transient-contrary-then-200",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "403,200,200",
+    "pending": 0,
+    "observedError": null,
+    "lastSync": "1796674465291"
+  },
+  {
+    "id": "synthetic-only-pull-truncated-column-name",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "400",
+    "pending": 0,
+    "observedError": "Supabase 400: {\"code\":\"PGRST204\",\"details\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "lastSync": null
+  },
+  {
+    "id": "synthetic-only-pull-contrary-wording-persistent",
+    "fake": true,
+    "disabled": "1",
+    "postStatuses": "",
+    "pullStatuses": "403,403,403",
+    "pending": 0,
+    "observedError": "Supabase 403: {\"code\":\"42501\",\"message\":\"Access to record_updated_at denied because role audit_reader does not exist\"}",
+    "lastSync": null
+  }
+]

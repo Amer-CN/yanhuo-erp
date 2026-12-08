@@ -1,0 +1,16 @@
+control-native-pending-before-escape-abort: PASS
+native-escape-before-save-abort-1: PASS
+native-escape-before-save-abort-2: PASS
+{
+  "summary": {
+    "cases": 3,
+    "passing_cases": 3,
+    "failing_cases": 0,
+    "checks": 18,
+    "failing_checks": 0,
+    "harness_errors": 0
+  },
+  "protected_evidence_unchanged": true,
+  "production_unchanged": true,
+  "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C5-review-close-before-save-green-raw.json"
+}

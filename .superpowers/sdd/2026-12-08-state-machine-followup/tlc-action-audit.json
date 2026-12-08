@@ -1,0 +1,15 @@
+{
+  "cases": 50,
+  "accepted": 50,
+  "caseTypes": {
+    "source-counterexample": 11,
+    "safety": 26,
+    "coverage-only": 3,
+    "model-mutant": 9,
+    "rejected-abstraction-mutant": 1
+  },
+  "requiredActions": 303,
+  "positiveActionCoverage": 303,
+  "missingOrZeroActions": [],
+  "badExpectedCounterexampleClassification": []
+}

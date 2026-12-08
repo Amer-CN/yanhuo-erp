@@ -1,0 +1,13 @@
+Validated 48 classified configs; every exhaustive case requires action coverage.
+PASS matrix complete-inventory (exit 0)
+Matrix must have schemaVersion 1 and at least one case.
+PASS matrix empty-inventory (exit 2)
+Duplicate matrix config: SessionClose_buggy.cfg
+PASS matrix duplicate-config (exit 2)
+Matrix/config set mismatch; unregistered=SessionClose_buggy.cfg; absent=
+PASS matrix missing-config (exit 2)
+Safety case has no invariant declaration: SessionClose_fixed_coverage.cfg
+PASS matrix coverage-is-not-safety (exit 2)
+Exhaustive case must name reachable actions, not an expected violation: SessionClose_fixed.cfg
+PASS matrix missing-required-actions (exit 2)
+6 matrix preflight self-tests passed; fixtures=F:\AIXM\烟花爆竹\.agents\worktrees\opening-stock-carryover\formal\tla\results\matrix-tests-2d21b60ba2f24d51a5ec344538509cbd

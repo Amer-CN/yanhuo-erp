@@ -16,7 +16,7 @@ import type {
   Setting
 } from './types';
 import { SETTING_KEYS, SESSIONS_MIGRATED_VALUE } from './types';
-import { activeOrderIds, batchOrderKey, fifoAllocate, sessionReport } from './calc';
+import { activeOrderIds, batchOrderKey, fifoAllocate, isBatchEffectiveAt, sessionReport } from './calc';
 import { groupOrdersBySession, pickOpenSession } from './sessionLogic';
 import { localDate, nowIso, uuid } from './util';
 import { enqueueInTx, syncWanted, type OutboxItem } from './outbox';
@@ -143,6 +143,25 @@ export interface ProductInput {
   sortOrder?: number;
 }
 
+// Reject poison inputs before normalization: finite negative values still use the existing clamp.
+function normalizedNumber(value: number, normalize: (value: number) => number, code: RecordErrorCode): number {
+  if (!Number.isFinite(value)) throw new RecordError(code, '数值要填个有限数字');
+  return safeInteger(normalize(value), code);
+}
+
+function safeInteger(value: number, code: RecordErrorCode = 'INVALID_AMOUNT'): number {
+  if (!Number.isSafeInteger(value)) throw new RecordError(code, '数值超出安全计算范围，请核对后重试');
+  return value;
+}
+
+function sortPosition(value: number): number {
+  // Sorting positions are not money/counts: fractional positions remain valid.
+  if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+    throw new RecordError('INVALID_QTY', '排序数值超出安全范围');
+  }
+  return value;
+}
+
 export async function createProduct(input: ProductInput): Promise<Product> {
   const generation = await captureWriteGeneration();
   const t = nowIso();
@@ -151,11 +170,11 @@ export async function createProduct(input: ProductInput): Promise<Product> {
     name: input.name.trim(),
     category: input.category,
     unitBase: input.unitBase.trim() || '个',
-    boxQty: Math.max(0, Math.floor(input.boxQty)),
-    priceList: Math.max(0, Math.round(input.priceList)),
+    boxQty: normalizedNumber(input.boxQty, (n) => Math.max(0, Math.floor(n)), 'INVALID_QTY'),
+    priceList: normalizedNumber(input.priceList, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT'),
     negotiable: input.negotiable,
     archived: false,
-    sortOrder: input.sortOrder ?? Date.now(),
+    sortOrder: sortPosition(input.sortOrder ?? Date.now()),
     createdAt: t,
     updatedAt: t
   };
@@ -186,8 +205,9 @@ export async function updateProduct(id: string, patch: Partial<ProductInput> & {
   if (touched) next.sample = false;
   if (patch.name !== undefined) next.name = patch.name.trim();
   if (patch.unitBase !== undefined) next.unitBase = patch.unitBase.trim() || '个';
-  if (patch.boxQty !== undefined) next.boxQty = Math.max(0, Math.floor(patch.boxQty));
-  if (patch.priceList !== undefined) next.priceList = Math.max(0, Math.round(patch.priceList));
+  if (patch.boxQty !== undefined) next.boxQty = normalizedNumber(patch.boxQty, (n) => Math.max(0, Math.floor(n)), 'INVALID_QTY');
+  if (patch.priceList !== undefined) next.priceList = normalizedNumber(patch.priceList, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT');
+  if (patch.sortOrder !== undefined) next.sortOrder = sortPosition(patch.sortOrder);
   await writeWithOutbox(
     [db.products],
     async () => {
@@ -248,13 +268,18 @@ function isFifoLast(siblings: Batch[], batch: Batch): boolean {
   return siblings.every((b) => b.id === batch.id || batchOrderKey(b) < key);
 }
 
-export async function createBatch(input: BatchInput, deviceId: string): Promise<Batch> {
-  const generation = await captureWriteGeneration();
+async function writeBatch(
+  input: BatchInput,
+  deviceId: string,
+  origin: NonNullable<Batch['origin']>,
+  expectedGeneration?: number
+): Promise<Batch> {
+  const generation = expectedGeneration ?? await captureWriteGeneration();
   // 与明细侧 buildLines 的 INVALID_QTY 对称的兜底校验。
   // 进货页本身已有 qtyBase <= 0 的前置校验，这里防的是「同步 / 合并 / 脚本」这条旁路：
   // NaN 或负数批次会污染 inventoryMap 的库存累加、fifoAllocate 的兜底均价与已结账快照成本。
-  const qty = Math.floor(input.qtyBase);
-  if (!Number.isFinite(qty) || qty <= 0) {
+  const qty = origin === 'opening' ? input.qtyBase : Math.floor(input.qtyBase);
+  if (!Number.isSafeInteger(qty) || qty <= 0) {
     throw new RecordError('INVALID_QTY', '数量要大于 0');
   }
   // 进价不合法（NaN / 无穷 / 负数）同样会污染成本；RecordErrorCode 是既有白名单枚举，
@@ -263,11 +288,13 @@ export async function createBatch(input: BatchInput, deviceId: string): Promise<
     throw new RecordError('INVALID_AMOUNT', '进价要填个数字，且不能是负数');
   }
   // 合法值才取整（保留原来 Math.max(0, …) 的取值口径）
-  const unitCostFen = Math.max(0, Math.round(input.unitCostFen));
+  const unitCostFen = safeInteger(Math.max(0, Math.round(input.unitCostFen)));
+  safeInteger(qty * unitCostFen);
   const createdAt = nowIso();
   const b: Batch = {
     id: uuid(),
     productId: input.productId,
+    origin,
     batchNo: input.batchNo?.trim() || undefined,
     produceDate: input.produceDate || undefined,
     expiryDate: input.expiryDate || undefined,
@@ -287,6 +314,32 @@ export async function createBatch(input: BatchInput, deviceId: string): Promise<
     [{ kind: 'batch', recordId: b.id }],
     generation
   );
+  return b;
+}
+
+/** 结转库存由仓库固定为零成本，以创建时间作为生效时点。 */
+export async function createOpeningStock(
+  input: { productId: string; qtyBase: number },
+  deviceId: string
+): Promise<Batch> {
+  const generation = await captureWriteGeneration();
+  // 只接收商品与数量，忽略运行时额外传入的成本、日期与来源。
+  const b = await writeBatch(
+    { productId: input.productId, qtyBase: input.qtyBase, unitCostFen: 0 },
+    deviceId,
+    'opening',
+    generation
+  );
+  // 结转库存是后补的历史批次：只重算含有「生效后销售」的已结账场次，
+  // 开账前的快照必须逐字节保留（summary / updatedAt / 发件箱都不动）。
+  // 与进货一样放进 best-effort：批次已落库入队，不能因为补偿重算失败把「已结转」报成失败。
+  await refreshClosedSummariesAfterOpeningStock([b], [], generation);
+  return b;
+}
+
+export async function createBatch(input: BatchInput, deviceId: string): Promise<Batch> {
+  const generation = await captureWriteGeneration();
+  const b = await writeBatch(input, deviceId, 'purchase', generation);
   // 新批次可能改写历史成本：① 插进 FIFO 队列中间（补录一张旧送货单）会顶替后面明细的成本；
   // ② 该商品本来就超卖时，兜底均价被重新加权。判断 + 重算都放在 best-effort 里：
   // 进货已经落库入队，不能因为补偿重算失败把「已进货」报成失败（用户会重录一条）。
@@ -308,21 +361,22 @@ const BATCH_IN_USE_MSG =
 /** 删除进货批次；已经被 FIFO 扣过的批次不允许删（会不可逆改写历史成本） */
 export async function deleteBatch(id: string): Promise<void> {
   const generation = await captureWriteGeneration();
-  const batch = await db.batches.get(id);
-  // 批次不存在时保持原行为（直接删 + 入队 delete），不新增错误分支
-  if (batch) {
-    // 判定「这批货是否被扣过」只重放该商品的批次与明细：
+  let batch: Batch | undefined;
+  // Read and guard against the ledger snapshot inside the same transaction as delete.
+  await writeWithOutbox(
+    [db.batches, db.orders, db.lines],
+    async () => {
+      batch = await db.batches.get(id);
+      if (!batch) {
+        await db.batches.delete(id);
+        return;
+      }
+      // 判定「这批货是否被扣过」只重放该商品的批次与明细：
     // fifoAllocate 内部按 productId 独立排队（byProduct / queueIdx / 兜底均价都按商品分组），
     // 所以单商品口径的 batchRemaining 与三张全表重放等价，代价从 O(全库明细) 降到 O(该商品明细)。
-    const local = await loadProductLedger(batch.productId);
-    const { batchRemaining } = fifoAllocate(local.batches, local.orders, local.lines);
-    if ((batchRemaining.get(id) ?? 0) < batch.qtyBase) {
-      throw new RecordError('BATCH_IN_USE', BATCH_IN_USE_MSG);
-    }
-  }
-  await writeWithOutbox(
-    [db.batches],
-    async () => {
+      const local = await loadProductLedger(batch.productId);
+      const { batchRemaining } = fifoAllocate(local.batches, local.orders, local.lines);
+      if ((batchRemaining.get(id) ?? 0) < batch.qtyBase) throw new RecordError('BATCH_IN_USE', BATCH_IN_USE_MSG);
       await db.batches.delete(id);
     },
     [{ kind: 'batch', recordId: id, op: 'delete' }],
@@ -330,9 +384,10 @@ export async function deleteBatch(id: string): Promise<void> {
   );
   // 兜底均价按该商品全部批次加权，删批次理论上会改变超卖明细成本；
   // 正常情形（remaining === qtyBase）下该商品不可能有超卖明细，这里只是低成本兜底校验。
-  if (batch) {
-    await bestEffortSnapshot(`删除进货后重算场次快照（商品 ${batch.productId}）`, () =>
-      refreshClosedSummariesAfterBatchChange(batch.productId, false, -batch.qtyBase, generation)
+  const deletedBatch = batch;
+  if (deletedBatch) {
+    await bestEffortSnapshot(`删除进货后重算场次快照（商品 ${deletedBatch.productId}）`, () =>
+      refreshClosedSummariesAfterBatchChange(deletedBatch.productId, false, -deletedBatch.qtyBase, generation)
     );
   }
 }
@@ -376,28 +431,27 @@ export async function getOpenSession(deviceId: string): Promise<Session | undefi
 /** 取本机 open 场次；没有就开一场（第一笔记账时调用） */
 export async function ensureOpenSession(deviceId: string, operator: string, expectedGeneration?: number): Promise<Session> {
   const generation = expectedGeneration ?? await captureWriteGeneration();
-  const existing = await getOpenSession(deviceId);
-  if (existing) return existing;
-
-  const now = nowIso();
-  const session: Session = {
-    id: uuid(),
-    deviceId,
-    startedAt: now,
-    status: 'open',
-    openedBy: operator,
-    patchedCount: 0,
-    updatedAt: now
-  };
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.put(session);
-    },
-    [{ kind: 'session', recordId: session.id }],
-    generation
-  );
-  return session;
+  let result!: Session;
+  let created = false;
+  await db.transaction('rw', [db.sessions, db.outbox, db.syncMeta], async () => {
+    await assertWriteGeneration(generation);
+    const rows = await db.sessions.where('status').equals('open').toArray();
+    const existing = pickOpenSession(rows, deviceId);
+    if (existing) {
+      result = existing;
+      return;
+    }
+    const now = nowIso();
+    result = {
+      id: uuid(), deviceId, startedAt: now, status: 'open', openedBy: operator,
+      patchedCount: 0, updatedAt: now
+    };
+    await db.sessions.put(result);
+    await enqueueInTx([{ kind: 'session', recordId: result.id }]);
+    created = true;
+  });
+  if (created) syncWanted();
+  return result;
 }
 
 export async function getSession(id: string): Promise<Session | undefined> {
@@ -452,7 +506,22 @@ function summarize(
   lines: SaleLine[],
   batches: Batch[]
 ): SessionSummary {
-  return sessionReport(sessionId, orders, lines, fifoAllocate(batches, orders, lines));
+  return safeSummary(sessionReport(sessionId, orders, lines, fifoAllocate(batches, orders, lines)));
+}
+
+// Validate only at persistence boundaries; render-time calculations retain their existing behavior.
+function safeSummary<T extends SessionSummary>(summary: T): T {
+  for (const value of Object.values(summary)) safeInteger(value);
+  return summary;
+}
+
+function orderTotal(lines: SaleLine[]): number {
+  return lines.reduce((total, line) => safeInteger(total + line.amountFen), 0);
+}
+
+function patchCount(session: Session, delta: number): number {
+  const current = safeInteger(session.patchedCount ?? 0, 'INVALID_QTY');
+  return safeInteger(Math.max(0, current + delta), 'INVALID_QTY');
 }
 
 /* ------------------------------------------------------------------ 单据 */
@@ -461,7 +530,7 @@ export interface RecordLineInput {
   productId: string;
   qtyBase: number;
   unit: 'box' | 'base';
-  qty: number;
+  qty?: number;
   listUnitPriceFen: number;
   /** 展示用；以 amountFen 为准，repo 内会重算 */
   unitPriceFen: number;
@@ -483,29 +552,34 @@ function buildLines(orderId: string, input: RecordLineInput[], updatedAt: string
   if (input.length === 0) throw new RecordError('EMPTY_LINES', '先加一个商品');
   return input.map((l) => {
     const qtyBase = Math.round(l.qtyBase);
-    if (!Number.isFinite(qtyBase) || qtyBase <= 0) {
+    if (!Number.isSafeInteger(qtyBase) || qtyBase <= 0) {
       throw new RecordError('INVALID_QTY', '数量要大于 0');
     }
     if (!Number.isFinite(l.amountFen) || l.amountFen < 0) {
       throw new RecordError('INVALID_AMOUNT', '成交金额填个数字');
     }
+    const roundedAmount = safeInteger(Math.round(l.amountFen));
+    const listUnitPriceFen = normalizedNumber(l.listUnitPriceFen, (n) => Math.max(0, Math.round(n)), 'INVALID_AMOUNT');
+    // Only absence falls back. Present nonfinite/unsafe values must not be hidden by the fallback.
+    const displayQty = l.qty === undefined ? qtyBase : normalizedNumber(l.qty, Math.round, 'INVALID_QTY');
+    const qty = l.qty === undefined || l.qty <= 0 ? qtyBase : displayQty;
     const gift = Boolean(l.gift);
     if (!gift && Math.round(l.amountFen) === 0) {
       throw new RecordError('ZERO_AMOUNT_NOT_GIFT', '0 元，是赠品吗？');
     }
-    const amountFen = gift ? 0 : Math.round(l.amountFen);
-    const listAmount = Math.max(0, Math.round(l.listUnitPriceFen)) * qtyBase;
+    const amountFen = gift ? 0 : roundedAmount;
+    const listAmount = safeInteger(listUnitPriceFen * qtyBase);
     return {
       id: uuid(),
       orderId,
       productId: l.productId,
       qtyBase,
       unit: l.unit,
-      qty: Number.isFinite(l.qty) && l.qty > 0 ? Math.round(l.qty) : qtyBase,
-      listUnitPriceFen: Math.max(0, Math.round(l.listUnitPriceFen)),
-      unitPriceFen: gift ? 0 : Math.round(amountFen / qtyBase),
+      qty,
+      listUnitPriceFen,
+      unitPriceFen: gift ? 0 : safeInteger(Math.round(amountFen / qtyBase)),
       amountFen,
-      discountFen: gift ? 0 : Math.max(0, listAmount - amountFen),
+      discountFen: gift ? 0 : safeInteger(Math.max(0, listAmount - amountFen)),
       updatedAt,
       ...(gift ? { gift: true as const } : {})
     };
@@ -531,7 +605,7 @@ function buildOrder(args: BuildOrderArgs): SalesOrder {
     operator: args.operator,
     createdAt: args.createdAt,
     payMethod: args.payMethod,
-    totalFen: args.lines.reduce((s, l) => s + l.amountFen, 0),
+    totalFen: orderTotal(args.lines),
     sessionId: args.sessionId,
     note: args.note?.trim() || undefined,
     updatedAt: args.createdAt,
@@ -542,6 +616,10 @@ function buildOrder(args: BuildOrderArgs): SalesOrder {
 /** 保存一单：事务内写 order + lines；自动挂到本机 open 场次 */
 export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
   const generation = await captureWriteGeneration();
+  const orderId = uuid();
+  const at = nowIso();
+  const lines = buildLines(orderId, input.lines, at);
+  orderTotal(lines); // Pure validation must precede ensureOpenSession's independent write.
   const session = input.sessionId
     ? await getSession(input.sessionId)
     : await ensureOpenSession(input.deviceId, input.operator, generation);
@@ -550,9 +628,6 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
     throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
   }
 
-  const orderId = uuid();
-  const at = nowIso();
-  const lines = buildLines(orderId, input.lines, at);
   const order = buildOrder({
     orderId,
     deviceId: input.deviceId,
@@ -565,8 +640,11 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
   });
 
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const current = await db.sessions.get(session.id);
+      if (!current) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+      if (current.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
     },
@@ -576,140 +654,129 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
     ],
     generation
   );
+  await refreshClosedSummariesAfterOrderChange(lines, undefined, generation);
   return order;
 }
 
 /** 编辑进行中的单（仅本场 open）。明细整组替换。 */
 export async function updateRecord(id: string, input: RecordInput): Promise<SalesOrder> {
   const generation = await captureWriteGeneration();
-  const old = await db.orders.get(id);
-  if (!old) throw new RecordError('SESSION_NOT_FOUND', '这单找不到了，刷新看看');
-  const session = old.sessionId ? await db.sessions.get(old.sessionId) : undefined;
-  if (!session || session.status !== 'open') {
-    throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
-  }
-
-  const oldLines = await db.lines.where('orderId').equals(id).toArray();
+  let updated!: SalesOrder;
+  let oldLines: SaleLine[] = [];
+  const items: OutboxItem[] = [];
   const at = nowIso();
   const lines = buildLines(id, input.lines, at);
-  const totalFen = lines.reduce((s, l) => s + l.amountFen, 0);
-  const order: SalesOrder = {
-    ...old,
-    operator: input.operator || old.operator,
-    payMethod: input.payMethod,
-    totalFen,
-    note: input.note?.trim() || undefined,
-    updatedAt: at,
-    lineIds: lines.map((line) => line.id)
-  };
-
+  const totalFen = orderTotal(lines);
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const old = await db.orders.get(id);
+      if (!old) throw new RecordError('SESSION_NOT_FOUND', '这单找不到了，刷新看看');
+      const session = old.sessionId ? await db.sessions.get(old.sessionId) : undefined;
+      if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
+      oldLines = await db.lines.where('orderId').equals(id).toArray();
+      items.push(
+        { kind: 'order', recordId: id },
+        ...oldLines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
+      );
+      updated = { ...old, operator: input.operator || old.operator, payMethod: input.payMethod,
+        totalFen, note: input.note?.trim() || undefined, updatedAt: at, lineIds: lines.map((line) => line.id) };
       await db.lines.where('orderId').equals(id).delete();
-      await db.orders.put(order);
+      await db.orders.put(updated);
       await db.lines.bulkPut(lines);
     },
-    [
-      { kind: 'order', recordId: id },
-      ...oldLines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
-    ],
+    items,
     generation
   );
-  return order;
+  await refreshClosedSummariesAfterOrderChange([...oldLines, ...lines], undefined, generation);
+  return updated;
 }
 
 /** 删除进行中的单（仅本场 open）。已结账场次只能补记/作废。 */
 export async function deleteRecord(id: string, expectedGeneration?: number): Promise<void> {
   const generation = expectedGeneration ?? await captureWriteGeneration();
-  if (expectedGeneration !== undefined) await assertWriteGeneration(expectedGeneration);
-  const order = await db.orders.get(id);
-  if (!order) return;
-  const session = order.sessionId ? await db.sessions.get(order.sessionId) : undefined;
-  if (!session || session.status !== 'open') {
-    throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
-  }
-  const lines = await db.lines.where('orderId').equals(id).toArray();
+  let lines: SaleLine[] = [];
+  const items: OutboxItem[] = [];
   await writeWithOutbox(
-    [db.orders, db.lines],
+    [db.sessions, db.orders, db.lines],
     async () => {
+      const order = await db.orders.get(id);
+      if (!order) return;
+      const session = order.sessionId ? await db.sessions.get(order.sessionId) : undefined;
+      if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
+      lines = await db.lines.where('orderId').equals(id).toArray();
+      items.push(
+        { kind: 'order', recordId: id, op: 'delete' },
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const }))
+      );
       await db.lines.where('orderId').equals(id).delete();
       await db.orders.delete(id);
     },
-    [
-      { kind: 'order', recordId: id, op: 'delete' },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const }))
-    ],
+    items,
     generation
   );
+  await refreshClosedSummariesAfterOrderChange(lines, undefined, generation);
 }
 
 /** 撤销补记：删除已结账场次里的补记单，补记计数 −1，重算快照 */
 export async function undoPatchedRecord(id: string): Promise<void> {
   const generation = await captureWriteGeneration();
-  const order = await db.orders.get(id);
-  if (!order?.sessionId) return;
-  const session = await db.sessions.get(order.sessionId);
-  if (!session || session.status !== 'closed') {
-    await deleteRecord(id, generation);
-    return;
-  }
-  const lines = await db.lines.where('orderId').equals(id).toArray();
-  const ledger = await loadLedger();
-  const nextOrders = ledger.orders.filter((o) => o.id !== id);
-  const nextLines = ledger.lines.filter((l) => l.orderId !== id);
-  const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-  const nextSession: Session = {
-    ...session,
-    patchedCount: Math.max(0, session.patchedCount - 1),
-    summary,
-    updatedAt: nowIso()
-  };
+  let lines: SaleLine[] = [];
+  let sessionId: string | undefined;
+  const items: OutboxItem[] = [];
   await writeWithOutbox(
-    [db.sessions, db.orders, db.lines],
+    [db.sessions, db.orders, db.lines, db.batches],
     async () => {
+      const order = await db.orders.get(id);
+      if (!order?.sessionId) return;
+      const session = await db.sessions.get(order.sessionId);
+      // Keep the existing caller capability contract; no inferred patch identity guard.
+      if (!session || session.status !== 'closed') {
+        if (!session || session.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，不能删除');
+        lines = await db.lines.where('orderId').equals(id).toArray();
+        await db.lines.where('orderId').equals(id).delete();
+        await db.orders.delete(id);
+        items.push({ kind: 'order', recordId: id, op: 'delete' },
+          ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })));
+        return;
+      }
+      sessionId = session.id;
+      lines = await db.lines.where('orderId').equals(id).toArray();
+      const ledger = await loadLedger();
+      const summary = summarize(session.id, ledger.orders.filter((o) => o.id !== id),
+        ledger.lines.filter((l) => l.orderId !== id), ledger.batches);
       await db.lines.where('orderId').equals(id).delete();
       await db.orders.delete(id);
-      await db.sessions.put(nextSession);
+      await db.sessions.put({ ...session, patchedCount: patchCount(session, -1),
+        summary, updatedAt: nowIso() });
+      items.push({ kind: 'order', recordId: id, op: 'delete' },
+        ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
+        { kind: 'session', recordId: session.id });
     },
-    [
-      { kind: 'order', recordId: id, op: 'delete' },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id, op: 'delete' as const })),
-      { kind: 'session', recordId: session.id }
-    ],
+    items,
     generation
   );
+  await refreshClosedSummariesAfterOrderChange(lines, sessionId, generation);
 }
 
 /** 收摊结账：算快照 → 标记 closed；不删任何单 */
 export async function closeSession(sessionId: string, operator: string): Promise<Session> {
   const generation = await captureWriteGeneration();
-  const session = await db.sessions.get(sessionId);
-  if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
-  if (session.status === 'closed') {
-    throw new RecordError('ALREADY_CLOSED', '这一场已经结过账了');
-  }
-
-  const { orders, lines, batches } = await loadLedger();
-  const summary = summarize(sessionId, orders, lines, batches);
-
-  const next: Session = {
-    ...session,
-    status: 'closed',
-    closedAt: nowIso(),
-    closedBy: operator,
-    summary,
-    updatedAt: nowIso()
-  };
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.put(next);
-    },
-    [{ kind: 'session', recordId: sessionId }],
-    generation
-  );
+  let next!: Session;
+  await db.transaction('rw', [db.sessions, db.orders, db.lines, db.batches, db.outbox, db.syncMeta], async () => {
+    await assertWriteGeneration(generation);
+    const session = await db.sessions.get(sessionId);
+    if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+    if (session.status === 'closed') throw new RecordError('ALREADY_CLOSED', '这一场已经结过账了');
+    const { orders, lines, batches } = await loadLedger();
+    const summary = summarize(sessionId, orders, lines, batches);
+    const closedAt = nowIso();
+    next = { ...session, status: 'closed', closedAt, closedBy: operator, summary, updatedAt: closedAt };
+    await db.sessions.put(next);
+    await enqueueInTx([{ kind: 'session', recordId: sessionId }]);
+  });
+  syncWanted();
   return next;
 }
 
@@ -743,40 +810,25 @@ export async function reopenSession(sessionId: string): Promise<Session> {
 /** 补记到已结账场次：写单 + patchedCount +1 + 重算快照 */
 export async function addPatchedRecord(input: RecordInput & { sessionId: string }): Promise<SalesOrder> {
   const generation = await captureWriteGeneration();
-  const session = await db.sessions.get(input.sessionId);
-  if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
-  if (session.status !== 'closed') {
-    throw new RecordError('NOT_CLOSED', '这一场还在进行中，直接记一笔就行');
-  }
-
   const orderId = uuid();
   const createdAt = nowIso();
   const lines = buildLines(orderId, input.lines, createdAt);
   const order = buildOrder({
-    orderId,
-    deviceId: input.deviceId,
-    operator: input.operator,
-    createdAt,
-    payMethod: input.payMethod,
-    sessionId: session.id,
-    note: input.note,
-    lines
+    orderId, deviceId: input.deviceId, operator: input.operator, createdAt,
+    payMethod: input.payMethod, sessionId: input.sessionId, note: input.note, lines
   });
 
-  const ledger = await loadLedger();
-  const nextOrders = [...ledger.orders, order];
-  const nextLines = [...ledger.lines, ...lines];
-  const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
-  const nextSession: Session = {
-    ...session,
-    patchedCount: session.patchedCount + 1,
-    summary,
-    updatedAt: createdAt
-  };
-
   await writeWithOutbox(
-    [db.sessions, db.orders, db.lines],
+    [db.sessions, db.orders, db.lines, db.batches],
     async () => {
+      const session = await db.sessions.get(input.sessionId);
+      if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
+      if (session.status !== 'closed') throw new RecordError('NOT_CLOSED', '这一场还在进行中，直接记一笔就行');
+      const ledger = await loadLedger();
+      const nextOrders = [...ledger.orders, order];
+      const nextLines = [...ledger.lines, ...lines];
+      const summary = summarize(session.id, nextOrders, nextLines, ledger.batches);
+      const nextSession: Session = { ...session, patchedCount: patchCount(session, 1), summary, updatedAt: createdAt };
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
       await db.sessions.put(nextSession);
@@ -784,10 +836,11 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
     [
       { kind: 'order', recordId: order.id },
       ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id })),
-      { kind: 'session', recordId: session.id }
+      { kind: 'session', recordId: input.sessionId }
     ],
     generation
   );
+  await refreshClosedSummariesAfterOrderChange(lines, input.sessionId, generation);
   return order;
 }
 
@@ -822,27 +875,49 @@ async function writeClosedSummaries(sessionIds: string[], expectedGeneration?: n
   const generation = expectedGeneration ?? await captureWriteGeneration();
   const ids = [...new Set(sessionIds)];
   if (ids.length === 0) return 0;
-  const rows = await db.sessions.bulkGet(ids);
-  const targets = rows.filter((s): s is Session => s?.status === 'closed');
-  if (targets.length === 0) return 0;
+  let written = 0;
+  await assertWriteGeneration(generation);
+  // Re-read target status AND the entire FIFO source ledger in the committing transaction.
+  // Best-effort may omit a failed secondary repair, but must never resurrect a concurrently reopened session.
+  await db.transaction('rw', [db.sessions, db.orders, db.lines, db.batches, db.outbox, db.syncMeta], async () => {
+    await assertWriteGeneration(generation);
+    const [rows, { orders, lines, batches }] = await Promise.all([
+      db.sessions.bulkGet(ids), loadLedger()
+    ]);
+    const targets = rows.filter((s): s is Session => s?.status === 'closed');
+    if (targets.length === 0) return;
+    const fifo = fifoAllocate(batches, orders, lines);
+    // Re-compare within the same readwrite transaction; unchanged rows do not touch updatedAt/outbox.
+    const changed = targets.flatMap((session) => {
+      const summary = safeSummary(sessionReport(session.id, orders, lines, fifo));
+      return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
+    });
+    if (changed.length === 0) return;
+    const at = nowIso();
+    const next: Session[] = changed.map(({ session, summary }) => ({ ...session, summary, updatedAt: at }));
+    await db.sessions.bulkPut(next);
+    await enqueueInTx(next.map((s) => ({ kind: 'session' as const, recordId: s.id })));
+    written = next.length;
+  });
+  if (written > 0) syncWanted();
+  return written;
+}
 
-  const { orders, lines, batches } = await loadLedger();
-  const fifo = fifoAllocate(batches, orders, lines);
-  const at = nowIso();
-  const next: Session[] = targets.map((s) => ({
-    ...s,
-    summary: sessionReport(s.id, orders, lines, fifo),
-    updatedAt: at
-  }));
-  await writeWithOutbox(
-    [db.sessions],
-    async () => {
-      await db.sessions.bulkPut(next);
-    },
-    next.map((s) => ({ kind: 'session' as const, recordId: s.id })),
-    generation
-  );
-  return next.length;
+/** 订单变更可重排同商品的所有后续 FIFO；不能只刷新订单所属场次。
+ * 不使用场次日期截断（异设备时钟/补录可能交错），写回仍按完整汇总比较避免无效更新。
+ * 主订单与 outbox 已提交；派生快照沿用 best-effort，不改变业务成功语义。
+ */
+async function refreshClosedSummariesAfterOrderChange(lines: readonly SaleLine[], ownSessionId?: string, expectedGeneration?: number): Promise<void> {
+  await bestEffortSnapshot('订单变更后重算场次快照', async () => {
+    const generation = expectedGeneration ?? await captureWriteGeneration();
+    await assertWriteGeneration(generation);
+    const ids = new Set<string>(ownSessionId ? [ownSessionId] : []);
+    for (const productId of new Set(lines.map((line) => line.productId))) {
+      const ledger = await loadProductLedger(productId);
+      for (const order of ledger.orders) if (order.sessionId) ids.add(order.sessionId);
+    }
+    await writeClosedSummaries([...ids], generation);
+  });
 }
 
 /**
@@ -876,6 +951,11 @@ export async function refreshClosedSessionSummaryAfterRemoteUndo(sessionId?: str
  * 反过来说，队尾追加且变动前后都不超卖时，扣批序列与兜底均价都不参与成本，历史金额一个字不变，
  * 直接跳过可以让进货/删货不必每次重写快照（也避免 updatedAt 与发件箱抖动）。
  *
+ * 例外：商品存在 opening 批次时不能用上面的「进货量够卖」短路。opening 受生效时点限制，
+ * 开账前的销售扣不到它，但它仍按全量计入 `stockedAfter`，会让本该靠兜底均价的场次被误判成
+ * 已覆盖；而补录的普通尾采购不受时间门槛限制、仍能覆盖更早的销售，所以这类商品需要重放比较。
+ * 写回入口只持久化汇总内容真正改变的场次，无成本影响的尾采购不会改动场次或其发件箱。
+ *
  * 删批次时 fifoReordered 恒为 false：能删的批次一定没被扣过（remaining === qtyBase），
  * 正常数据下 ②③ 也不成立，所以这里几乎总是短路；保留校验是为了兜住脏数据
  * （例如 qtyBase ≤ 0 的批次会参与兜底均价加权）。
@@ -892,13 +972,19 @@ async function refreshClosedSummariesAfterBatchChange(
   const { batches, lines, orders } = await loadProductLedger(productId);
   const active = activeOrderIds(orders);
   if (!fifoReordered) {
-    const soldQty = lines
-      .filter((l) => active.has(l.orderId))
-      .reduce((s, l) => s + l.qtyBase, 0);
-    const stockedAfter = batches.reduce((s, b) => s + b.qtyBase, 0);
-    const stockedBefore = stockedAfter - stockedDeltaQty;
-    // 变动前后进货量都够卖：没有任何明细靠兜底均价，成本不受影响
-    if (soldQty <= stockedAfter && soldQty <= stockedBefore) return 0;
+    // opening 批次受生效时点限制，但按全量计入 `stockedAfter`：开账前的超卖场次
+    // 明明靠兜底均价估算，却会被「进货量够卖」误判成无需重算。而普通采购不受时间
+    // 门槛限制（补录的尾采购仍能覆盖更早的销售），所以存在 opening 时必须重放比较。
+    // 商品没有任何 opening 时维持原有短路；有 opening 时也只写内容改变的场次。
+    if (!batches.some((b) => b.origin === 'opening')) {
+      const soldQty = lines
+        .filter((l) => active.has(l.orderId))
+        .reduce((s, l) => s + l.qtyBase, 0);
+      const stockedAfter = batches.reduce((s, b) => s + b.qtyBase, 0);
+      const stockedBefore = stockedAfter - stockedDeltaQty;
+      // 变动前后进货量都够卖：没有任何明细靠兜底均价，成本不受影响
+      if (soldQty <= stockedAfter && soldQty <= stockedBefore) return 0;
+    }
   }
   const sessionIds = new Set<string>();
   for (const o of orders) {
@@ -908,7 +994,46 @@ async function refreshClosedSummariesAfterBatchChange(
 }
 
 /**
- * 快照重算的 best-effort 包装：此时主记录已经落库并入队，重算失败只影响报表数字的即时性，
+ * 结转库存变更后的快照重算入口：只重算至少含一笔「生效后销售」的已结账场次。
+ *
+ * opening 的零成本只对 `createdAt` 之后的销售可见（与 calc.fifoAllocate 同一门槛），
+ * 所以开账前的场次既不扣它、兜底均价也把它排除在外，summary 一个字都不会变；
+ * 重写它们只会制造无谓的 updatedAt 抖动与发件箱行。同步在入站事务提交后传入实际
+ * 变更的新旧 opening 值：删除、改时间、改商品都按两者并集筛选，再一次全量重放。
+ * opening ↔ purchase 的来源转换会改变早期销售的覆盖范围，需额外传入新旧商品，
+ * 对它们不设时间门槛；写回时仍只处理汇总内容真正变化的场次。
+ * 普通进货/删批次仍走原入口。
+ */
+export async function refreshClosedSummariesAfterOpeningStock(
+  batches: readonly Batch[],
+  allSessionProductIds: readonly string[] = [],
+  expectedGeneration?: number
+): Promise<void> {
+  // 本地与远端的批次此时都已提交；补偿快照失败只能诊断，不能伪报批次未生效。
+  await bestEffortSnapshot('结转库存变更后重算场次快照', async () => {
+    const generation = expectedGeneration ?? await captureWriteGeneration();
+    await assertWriteGeneration(generation);
+    const openings = batches.filter((b) => b.origin === 'opening');
+    const allSessionProducts = new Set(allSessionProductIds);
+    const sessionIds = new Set<string>();
+    for (const productId of new Set([...openings.map((b) => b.productId), ...allSessionProducts])) {
+      const affected = openings.filter((b) => b.productId === productId);
+      const { orders } = await loadProductLedger(productId);
+      const active = activeOrderIds(orders);
+      for (const o of orders) {
+        if (!o.sessionId || !active.has(o.id)) continue;
+        // 生效门槛与 calc.fifoAllocate 单源（isBatchEffectiveAt），避免两处判断漂移。
+        if (allSessionProducts.has(productId) || affected.some((b) => isBatchEffectiveAt(b, o.createdAt))) {
+          sessionIds.add(o.sessionId);
+        }
+      }
+    }
+    await writeClosedSummaries([...sessionIds], generation);
+  });
+}
+
+/**
+ * 快照重算的 best-effort 包装：此时主记录已经落库（本地写入已入队），失败只影响报表数字的即时性，
  * 绝不能把「已经生效的写入」报成失败（页面会以为没生效而反复点击、重录）。
  * 失败留一条本机诊断，等下次结账 / 重算时自然对齐。
  */
@@ -988,7 +1113,7 @@ export async function migrateSessions(): Promise<number> {
   });
   // 例外：迁移在启动路径上，只重放一次 FIFO 供逐场复用；改用 summarize 会变成 N 次全量重放。
   const fifo = fifoAllocate(batches, migratedOrders, allLines);
-  for (const s of sessions) s.summary = sessionReport(s.id, migratedOrders, allLines, fifo);
+  for (const s of sessions) s.summary = safeSummary(sessionReport(s.id, migratedOrders, allLines, fifo));
 
   await writeWithOutbox(
     [db.sessions, db.orders, db.settings],
@@ -1017,52 +1142,40 @@ export async function migrateSessions(): Promise<number> {
  * 重算口径是 O(全库明细)（见 refreshSessionSummary 注释），留给性能批次统一处理。
  */
 export async function voidOrder(id: string, expectedGeneration?: number, expectedCurrentFingerprint?: string): Promise<void> {
-  const generation = expectedGeneration ?? await captureWriteGeneration();
-  if (expectedGeneration !== undefined) await assertWriteGeneration(expectedGeneration);
-  const o = await db.orders.get(id);
-  if (!o) {
-    if (expectedCurrentFingerprint !== undefined) throw new Error('本机订单已变化，请重新核对');
-    return;
-  }
-  await writeWithOutbox(
-    [db.orders],
-    async () => {
-      const current = await db.orders.get(id);
-      if (expectedCurrentFingerprint !== undefined && canonicalJson(current ?? null) !== expectedCurrentFingerprint) {
-        throw new Error('本机订单在撤销前已修改，请重新核对');
-      }
-      await db.orders.put({ ...o, voided: true, updatedAt: nowIso() });
-    },
-    [{ kind: 'order', recordId: id }],
-    generation
-  );
-  await bestEffortSnapshot('作废订单后重算场次快照', () => refreshClosedSessionSummary(o.sessionId, generation));
+  await setOrderVoided(id, true, expectedGeneration, expectedCurrentFingerprint);
 }
 
 /** 撤销作废：与 voidOrder 同口径（先落库入队，快照重算 best-effort） */
 export async function restoreOrder(id: string, expectedGeneration?: number, expectedCurrentFingerprint?: string): Promise<void> {
+  await setOrderVoided(id, false, expectedGeneration, expectedCurrentFingerprint);
+}
+
+async function setOrderVoided(id: string, voided: boolean, expectedGeneration?: number, expectedCurrentFingerprint?: string): Promise<void> {
   const generation = expectedGeneration ?? await captureWriteGeneration();
-  if (expectedGeneration !== undefined) await assertWriteGeneration(expectedGeneration);
-  const o = await db.orders.get(id);
-  if (!o) {
-    if (expectedCurrentFingerprint !== undefined) throw new Error('本机订单已变化，请重新核对');
-    return;
-  }
-  const next = { ...o, updatedAt: nowIso() };
-  delete next.voided;
-  await writeWithOutbox(
-    [db.orders],
-    async () => {
-      const current = await db.orders.get(id);
-      if (expectedCurrentFingerprint !== undefined && canonicalJson(current ?? null) !== expectedCurrentFingerprint) {
-        throw new Error('本机订单在撤销前已修改，请重新核对');
-      }
-      await db.orders.put(next);
-    },
-    [{ kind: 'order', recordId: id }],
-    generation
-  );
-  await bestEffortSnapshot('恢复订单后重算场次快照', () => refreshClosedSessionSummary(o.sessionId, generation));
+  let changed = false;
+  let sessionId: string | undefined;
+  const items: OutboxItem[] = [];
+  await writeWithOutbox([db.orders], async () => {
+    // Current-row flag updates retain concurrent edits; undo still checks its captured baseline.
+    const current = await db.orders.get(id);
+    if (expectedCurrentFingerprint !== undefined && canonicalJson(current ?? null) !== expectedCurrentFingerprint) {
+      throw new Error('本机订单在撤销前已修改，请重新核对');
+    }
+    if (!current) return;
+    const next = { ...current, updatedAt: nowIso() };
+    if (voided) next.voided = true;
+    else delete next.voided;
+    await db.orders.put(next);
+    sessionId = current.sessionId;
+    changed = true;
+    items.push({ kind: 'order', recordId: id });
+  }, items, generation);
+  if (!changed) return;
+  // Secondary failures cannot turn a committed primary flag into a reported failure.
+  await bestEffortSnapshot('订单变更后读取受影响明细', async () => {
+    await assertWriteGeneration(generation);
+    await refreshClosedSummariesAfterOrderChange(await db.lines.where('orderId').equals(id).toArray(), sessionId, generation);
+  });
 }
 
 /* ------------------------------------------------------------------ 调整 */
@@ -1072,6 +1185,8 @@ export async function createAdjustment(
   deviceId: string
 ): Promise<Adjustment> {
   const generation = await captureWriteGeneration();
+  // 调整有独立的符号与类型语义，保留零与 Math.round；只拒绝会污染库存的非有限数。
+  if (!Number.isFinite(input.qtyBase)) throw new RecordError('INVALID_QTY', '调整数量要填个有限数字');
   const createdAt = nowIso();
   const a: Adjustment = {
     id: uuid(),

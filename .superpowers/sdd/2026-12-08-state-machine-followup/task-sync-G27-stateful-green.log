@@ -1,0 +1,17 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false) 652ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true) 169ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:23:10
+   Duration  4.00s (transform 875ms, setup 1.15s, collect 108ms, tests 824ms, environment 6ms, prepare 401ms)
+

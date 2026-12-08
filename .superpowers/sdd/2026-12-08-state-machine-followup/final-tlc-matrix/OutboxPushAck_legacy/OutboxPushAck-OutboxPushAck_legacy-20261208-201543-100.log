@@ -1,0 +1,150 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 98 and seed 146780080475263231 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 13296] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\state-machine-followup\formal\tla\OutboxPushAck.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module OutboxPushAck
+Starting... (2026-12-08 20:15:43)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 20:15:43.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-17
+The coverage statistics at 2026-12-08 20:15:43
+<Init line 13, col 1 to line 13, col 4 of module OutboxPushAck>: 1:1
+  line 13, col 9 to line 14, col 76 of module OutboxPushAck: 1
+<Enqueue line 15, col 1 to line 15, col 7 of module OutboxPushAck>: 1:1
+  line 15, col 15 to line 15, col 22 of module OutboxPushAck: 31
+  |line 15, col 15 to line 15, col 20 of module OutboxPushAck: 30
+  line 15, col 27 to line 15, col 37 of module OutboxPushAck: 1
+  line 15, col 42 to line 15, col 54 of module OutboxPushAck: 1
+  line 15, col 59 to line 15, col 67 of module OutboxPushAck: 1
+  line 15, col 72 to line 15, col 98 of module OutboxPushAck: 1
+  line 16, col 15 to line 16, col 74 of module OutboxPushAck: 1
+<PushSnapshot line 17, col 1 to line 17, col 12 of module OutboxPushAck>: 6:6
+  line 17, col 20 to line 17, col 31 of module OutboxPushAck: 36
+  |line 17, col 20 to line 17, col 24 of module OutboxPushAck: 30
+  line 17, col 36 to line 17, col 48 of module OutboxPushAck: 18
+  |line 17, col 36 to line 17, col 40 of module OutboxPushAck: 12
+  line 17, col 53 to line 17, col 62 of module OutboxPushAck: 6
+  line 18, col 20 to line 18, col 103 of module OutboxPushAck: 6
+  line 19, col 20 to line 19, col 81 of module OutboxPushAck: 6
+<PostSuccess line 20, col 1 to line 20, col 11 of module OutboxPushAck>: 5:8
+  line 20, col 19 to line 20, col 30 of module OutboxPushAck: 38
+  |line 20, col 19 to line 20, col 23 of module OutboxPushAck: 30
+  line 20, col 35 to line 20, col 70 of module OutboxPushAck: 8
+  line 20, col 75 to line 20, col 86 of module OutboxPushAck: 8
+  line 21, col 19 to line 21, col 42 of module OutboxPushAck: 8
+  line 21, col 47 to line 21, col 113 of module OutboxPushAck: 8
+<LocalRewrite line 22, col 1 to line 22, col 12 of module OutboxPushAck>: 4:4
+  line 22, col 20 to line 22, col 27 of module OutboxPushAck: 34
+  |line 22, col 20 to line 22, col 25 of module OutboxPushAck: 30
+  line 22, col 32 to line 22, col 44 of module OutboxPushAck: 13
+  |line 22, col 32 to line 22, col 36 of module OutboxPushAck: 9
+  line 22, col 49 to line 22, col 72 of module OutboxPushAck: 11
+  |line 22, col 49 to line 22, col 53 of module OutboxPushAck: 7
+  |line 22, col 59 to line 22, col 72 of module OutboxPushAck: 7
+  line 23, col 20 to line 23, col 91 of module OutboxPushAck: 4
+  line 24, col 20 to line 24, col 79 of module OutboxPushAck: 4
+<LostAck line 25, col 1 to line 25, col 7 of module OutboxPushAck>: 3:3
+  line 25, col 15 to line 25, col 25 of module OutboxPushAck: 33
+  |line 25, col 15 to line 25, col 19 of module OutboxPushAck: 30
+  line 25, col 30 to line 25, col 37 of module OutboxPushAck: 10
+  |line 25, col 30 to line 25, col 35 of module OutboxPushAck: 7
+  line 25, col 42 to line 25, col 55 of module OutboxPushAck: 3
+  line 25, col 60 to line 25, col 68 of module OutboxPushAck: 3
+  line 25, col 73 to line 25, col 96 of module OutboxPushAck: 3
+  line 26, col 15 to line 26, col 83 of module OutboxPushAck: 3
+<Retry line 27, col 1 to line 27, col 5 of module OutboxPushAck>: 3:3
+  line 27, col 13 to line 27, col 25 of module OutboxPushAck: 33
+  |line 27, col 13 to line 27, col 17 of module OutboxPushAck: 30
+  line 27, col 30 to line 27, col 42 of module OutboxPushAck: 3
+  line 27, col 47 to line 27, col 71 of module OutboxPushAck: 3
+  line 28, col 13 to line 28, col 88 of module OutboxPushAck: 3
+<Ack line 29, col 1 to line 29, col 3 of module OutboxPushAck>: 7:7
+  line 29, col 11 to line 29, col 21 of module OutboxPushAck: 37
+  |line 29, col 11 to line 29, col 15 of module OutboxPushAck: 30
+  line 31, col 14 to line 31, col 76 of module OutboxPushAck: 7
+  |line 31, col 21 to line 31, col 76 of module OutboxPushAck: 7
+  ||line 31, col 24 to line 31, col 29 of module OutboxPushAck: 7
+  |||line 30, col 25 to line 30, col 85 of module OutboxPushAck: 7
+  ||||line 30, col 25 to line 30, col 37 of module OutboxPushAck: 7
+  ||||line 30, col 43 to line 30, col 84 of module OutboxPushAck: 7
+  |||||line 30, col 46 to line 30, col 52 of module OutboxPushAck: 7
+  |||||line 30, col 59 to line 30, col 74 of module OutboxPushAck: 7
+  ||||||line 11, col 14 to line 12, col 68 of module OutboxPushAck: 7
+  |||||||line 11, col 17 to line 11, col 30 of module OutboxPushAck: 7
+  |||||||line 12, col 19 to line 12, col 68 of module OutboxPushAck: 7
+  ||||||||line 12, col 19 to line 12, col 55 of module OutboxPushAck: 7
+  ||||||||line 12, col 60 to line 12, col 68 of module OutboxPushAck: 5
+  ||||||line 30, col 64 to line 30, col 68 of module OutboxPushAck: 7
+  ||||||line 30, col 70 to line 30, col 73 of module OutboxPushAck: 7
+  ||line 31, col 36 to line 31, col 65 of module OutboxPushAck: 5
+  ||line 31, col 72 to line 31, col 76 of module OutboxPushAck: 2
+  line 32, col 14 to line 32, col 70 of module OutboxPushAck: 7
+  |line 32, col 27 to line 32, col 69 of module OutboxPushAck: 7
+  ||line 32, col 27 to line 32, col 36 of module OutboxPushAck: 7
+  ||line 32, col 42 to line 32, col 68 of module OutboxPushAck: 7
+  |||line 32, col 42 to line 32, col 47 of module OutboxPushAck: 7
+  ||||line 30, col 25 to line 30, col 85 of module OutboxPushAck: 7
+  |||||line 30, col 25 to line 30, col 37 of module OutboxPushAck: 7
+  |||||line 30, col 43 to line 30, col 84 of module OutboxPushAck: 7
+  ||||||line 30, col 46 to line 30, col 52 of module OutboxPushAck: 7
+  ||||||line 30, col 59 to line 30, col 74 of module OutboxPushAck: 7
+  |||||||line 11, col 14 to line 12, col 68 of module OutboxPushAck: 7
+  ||||||||line 11, col 17 to line 11, col 30 of module OutboxPushAck: 7
+  ||||||||line 12, col 19 to line 12, col 68 of module OutboxPushAck: 7
+  |||||||||line 12, col 19 to line 12, col 55 of module OutboxPushAck: 7
+  |||||||||line 12, col 60 to line 12, col 68 of module OutboxPushAck: 5
+  |||||||line 30, col 64 to line 30, col 68 of module OutboxPushAck: 7
+  |||||||line 30, col 70 to line 30, col 73 of module OutboxPushAck: 7
+  |||line 32, col 52 to line 32, col 68 of module OutboxPushAck: 5
+  line 33, col 11 to line 33, col 23 of module OutboxPushAck: 7
+  line 33, col 28 to line 33, col 102 of module OutboxPushAck: 7
+  |line 33, col 34 to line 33, col 102 of module OutboxPushAck: 7
+  ||line 33, col 34 to line 33, col 37 of module OutboxPushAck: 7
+  ||line 33, col 44 to line 33, col 102 of module OutboxPushAck: 7:14
+  |||line 33, col 45 to line 33, col 101 of module OutboxPushAck: 7
+  ||||line 33, col 48 to line 33, col 63 of module OutboxPushAck: 7
+  |||||line 11, col 14 to line 12, col 68 of module OutboxPushAck: 7
+  ||||||line 11, col 17 to line 11, col 30 of module OutboxPushAck: 7
+  ||||||line 12, col 19 to line 12, col 68 of module OutboxPushAck: 7
+  |||||||line 12, col 19 to line 12, col 55 of module OutboxPushAck: 7
+  |||||||line 12, col 60 to line 12, col 68 of module OutboxPushAck: 5
+  |||||line 33, col 53 to line 33, col 57 of module OutboxPushAck: 7
+  |||||line 33, col 59 to line 33, col 62 of module OutboxPushAck: 7
+  line 34, col 11 to line 34, col 69 of module OutboxPushAck: 7
+<Done line 35, col 1 to line 35, col 4 of module OutboxPushAck>: 0:7
+  line 35, col 12 to line 35, col 23 of module OutboxPushAck: 36
+  |line 35, col 12 to line 35, col 16 of module OutboxPushAck: 30
+  line 35, col 29 to line 35, col 42 of module OutboxPushAck: 18
+  |line 35, col 30 to line 35, col 42 of module OutboxPushAck: 12
+  line 35, col 47 to line 35, col 56 of module OutboxPushAck: 13
+  |line 35, col 47 to line 35, col 54 of module OutboxPushAck: 12
+  line 35, col 62 to line 35, col 75 of module OutboxPushAck: 7
+<InvAckRevisionSafe line 38, col 1 to line 38, col 18 of module OutboxPushAck>
+  line 38, col 23 to line 38, col 33 of module OutboxPushAck: 30
+<InvAtomicBusinessQueue line 39, col 1 to line 39, col 22 of module OutboxPushAck>
+  line 39, col 27 to line 39, col 63 of module OutboxPushAck: 30
+  |line 39, col 27 to line 39, col 39 of module OutboxPushAck: 30
+  |line 39, col 44 to line 39, col 63 of module OutboxPushAck: 24
+<InvSnapshotAccepted line 40, col 1 to line 40, col 19 of module OutboxPushAck>
+  line 40, col 24 to line 40, col 61 of module OutboxPushAck: 30
+  |line 40, col 24 to line 40, col 34 of module OutboxPushAck: 30
+  |line 40, col 39 to line 40, col 61 of module OutboxPushAck: 7
+<InvFiniteUniqueWrites line 41, col 1 to line 41, col 21 of module OutboxPushAck>
+  line 41, col 26 to line 41, col 80 of module OutboxPushAck: 30
+End of statistics.
+40 states generated, 30 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 3 and the 95th percentile is 2).
+Finished in 00s at (2026-12-08 20:15:43)
+
+

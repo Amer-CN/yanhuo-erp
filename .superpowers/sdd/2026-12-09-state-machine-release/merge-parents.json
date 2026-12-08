@@ -1,0 +1,12 @@
+{
+  "createdAt": "2026-12-08T17:35:28.9317359Z",
+  "integrationBranch": "state-machine-release",
+  "mainParent": "e0a631dfff8f06024e26c5c8ed839ea846750c75",
+  "followupParent": "1c29bf7a120f45e23cccbe0980dd679b7fa9ddbe",
+  "commonBase": "b738634d2115f67c0d5a133811b5b2dd4a98039f",
+  "repository": "https://github.com/Amer-CN/yanhuo-erp.git",
+  "authorization": "Direct user: 合并推送部署; excludes SQL/real ledger writes; preserve original worktrees and generated TLC state.",
+  "rootWorktree": "F:\\AIXM\\烟花爆竹",
+  "candidateWorktree": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup",
+  "integrationWorktree": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.agents\\worktrees\\state-machine-release"
+}

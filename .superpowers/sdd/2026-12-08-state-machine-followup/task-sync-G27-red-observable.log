@@ -1,0 +1,73 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone
+{"candidate":"sync/G27","localLinePreserved":false,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":true,"finalRemoteLineDeleted":true}
+
+ × tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone 102ms
+   → expected { Object (localLineAfterDrain, pendingAfterDrain, ...) } to match object { Object (localLineAfterDrain, pendingAfterDrain, ...) }
+(8 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone
+AssertionError: expected { Object (localLineAfterDrain, pendingAfterDrain, ...) } to match object { Object (localLineAfterDrain, pendingAfterDrain, ...) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "localLineAfterDrain": {
+-     "amountFen": 100,
+-     "discountFen": 0,
+-     "id": "legacy-line",
+-     "listUnitPriceFen": 100,
+-     "orderId": "legacy-order",
+-     "productId": "p1",
+-     "qty": 1,
+-     "qtyBase": 1,
+-     "unit": "base",
+-     "unitPriceFen": 100,
+-     "updatedAt": "2026-11-01T10:00:00.000Z",
+-   },
++   "localLineAfterDrain": undefined,
+    "pendingAfterDrain": undefined,
+    "queueAfterDrain": {
+      "op": "upsert",
+    },
+    "remoteLine": {
+-     "data": {
+-       "amountFen": 100,
+-     },
+-     "deleted": false,
++     "data": {},
++     "deleted": true,
+    },
+    "sentLine": {
+-     "data": {
+-       "amountFen": 100,
+-       "id": "legacy-line",
+-     },
+-     "deleted": false,
++     "data": {},
++     "deleted": true,
+    },
+  }
+
+ ❯ tests/sync-legacy-parent-tombstone.test.ts:138:95
+    136|       finalPostedLineDeleted: sentLine?.deleted, finalPostedAmountFen:…
+    137|       finalRemoteLineDeleted: remoteLine?.deleted, finalRemoteAmountFe…
+    138|     expect({ localLineAfterDrain, pendingAfterDrain, queueAfterDrain, …
+       |                                                                                               ^
+    139|       localLineAfterDrain: line,
+    140|       pendingAfterDrain: undefined,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:02:13
+   Duration  1.77s (transform 298ms, setup 438ms, collect 34ms, tests 103ms, environment 0ms, prepare 224ms)
+

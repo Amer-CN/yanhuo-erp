@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
 import type { Product } from '../db/types';
 import type { RecordInput } from '../db/repo';
 import { fenToStr } from '../db/util';
 import {
   amountFromText,
-  clearDraft,
+  claimDraftOwner,
+  clearDraftForOwner,
+  isDraftOwner,
+  releaseDraftOwner,
   draftKey,
   draftLineAmount,
   loadDraft,
@@ -71,6 +74,8 @@ export function useRecordDraft({
   resumeDraft?: RecordDraft;
 }) {
   const draftStorageKey = draftKey(mode, orderId, sessionId);
+  const draftOwner = useMemo(() => Symbol('record draft mount'), [draftStorageKey]);
+  const ownsDraft = useCallback(() => isDraftOwner(draftStorageKey, draftOwner), [draftStorageKey, draftOwner]);
   const [initialDraftState] = useState<{ draft: RecordDraft; restored: boolean }>(() => {
     // 本次跨页返回优先于长期草稿和 DB 原值，允许空行；不产生「继续上次」提示。
     if (resumeDraft) {
@@ -169,7 +174,7 @@ export function useRecordDraft({
    * （见下面第二个 effect）。空草稿不 debounce —— 直接清，留着旧内容比丢掉更危险。
    */
   const saveTimer = useRef<number | undefined>(undefined);
-  const pendingDraft = useRef<{ draft: RecordDraft; key: string } | null>(null);
+  const pendingDraft = useRef<{ draft: RecordDraft; key: string; owner: symbol } | null>(null);
 
   /** 立即把待写草稿落盘（幂等） */
   const flushDraft = useCallback(() => {
@@ -179,8 +184,18 @@ export function useRecordDraft({
     }
     const pending = pendingDraft.current;
     pendingDraft.current = null;
-    if (pending) saveDraft(pending.draft, pending.key);
+    if (pending && isDraftOwner(pending.key, pending.owner)) saveDraft(pending.draft, pending.key);
   }, []);
+
+  // Claim only after mount commits, so abandoned renders cannot retire a live editor.
+  // StrictMode setup → cleanup → setup reclaims the same opaque token.
+  useLayoutEffect(() => {
+    claimDraftOwner(draftStorageKey, draftOwner);
+    return () => {
+      flushDraft();
+      releaseDraftOwner(draftStorageKey, draftOwner);
+    };
+  }, [draftStorageKey, draftOwner, flushDraft]);
 
   /** 跳转建商品前保存当前完整草稿，含尚未来得及进入 debounce 队列的输入。 */
   const persistDraftNow = useCallback(() => {
@@ -196,12 +211,12 @@ export function useRecordDraft({
       orderId: mode === 'edit' ? orderId : undefined
     };
     if (current.lines.length === 0 && !current.note.trim()) {
-      clearDraft(draftStorageKey);
-    } else {
+      clearDraftForOwner(draftStorageKey, draftOwner);
+    } else if (ownsDraft()) {
       saveDraft(snapshot, draftStorageKey);
     }
     return snapshot;
-  }, [draftStorageKey, mode, orderId, sessionId]);
+  }, [draftStorageKey, draftOwner, ownsDraft, mode, orderId, sessionId]);
 
   /**
    * 丢弃草稿：连 debounce 队列一起清。
@@ -209,15 +224,17 @@ export function useRecordDraft({
    * 下次开单会冒出「继续上次没记完的单？」—— 用户会以为那单没记上。
    */
   const discardDraft = useCallback(() => {
+    if (!isDraftOwner(draftStorageKey, draftOwner)) return;
     if (saveTimer.current) {
       window.clearTimeout(saveTimer.current);
       saveTimer.current = undefined;
     }
     pendingDraft.current = null;
-    clearDraft(draftStorageKey);
-  }, [draftStorageKey]);
+    clearDraftForOwner(draftStorageKey, draftOwner);
+  }, [draftStorageKey, draftOwner]);
 
   useEffect(() => {
+    if (!ownsDraft()) return;
     const empty = draft.lines.length === 0 && !draft.note.trim();
     if (empty) {
       if (saveTimer.current) {
@@ -225,7 +242,7 @@ export function useRecordDraft({
         saveTimer.current = undefined;
       }
       pendingDraft.current = null;
-      clearDraft(draftStorageKey);
+      clearDraftForOwner(draftStorageKey, draftOwner);
       return;
     }
     if (!draftRestored && JSON.stringify(draft) === mountDraftRef.current) {
@@ -237,11 +254,12 @@ export function useRecordDraft({
         sessionId: mode === 'patch' ? sessionId : draft.sessionId,
         orderId: mode === 'edit' ? orderId : undefined
       },
-      key: draftStorageKey
+      key: draftStorageKey,
+      owner: draftOwner
     };
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(flushDraft, DRAFT_SAVE_MS);
-  }, [draft, draftStorageKey, mode, orderId, sessionId, draftRestored, flushDraft]);
+  }, [draft, draftStorageKey, draftOwner, ownsDraft, mode, orderId, sessionId, draftRestored, flushDraft]);
 
   /* L-11 的三个强制 flush 时机：卸载、关页/切后台、失焦（摊主切到微信那一刻） */
   useEffect(() => {
@@ -486,6 +504,7 @@ export function useRecordDraft({
     setDraft,
     productById,
     draftStorageKey,
+    ownsDraft,
     errorIndex,
     errorText,
     setErrorIndex,

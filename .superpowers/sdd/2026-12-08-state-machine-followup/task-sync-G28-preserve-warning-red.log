@@ -1,0 +1,13 @@
+{"characterizationPass": true, "cases": ["active lease serializes actual writers", "expired delayed response is fenced before diagnostics", "expired final-count writer clears newer waiting warning"], "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-sync-G28-preserve-warning-red-raw.json"}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-sync-G28-native.py", line 183, in <module>
+    asyncio.run(run())
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python310\lib\asyncio\runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python310\lib\asyncio\base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-sync-G28-native.py", line 181, in run
+    assert '明细等待主单同步' in actual, 'conditional policy RED: current pending rows should retain the newer waiting warning after stale lease fails; actual='+repr(actual)
+AssertionError: conditional policy RED: current pending rows should retain the newer waiting warning after stale lease fails; actual=''
+
+EXIT=1

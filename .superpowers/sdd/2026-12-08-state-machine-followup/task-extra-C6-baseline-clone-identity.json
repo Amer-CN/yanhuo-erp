@@ -1,0 +1,7 @@
+{
+  "commit": "0123ace",
+  "clonePath": ".superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C6-baseline-settings.tsx",
+  "baselineBlobTextSha256": "f6b74078394ee3e37f690d4fa2993ce2d2559b27ccaf56a78df3d65b658aa3c4",
+  "cloneImportReversedEqualsBaseline": true,
+  "cloneSha256": "63f2324e39c979e716127ca819ab7461556a9235bc64709a3cfd0ba7357ef345"
+}

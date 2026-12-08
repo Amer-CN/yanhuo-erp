@@ -1,0 +1,17 @@
+{
+  "model": "BatchDelete",
+  "config": "BatchDelete_fixed.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 0,
+  "status": "exhaustive-success",
+  "timedOut": false,
+  "expectedViolation": "",
+  "matchedViolation": null,
+  "statesGenerated": 6,
+  "distinctStates": 4,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-delivery-781e79a75fc6495e92737edaa74ad2a5\\BatchDelete_fixed\\BatchDelete-BatchDelete_fixed-20261207-042846-494.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-delivery-781e79a75fc6495e92737edaa74ad2a5\\BatchDelete_fixed\\BatchDelete-BatchDelete_fixed-20261207-042846-494.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-2a-delivery-781e79a75fc6495e92737edaa74ad2a5\\BatchDelete_fixed\\BatchDelete-BatchDelete_fixed-20261207-042846-494.log.stderr.txt"
+}

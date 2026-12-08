@@ -1,0 +1,10 @@
+Conditional policy hypothesis only. Apply this insertion to the final characterization test to reproduce
+`task-sync-G32-scoped-notification-policy-red.log`. No production source changed in either run.
+
+--- a/tests/sync-diagnostics-audit.test.ts
++++ b/tests/sync-diagnostics-audit.test.ts
+@@
+       localRowPresent: Boolean(await db.orders.get('shared-id')) }));
++    // Conditional policy hypothesis: seen ids belong to the selected ledger scope.
++    expect(result.impact.restored).toEqual([]);
+   });

@@ -1,0 +1,12 @@
+evidence: E:\Temp\yh-update-evidence-54us2mln
+fixture: http://127.0.0.1:4184/
+[pending] running
+[pending] PASS
+[existing] running
+[existing] PASS
+[failure] running
+[failure] PASS
+[no-sw] running
+[no-sw] PASS
+[visual] running
+[visual] PASS

@@ -2,7 +2,7 @@
 // 后端：Supabase（PostgREST）。配置只存 localStorage，不写进会被同步的设置表。
 
 import { db } from './db';
-import { refreshClosedSessionSummaryAfterRemoteUndo } from './repo';
+import { refreshClosedSessionSummaryAfterRemoteUndo, refreshClosedSummariesAfterOpeningStock } from './repo';
 import {
   SKIP_SETTINGS,
   UNKNOWN_KINDS_KEY,
@@ -22,7 +22,7 @@ import type { SyncLease } from './syncTypes';
 import { fenToStr, isoToLocalDate, isoToTime, localDate } from './util';
 import type { OutboxRow, RemotePendingLine, SyncConflictRow } from './db';
 import type { Table } from 'dexie';
-import type { SaleLine, SalesOrder, Session } from './types';
+import type { Batch, SaleLine, SalesOrder, Session } from './types';
 import {
   compareLineSetAndTotal,
   nextUndoUpdatedAt,
@@ -469,6 +469,27 @@ const runLeases = new WeakMap<SyncConfig, SyncLease>();
 const runProtocols = new WeakMap<SyncConfig, SyncProtocol>();
 interface SyncBinding { key: 'sync-binding'; scope: string; clearEpoch: number }
 const bindings = db.table<SyncBinding, string>('syncMeta');
+interface ClearReplayObligation {
+  key: string;
+  kind: 'clear-replay';
+  scope: string;
+  clearEpoch: number;
+  clearedAt: number;
+  cursor: PullCursor;
+}
+const clearReplays = db.table<ClearReplayObligation, string>('syncMeta');
+const clearReplayKey = (cfg: SyncConfig): string => `clear-replay:${protocolScope(cfg)}`;
+interface PullScanResume { key: string; clearEpoch: number; cursor: PullCursor }
+const pullScans = db.table<PullScanResume, string>('syncMeta');
+const pullScanKey = (cfg: SyncConfig): string => `pull-scan:${protocolScope(cfg)}`;
+
+async function clearReplayObligation(cfg: SyncConfig): Promise<ClearReplayObligation | undefined> {
+  const row = await clearReplays.get(clearReplayKey(cfg));
+  if (row && (row.scope !== protocolScope(cfg) || row.clearEpoch !== (runProtocols.get(cfg)?.clearEpoch ?? 0))) {
+    throw new Error('清空重放的账本或代际已变化，请先核对并重新连接');
+  }
+  return row;
+}
 
 async function negotiateProtocol(cfg: SyncConfig, lease: SyncLease): Promise<void> {
   const cap = await readProtocol(cfg, lease.signal);
@@ -816,6 +837,7 @@ const REMOTE_SCHEMAS: Record<Kind, KindSchema> = {
   batch: {
     required: { productId: 'str', qtyBase: 'num', unitCostFen: 'num' },
     optional: {
+      origin: 'str',
       batchNo: 'str',
       produceDate: 'str',
       expiryDate: 'str',
@@ -904,7 +926,12 @@ function withinBounds(kind: Kind, obj: Record<string, unknown>): boolean {
     case 'order':
       return num('totalFen') >= 0;
     case 'batch':
-      return num('qtyBase') >= 0 && num('unitCostFen') >= 0;
+      if (num('qtyBase') < 0 || num('unitCostFen') < 0) return false;
+      if (obj.origin !== 'opening') return true;
+      // opening 的来源决定 FIFO 生效语义，必须是零成本且有明确、可解析的 ISO 时点。
+      return num('unitCostFen') === 0 && typeof obj.createdAt === 'string' &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(obj.createdAt) &&
+        Number.isFinite(Date.parse(obj.createdAt));
     case 'product':
       return num('priceList') >= 0 && (obj.boxQty === undefined || num('boxQty') >= 0);
     default:
@@ -921,7 +948,8 @@ function withinBounds(kind: Kind, obj: Record<string, unknown>): boolean {
  * - 必填字段缺失或类型不符 → 非法；选填字段存在但类型不符 → 非法；
  * - 数值字段必须 `typeof === 'number' && Number.isFinite`，字符串必须是 `string`；
  * - 枚举字段只校验**类型**：值域外的字符串会保留（新版本可能新增取值，见
- *   `warnUnknownEnumRemote`），只有非字符串才判非法。
+ *   `warnUnknownEnumRemote`），只有非字符串才判非法；batch.origin 影响成本生效语义，
+ *   仅接受缺省 / purchase / opening，不沿用其它枚举的未知值兼容。
  *
  * 墓碑（`deleted=true`）不走这里：墓碑只有 id 语义，没有 data。
  */
@@ -949,6 +977,8 @@ export function parseRemoteRecord(kind: Kind, data: unknown): Record<string, unk
     }
   }
 
+  if (kind === 'batch' && data.origin !== undefined &&
+    data.origin !== 'purchase' && data.origin !== 'opening') return null;
   if (!withinBounds(kind, data)) return null;
   if (kind !== 'line') return data;
 
@@ -1595,6 +1625,9 @@ function planRemoteChanges(
       const prev = current.get(`${row.kind}:${row.record_id}`);
       collectRemoved(plan.impact, row.kind, row.record_id, prev);
       if (row.kind === 'order') dropLinesOfOrder(row.record_id);
+      if (row.kind === 'line') plan.lineRows.set(row.record_id, {
+        ...row, kind: 'line', data: isPlainObject(row.data) ? row.data : {}
+      });
       deleteRow(row.kind, row.record_id);
       continue;
     }
@@ -1701,6 +1734,29 @@ function compareRemoteLineVersion(a: RemoteRow, b: RemoteRow): number {
   return business || Number(a.updated_at) - Number(b.updated_at);
 }
 
+/** A newer live row selected to keep the local line must supersede older deferred intent before draining it. */
+async function advancePendingLineForLocalWinner(
+  plan: RemotePlan,
+  rows: RemoteRow[],
+  current: Map<string, unknown>
+): Promise<void> {
+  const plannedLinePuts = plan.puts.get('line');
+  const plannedLineDeletes = plan.deletes.get('line');
+  for (const row of rows) {
+    if (row.kind !== 'line' || row.deleted || plannedLinePuts?.has(row.record_id) ||
+      plannedLineDeletes?.has(row.record_id) || !current.get(`line:${row.record_id}`)) continue;
+    const pending = await db.remotePendingLines.get(row.record_id);
+    if (!pending || compareRemoteLineVersion(row, pending.row) <= 0) continue;
+    const parsed = parseRemoteRecord('line', row.data);
+    if (!parsed) continue;
+    await db.remotePendingLines.put({
+      ...pending,
+      row: { ...row, kind: 'line', data: projectDeclaredFields('line', parsed) },
+      receivedAt: Date.now()
+    });
+  }
+}
+
 /** 父已落库时在同一事务排空待决；本机待推版本始终受 outbox 保护。 */
 async function drainPendingLines(parentIds?: string[]): Promise<number> {
   const waiting = parentIds
@@ -1710,20 +1766,36 @@ async function drainPendingLines(parentIds?: string[]): Promise<number> {
   const ids = [...new Set(waiting.map((line) => line.orderId))];
   const parents = await db.orders.bulkGet(ids);
   const parentQueues = await db.outbox.bulkGet(ids.map((id) => `order:${id}`));
-  const alive = new Set(ids.filter((_, i) => parents[i] && parentQueues[i]?.op !== 'delete'));
+  const parentById = new Map(ids.map((id, i) => [id, parents[i]]));
+  const alive = new Set(ids.filter((_, i) => parents[i] && parentQueues[i]?.op !== 'delete' && parentQueues[i]?.op !== 'upsert'));
   const locals = await db.lines.bulkGet(waiting.map((line) => line.id));
   const queued = await db.outbox.bulkGet(waiting.map((line) => `line:${line.id}`));
   const put: SaleLine[] = [];
   const done: string[] = [];
+  const repush: { kind: 'line'; recordId: string }[] = [];
+  const deleteIds: string[] = [];
   waiting.forEach((pending, i) => {
     if (!alive.has(pending.orderId) || queued[i]) return;
-    if (resolveRemote('line', locals[i], pending.row.data, Number(pending.row.record_updated_at) || 0) === 'take-remote') {
-      put.push({ ...pending.row.data, id: pending.id } as unknown as SaleLine);
+    const parent = parentById.get(pending.orderId);
+    if (pending.row.deleted) {
+      if (parent?.lineIds?.includes(pending.id)) return;
+      if (locals[i]) deleteIds.push(pending.id);
+      done.push(pending.id);
+      return;
     }
-    // 已有更新/相同本地明细也已解决：不能把旧待决留到未来再覆盖。
+    if (parent?.lineIds && !parent.lineIds.includes(pending.id)) return;
+    const decision = resolveRemote('line', locals[i], pending.row.data, Number(pending.row.record_updated_at) || 0);
+    if (decision === 'take-remote') {
+      put.push({ ...pending.row.data, id: pending.id } as unknown as SaleLine);
+    } else if (locals[i] && !sameContentAsRemote(locals[i], pending.row.data, pending.id)) {
+      repush.push({ kind: 'line', recordId: pending.id });
+    }
+    // 先在本事务中安排本机胜出版本的重推，再清待决，避免本机值悬空。
     done.push(pending.id);
   });
   if (put.length > 0) await db.lines.bulkPut(put);
+  if (deleteIds.length > 0) await db.lines.bulkDelete(deleteIds);
+  if (repush.length > 0) await enqueueInTx(repush);
   if (done.length > 0) await db.remotePendingLines.bulkDelete(done);
   return put.length;
 }
@@ -1744,27 +1816,72 @@ async function applyPlannedChanges(
     plan.deletes.delete('order');
   }
   for (const [kind, set] of plan.deletes) {
-    if (set.size > 0) {
+    if (set.size === 0) continue;
+    if (kind !== 'line') {
       await TABLE_BY_KIND[kind].bulkDelete([...set]);
-      if (kind === 'line') await db.remotePendingLines.bulkDelete([...set]);
       applied += set.size;
+      continue;
+    }
+    const ids = [...set];
+    const currentLines = await db.lines.bulkGet(ids);
+    const parentIds = [...new Set(currentLines.filter((line): line is SaleLine => Boolean(line)).map((line) => line.orderId))];
+    const parentQueues = await db.outbox.bulkGet(parentIds.map((id) => `order:${id}`));
+    const queueById = new Map(parentIds.map((id, i) => [id, parentQueues[i]]));
+    const deferred: RemotePendingLine[] = [];
+    const deletable: string[] = [];
+    ids.forEach((id, i) => {
+      const line = currentLines[i];
+      if (line && queueById.get(line.orderId)?.op === 'upsert') {
+        const row = plan.lineRows.get(id);
+        if (row) deferred.push({ id, orderId: line.orderId, row, receivedAt: Date.now() });
+      } else {
+        deletable.push(id);
+      }
+    });
+    if (deletable.length > 0) {
+      await db.lines.bulkDelete(deletable);
+      await db.remotePendingLines.bulkDelete(deletable);
+      applied += deletable.length;
+    }
+    if (deferred.length > 0) {
+      await db.remotePendingLines.bulkPut(deferred);
+      for (const item of deferred) set.delete(item.id);
     }
   }
 
   const linePuts = plan.puts.get('line');
   if (linePuts && linePuts.size > 0) {
-    const createdOrders = new Set(plan.puts.get('order')?.keys() ?? []);
+    const plannedOrders = plan.puts.get('order');
+    const createdOrders = new Set(plannedOrders?.keys() ?? []);
     const parentIds = [...new Set([...linePuts.values()].map((line) => (line as SaleLine).orderId))];
     const parents = await db.orders.bulkGet(parentIds);
     const parentQueues = await db.outbox.bulkGet(parentIds.map((id) => `order:${id}`));
     const alive = new Set(parentIds.filter((id, i) =>
       (createdOrders.has(id) || parents[i]) && parentQueues[i]?.op !== 'delete'));
+    const currentLines = await db.lines.bulkGet([...linePuts.keys()]);
+    const currentLineById = new Map([...linePuts.keys()].map((id, i) => [id, currentLines[i]]));
+    const parentById = new Map(parentIds.map((id, i) => [id, parents[i]]));
+    const parentQueueById = new Map(parentIds.map((id, i) => [id, parentQueues[i]]));
     const pending: RemotePendingLine[] = [];
     const resolved: string[] = [];
     for (const [id, value] of linePuts) {
       const line = value as SaleLine;
-      if (alive.has(line.orderId)) {
+      const parent = (plannedOrders?.get(line.orderId) as SalesOrder | undefined) ?? parentById.get(line.orderId);
+      const parentQueue = parentQueueById.get(line.orderId);
+      const existingLine = currentLineById.get(id);
+      const protectedByManifestOrQueue = Boolean(parent) && (
+        (Array.isArray(parent?.lineIds) && !parent.lineIds.includes(id)) ||
+        (!createdOrders.has(line.orderId) && parentQueue?.op === 'upsert' &&
+          (!Array.isArray(parent?.lineIds) || !parent.lineIds.includes(id) ||
+            !existingLine || canonicalJson(existingLine) !== canonicalJson(line)))
+      );
+      if (alive.has(line.orderId) && !protectedByManifestOrQueue) {
         resolved.push(id);
+        continue;
+      }
+      if (protectedByManifestOrQueue) {
+        linePuts.delete(id);
+        pending.push({ id, orderId: line.orderId, row: plan.lineRows.get(id)!, receivedAt: Date.now() });
         continue;
       }
       linePuts.delete(id);
@@ -1877,7 +1994,7 @@ async function applyRemoteBatch(
 
   // H3：先取「本机见过的 id」快照，用来区分「对方新记的单」和「我删掉又被对方复活的单」
   const knownIds = loadKnownIds();
-  const { plan, applied, newOrders, knownRows, pending } = await db.transaction(
+  const { plan, applied, newOrders, knownRows, pending, openingBatches, originTransitionProducts } = await db.transaction(
     'rw',
     [...RECORD_TABLES, db.conflicts, db.outbox, db.remotePendingLines, db.remoteOrderUndo, db.syncMeta],
     async () => {
@@ -1897,7 +2014,7 @@ async function applyRemoteBatch(
         else if (parseRemoteRecord('order', row.data)) parentTombstones.delete(row.record_id);
       }
       if (active.length === 0 && !opts.drainAll) {
-        return { plan: null, applied: 0, newOrders: 0, knownRows, pending };
+        return { plan: null, applied: 0, newOrders: 0, knownRows, pending, openingBatches: [], originTransitionProducts: [] };
       }
       const unknownIds = active
         .filter((r) => !KNOWN_KINDS.has(r.kind))
@@ -1931,6 +2048,27 @@ async function applyRemoteBatch(
       const control = await readSyncControl();
       for (const change of remoteChangeList(planned.impact)) change.dataGeneration = control.dataGeneration;
       for (const conflict of planned.conflicts) conflict.dataGeneration = control.dataGeneration;
+
+      // 只收最终实际改变的批次；删除与更新必须保留旧 opening 的生效时点/商品。
+      const openingBatches: Batch[] = [];
+      const originTransitionProducts = new Set<string>();
+      const batchIds = new Set([
+        ...(planned.puts.get('batch')?.keys() ?? []),
+        ...(planned.deletes.get('batch') ?? [])
+      ]);
+      for (const id of batchIds) {
+        const before = original.get(`batch:${id}`) as Batch | undefined;
+        const after = planned.puts.get('batch')?.get(id) as Batch | undefined;
+        if (canonicalJson(before) === canonicalJson(after)) continue;
+        if (before?.origin === 'opening') openingBatches.push(before);
+        if (after?.origin === 'opening') openingBatches.push(after);
+        // 来源转换（缺省 origin 也是 purchase）会改变早期销售的覆盖，不能只按 opening 时点筛选。
+        // 同时改商品时，新旧商品都需要不设时间门槛地重放比较；普通 opening 增删仍保留时窗。
+        if (before && after && (before.origin === 'opening') !== (after.origin === 'opening')) {
+          originTransitionProducts.add(before.productId);
+          originTransitionProducts.add(after.productId);
+        }
+      }
       const changedOrders = new Set<string>();
       for (const [id, value] of planned.puts.get('order') ?? []) {
         if (canonicalJson(original.get(`order:${id}`)) !== canonicalJson(value)) changedOrders.add(id);
@@ -1960,6 +2098,8 @@ async function applyRemoteBatch(
           .map((line) => toSnapshot(line))
           .filter((line): line is Record<string, unknown> => Boolean(line));
       }
+      // Reconcile a newer live line against deferred intent before drainPendingLines can apply an older tombstone.
+      await advancePendingLineForLocalWinner(planned, knownRows, current);
       const appliedCount = await applyPlannedChanges(planned, parentTombstones, opts.drainAll);
       await finalizeRemoteOrderUndo(orderRows.keys(), planned.impact);
       await pruneRemoteOrderUndo();
@@ -1974,10 +2114,16 @@ async function applyRemoteBatch(
       for (const id of planned.puts.get('order')?.keys() ?? []) {
         if (!knownIds.has(`order:${id}`)) added += 1;
       }
-      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending };
+      return { plan: planned, applied: appliedCount, newOrders: added, knownRows, pending, openingBatches,
+        originTransitionProducts: [...originTransitionProducts] };
     }
   );
   if (!plan) return { ...empty(), pending };
+  if (openingBatches.length > 0) {
+    // 主事务提交后才读完整账本重放，不能在入站事务里嵌套仓库的快照/outbox 事务。
+    await assertLease(opts.lease);
+    await refreshClosedSummariesAfterOpeningStock(openingBatches, originTransitionProducts);
+  }
   if (opts.parentTombstones) {
     opts.parentTombstones.clear();
     parentTombstones.forEach((id) => opts.parentTombstones!.add(id));
@@ -2222,32 +2368,35 @@ async function readClearMark(cfg: SyncConfig): Promise<number> {
  * 「已清空」就被悄悄撤销了。这里在 push 之前丢掉这些旧改动；
  * 清空**之后**产生的新改动 `queuedAt >= clearedAt` 不受影响，照常推送（本地优先不破）。
  *
- * 这一步只在本地水位 > 0 时打探针（水位为 0 时本来就要全量拉，不需要标记），
- * 且 syncNow 会把返回值直接交给 `pull`，一轮同步只探一次。
+ * 游标为 0 且发件箱为空、又没有持久重放义务时才跳过探针；若仍有本机待推送行，必须先检查远端清空标记。
+ * syncNow 会把返回值直接交给 `pull`，一轮同步只探一次。
  */
 async function resolvePullStart(
   cfg: SyncConfig
 ): Promise<{ cursor: PullCursor; cleared: boolean }> {
   const local: PullCursor = { ts: lastPullAt(), id: lastPullId() };
-  // Confirmed reconnect compares the marker atomically at RPC; keep its queue intact until then.
-  if (await bindings.get(`reconnect-baseline:${protocolScope(cfg)}`)) return { cursor: local, cleared: false };
-  // 水位为 0 时本来就要全量拉取，不必多打一次探针
-  if (local.ts <= 0) return { cursor: local, cleared: false };
-
-  const mark = await readClearMark(cfg);
-  if (mark <= 0 || mark === clearedMark()) return { cursor: local, cleared: false };
-
-  // 先落盘再开拉：即使本轮中途失败，也不会反复重置、卡在同一份全量重放上
-  const reset: PullCursor = { ts: 0, id: '' };
-  await writeRunMarkers(runLeases.get(cfg), () => { setClearedMark(mark); setLastPullCursor(reset); });
-
-  // 先作废「清空前的旧改动」，再进入推送/重放
-  const dropped = await dropOutboxQueuedBefore(mark, runLeases.get(cfg));
-  if (dropped > 0) {
-    appendWarn(`清空账本：丢弃 ${dropped} 条清空前的待推送改动（它们属于被清掉的旧账本）`);
+  let obligation = await clearReplayObligation(cfg);
+  // Reconnect owns its queue until confirmation; never consume an unrelated clear obligation.
+  if (await bindings.get(`reconnect-baseline:${protocolScope(cfg)}`)) {
+    if (obligation) throw new Error('清空重放尚未完成，请先核对重新连接状态');
+    return { cursor: local, cleared: false };
   }
-  // cleared=true 让本轮 pull 不把「清空产生的墓碑」当成「对方删掉了你的单」（H3）
-  return { cursor: reset, cleared: true };
+  // A durable obligation is checked before the zero-cursor shortcut: localStorage may be half-published.
+  if (local.ts <= 0 && !obligation && await db.outbox.count() === 0) return { cursor: local, cleared: false };
+  const mark = await readClearMark(cfg);
+  if (mark > 0 && (obligation ? mark > obligation.clearedAt : mark !== clearedMark())) {
+    const dropped = await dropOutboxQueuedBefore(cfg, mark, runLeases.get(cfg));
+    if (dropped > 0) appendWarn(`清空账本：丢弃 ${dropped} 条清空前的待推送改动（它们属于被清掉的旧账本）`);
+    obligation = await clearReplayObligation(cfg);
+  }
+  if (!obligation) return { cursor: local, cleared: false };
+  // IDB is authoritative until scan completion. Every partial localStorage publication is retryable.
+  await writeRunMarkers(runLeases.get(cfg), () => {
+    setLastPullCursor(obligation!.cursor);
+    localStorage.removeItem(LS.lastReplayCursor);
+    setClearedMark(obligation!.clearedAt);
+  });
+  return { cursor: obligation.cursor, cleared: true };
 }
 
 /**
@@ -2258,11 +2407,14 @@ async function resolvePullStart(
  * 只删发件箱、不碰业务表：真正删除本地旧记录仍由远端墓碑（全量重放）完成，
  * 这样即使丢弃后拉取失败，本机账本也还在，不会变成「数据凭空消失」。
  */
-async function dropOutboxQueuedBefore(clearedAt: number, lease?: SyncLease): Promise<number> {
+async function dropOutboxQueuedBefore(cfg: SyncConfig, clearedAt: number, lease?: SyncLease): Promise<number> {
   return db.transaction('rw', [db.outbox, db.syncMeta], async () => {
     await assertLease(lease);
     const stale = await db.outbox.where('queuedAt').below(clearedAt).primaryKeys();
     await db.outbox.bulkDelete(stale);
+    await pullScans.delete(pullScanKey(cfg));
+    await clearReplays.put({ key: clearReplayKey(cfg), kind: 'clear-replay', scope: protocolScope(cfg),
+      clearEpoch: runProtocols.get(cfg)?.clearEpoch ?? 0, clearedAt, cursor: { ts: 0, id: '' } });
     return stale.length;
   });
 }
@@ -2277,6 +2429,8 @@ interface PullPassResult {
   capped: boolean;
   /** 本轮扫到的最后一个位置：capped 时据此续扫，避免下一轮从 0 重来 */
   cursor: PullCursor;
+  /** 本轮真正扫描到的页尾；可能小于单调持久化水位，用于 capped 续扫。 */
+  scanCursor: PullCursor;
   /** 被「本地还有待推送改动」跳过的行数（不是错误，只用于诊断） */
   skippedPending: number;
   /** 被入站校验判非法而跳过的行数 */
@@ -2307,6 +2461,8 @@ async function pullOnce(
     replay: boolean;
     parents: ParentLookupContext;
     suppressRemoved?: boolean;
+    /** Durable capped incremental scan tail, separate from the monotone watermark. */
+    requestStart?: PullCursor;
     /**
      * B3 进度回调：每应用完一页就报一次「本轮累计已拉行数」。
      * 只用于新设备首次接入的「正在下载历史…（已拉 N 条）」提示，
@@ -2317,8 +2473,9 @@ async function pullOnce(
 ): Promise<PullPassResult> {
   // 持久化游标：只按真实行尾推进（绝不写入回退后的起点）
   let cursor = start;
-  // 请求游标：本轮第一页叠加重叠窗口，后续页从真实游标继续翻
-  let requestCursor = opts.replay ? start : pullStartCursor(start);
+  // 请求扫描游标与持久水位分离：overlap 首页可能完全早于 watermark；后续页仍须从
+  // 已扫描页尾继续，不能用单调水位作为请求起点而跳过未读的 overlap 行。
+  let requestCursor = opts.requestStart ?? (opts.replay ? start : pullStartCursor(start));
   let pulled = 0;
   let pulledOrders = 0;
   let capped = false;
@@ -2380,15 +2537,15 @@ async function pullOnce(
     // 先落库、核租约，再推进游标：暂停后的迟到响应不得移动新账本水位。
     cursor = nextCursor(rows, cursor);
     await writeRunMarkers(runLeases.get(cfg), () => { if (opts.persistCursor) setLastPullCursor(cursor); });
-    // 重叠窗口只用于第一页：后续页跟着真实游标走，否则会反复拉同一段
-    requestCursor = cursor;
+    // 水位单调性只约束持久化，不约束扫描进度；后续请求按该页真实尾部继续。
+    requestCursor = nextCursor(rows, requestCursor);
     if (rows.length < PAGE_SIZE) break;
     if (page < MAX_PAGES - 1) continue;
 
     // 页数配额用满且最后一页是整页：补一次 limit=1 的探测，确认后面到底还有没有数据。
     // 探测为空 → 本轮已经扫到尾，不算 capped（否则账本恰好 1 万行时永远判 capped，
     // 每轮同步都从 0 重放一遍）；探测有行 → 确实还有后续，交给调用方续扫。
-    const probe = await fetchRemotePage(cfg, cursor, 1);
+    const probe = await fetchRemotePage(cfg, requestCursor, 1);
     capped = probe.length > 0;
   }
   // 后页补齐明细后，刷新先前页累计的订单变更能力；读取和完成性判定共用短事务。
@@ -2399,7 +2556,7 @@ async function pullOnce(
       await finalizeRemoteOrderUndo(affectedOrders, impact);
     });
   }
-  return { pulled, pulledOrders, capped, cursor, skippedPending, skippedInvalid, impact };
+  return { pulled, pulledOrders, capped, cursor, scanCursor: requestCursor, skippedPending, skippedInvalid, impact };
 }
 
 /**
@@ -2473,18 +2630,56 @@ async function pull(
     from = resolved.cursor;
     clearedThisRound = resolved.cleared;
   }
+  const obligation = await clearReplayObligation(cfg);
+  if (obligation) {
+    // Clear replay has its own durable tail, independent of today's replay flag and overlap watermark.
+    const parents: ParentLookupContext = { attempted: new Set(), tombstones: new Set() };
+    const pass = await pullOnce(cfg, obligation.cursor, true, {
+      persistCursor: true, replay: true, parents, suppressRemoved: true, onPull
+    });
+    warnSkippedRows(pass.skippedPending, pass.skippedInvalid);
+    await db.transaction('rw', db.syncMeta, async () => {
+      await assertLease(runLeases.get(cfg));
+      const current = await clearReplayObligation(cfg);
+      if (!current || current.clearedAt !== obligation.clearedAt) return;
+      if (pass.capped) await clearReplays.put({ ...current, cursor: pass.cursor });
+      else {
+        // Publish completion before deleting the obligation: a storage failure leaves retryable work.
+        setLastPullCursor(pass.cursor);
+        localStorage.removeItem(LS.lastReplayCursor);
+        setClearedMark(current.clearedAt);
+        setLastReplayDate(localDate());
+        await clearReplays.delete(current.key);
+      }
+    });
+    if (pass.capped) warnReplayIncomplete(pass.cursor.ts);
+    else clearWarnByPrefix(WARN_REPLAY_PREFIX);
+    return { pulled: pass.pulled, pulledOrders: pass.pulledOrders, impact: pass.impact, hasMore: pass.capped };
+  }
   // 本轮是否从 0 全量重放（首次 / 清空账本后）：全量时看到标记行即可直接对齐，不必多打探针
   const replayAll = from.ts <= 0;
   const impact = emptyRemoteImpact();
   const parents: ParentLookupContext = { attempted: new Set(), tombstones: new Set() };
 
   // 增量轮：起点叠加重叠窗口，持久化水位按真实行尾推进
+  const scanKey = pullScanKey(cfg);
+  const epoch = runProtocols.get(cfg)?.clearEpoch ?? 0;
+  const savedScan = await pullScans.get(scanKey);
+  const requestStart = savedScan && savedScan.clearEpoch === epoch ? savedScan.cursor : undefined;
   const incremental = await pullOnce(cfg, from, replayAll, {
     persistCursor: true,
     replay: false,
     parents,
     suppressRemoved: clearedThisRound,
+    requestStart,
     onPull
+  });
+  // Preserve the actual page tail across capped rounds, without moving the monotone watermark.
+  // Network/apply errors throw before this point, so retries repeat the prior safe scan position.
+  await db.transaction('rw', db.syncMeta, async () => {
+    await assertLease(runLeases.get(cfg));
+    if (incremental.capped) await pullScans.put({ key: scanKey, clearEpoch: epoch, cursor: incremental.scanCursor });
+    else await pullScans.delete(scanKey);
   });
   const pulled = incremental.pulled;
   const pulledOrders = incremental.pulledOrders;
@@ -2528,6 +2723,9 @@ export interface ConflictView {
   localText: string;
   /** 云端值摘要 */
   remoteText: string;
+  /** The local baseline captured by this conflict still matches the current row. */
+  canAdopt: boolean;
+  disabledReason?: string;
 }
 
 const CONFLICT_KIND_LABEL: Record<string, string> = {
@@ -2621,13 +2819,23 @@ function conflictValueText(kind: string, raw: unknown): string {
 
 /**
  * 读取冲突列表（设置页「查看」用）。
- * 只读 `conflicts` 表，不触发任何网络请求；按时间倒序，最新的冲突排在最上面。
+ * 只读本机冲突与当前记录，不触发网络请求；历史按时间倒序，当前基线变化时旧操作失效。
  */
 export async function loadConflicts(): Promise<ConflictView[]> {
   const rows = await db.conflicts.orderBy('at').reverse().toArray();
-  return rows.map((row) => {
+  return Promise.all(rows.map(async (row) => {
     const local = safeParse(row.local);
     const remote = safeParse(row.remote);
+    const kind = KNOWN_KINDS.has(row.kind as Kind) ? row.kind as Kind : null;
+    const current = kind && row.kind !== 'setting'
+      ? await TABLE_BY_KIND[kind].get(row.recordId)
+      : kind === 'setting' ? await db.settings.get(row.recordId) : undefined;
+    const baselineStillCurrent = kind === 'setting'
+      ? isPlainObject(local) && isPlainObject(current) && typeof local.value === 'string' && current.value === local.value
+      : current !== undefined && canonicalJson(current) === canonicalJson(isPlainObject(local)
+        ? { ...local, id: row.recordId }
+        : local);
+    const canAdopt = Boolean(baselineStillCurrent);
     return {
       id: row.id ?? 0,
       at: row.at,
@@ -2635,19 +2843,23 @@ export async function loadConflicts(): Promise<ConflictView[]> {
       recordId: row.recordId,
       title: conflictTitle(row.kind, row.recordId, local, remote),
       localText: conflictValueText(row.kind, local),
-      remoteText: conflictValueText(row.kind, remote)
+      remoteText: conflictValueText(row.kind, remote),
+      canAdopt,
+      disabledReason: canAdopt ? undefined : '本机记录已更新：此冲突仅供核对，用云端操作已失效'
     };
-  });
+  }));
 }
 
 /**
  * 采用云端版本（设置页「用云端」）：把冲突行里的 `remote` 快照写回本地，然后删掉这条冲突。
  *
- * 为什么直接写库而不是复用 pull：冲突行已经保存了完整的远端快照，单条重放要重造
+ * 冲突行只保存该记录快照，订单没有子行快照，因此采用前必须核对本机明细清单/金额。
+ * 为什么直接写库而不是复用 pull：单条重放要重造
  * 分页/游标/校验一整套上下文；这里走与入站落库**同一套**校验（parseRemoteRecord）
  * 和字段投影，既简单又不会把脏字段写进业务表。
  *
- * 不额外入队：写进去的就是云端现有版本，本地与云端已经一致；再推一次只会多一轮写放大。
+ * 只采用已保存的云端快照：本机基线变化时拒绝，不把历史快照当作当前云端的新读取结果。
+ * 沿用不额外入队的采纳规则；未观察到的远端后续变化仍由正常同步负责。
  * 写入放在事务里，冲突删除与业务写入同生共死 —— 中途失败时冲突行仍在，用户可以重试。
  */
 export async function adoptRemoteConflict(id: number): Promise<void> {
@@ -2665,22 +2877,38 @@ export async function adoptRemoteConflict(id: number): Promise<void> {
     await assertWritable();
     await assertWriteGeneration(row.dataGeneration ?? 0);
     if (canonicalJson(await db.conflicts.get(id)) !== canonicalJson(row)) throw new Error('冲突快照已变化，请重新核对');
-    const local = safeParse(row.local) as Record<string, unknown> | null;
-    const current = await TABLE_BY_KIND[kind].get(row.recordId);
-    const comparableLocal = kind === 'setting' ? local : local ? { ...local, id: row.recordId } : local;
-    if (canonicalJson(current ?? null) !== canonicalJson(comparableLocal ?? null)) {
-      throw new Error('本机记录在冲突后已修改，请重新核对');
-    }
-    if (kind === 'order' && local && typeof local === 'object' && Array.isArray(local.lineIds)) {
+    const currentLocal = await TABLE_BY_KIND[kind].get(row.recordId);
+    const localBaseline = safeParse(row.local);
+    const baselineStillCurrent = kind === 'setting'
+      ? isPlainObject(localBaseline) && isPlainObject(currentLocal) && typeof localBaseline.value === 'string' && currentLocal.value === localBaseline.value
+      : currentLocal !== undefined && canonicalJson(currentLocal) === canonicalJson(isPlainObject(localBaseline)
+        ? { ...localBaseline, id: row.recordId }
+        : localBaseline);
+    if (!baselineStillCurrent) throw new Error('本机记录已更新：此冲突仅供核对，用云端操作已失效');
+    if (kind === 'order' && isPlainObject(localBaseline) && Array.isArray(localBaseline.lineIds)) {
       const currentLines = await db.lines.where('orderId').equals(row.recordId).toArray();
-      if (!compareLineSetAndTotal(current as SalesOrder | undefined, currentLines,
-        local.lineIds as string[], typeof local.totalFen === 'number' ? local.totalFen : undefined)) {
+      if (!compareLineSetAndTotal(currentLocal as SalesOrder | undefined, currentLines,
+        localBaseline.lineIds as string[], typeof localBaseline.totalFen === 'number' ? localBaseline.totalFen : undefined)) {
         throw new Error('本机订单明细在冲突后已修改，请重新核对');
       }
     }
     const queued = await db.outbox.get(`${kind}:${row.recordId}`);
     if ((queued?.revision ?? null) !== (row.localRevision ?? null)) {
       throw new Error('本机记录在冲突后已有新修改，请重新核对');
+    }
+    if (kind === 'order') {
+      const remoteOrder = { ...projectDeclaredFields('order', parsed), id: row.recordId } as SalesOrder;
+      const localLines = await db.lines.where('orderId').equals(row.recordId).toArray();
+      if (remoteOrder.lineIds !== undefined) {
+        if (!compareLineSetAndTotal(remoteOrder, localLines, remoteOrder.lineIds, remoteOrder.totalFen)) {
+          throw new Error('云端订单明细清单与本机明细不一致；请先同步完整明细后重试采用');
+        }
+      } else if (!Number.isFinite(remoteOrder.totalFen) ||
+        localLines.some((line) => line.orderId !== row.recordId || !Number.isFinite(line.qtyBase) || line.qtyBase <= 0 ||
+          !Number.isFinite(line.amountFen) || line.amountFen < 0) ||
+        localLines.reduce((sum, line) => sum + line.amountFen, 0) !== remoteOrder.totalFen) {
+        throw new Error('云端旧版订单总额与本机明细不一致；请先核对明细后重试采用');
+      }
     }
     if (kind === 'setting') {
       const value = parsed.value;
@@ -2728,6 +2956,22 @@ export function initialSyncPending(): boolean {
   return !lastSyncAt() || localStorage.getItem(LS.initialPending) === '1' || Boolean(localStorage.getItem(LS.lastReplayCursor));
 }
 
+async function countIncompleteManifestOrders(): Promise<number> {
+  const orders = await db.orders.toArray();
+  const manifested = orders.filter((order) => Array.isArray(order.lineIds));
+  if (manifested.length === 0) return 0;
+  const lines = await db.lines.where('orderId').anyOf(manifested.map((order) => order.id)).toArray();
+  const byOrder = new Map<string, SaleLine[]>();
+  for (const line of lines) {
+    if (!line) continue;
+    const group = byOrder.get(line.orderId) ?? [];
+    group.push(line);
+    byOrder.set(line.orderId, group);
+  }
+  return manifested.filter((order) =>
+    !compareLineSetAndTotal(order, byOrder.get(order.id) ?? [], order.lineIds, order.totalFen)).length;
+}
+
 export async function syncNow(
   cfg: SyncConfig,
   onPull?: (pulled: number) => void
@@ -2750,10 +2994,14 @@ export async function syncNow(
   const pushed = reconciled ?? await pushOutbox(cfg, deviceId);
   const { pulled, pulledOrders, impact, hasMore: capped } = await pull(cfg, start.cursor, start.cleared, onPull);
   const deferredLines = await db.remotePendingLines.count();
-  const hasMore = capped || deferredLines > 0;
+  const incompleteOrders = await countIncompleteManifestOrders();
+  const hasMore = capped || deferredLines > 0 || incompleteOrders > 0;
   const waitingPrefix = '明细等待主单同步';
-  if (deferredLines > 0) replaceWarnByPrefix(waitingPrefix, `${waitingPrefix}：${deferredLines} 条，后续同步会继续补查`);
+  if (deferredLines > 0) replaceWarnByPrefix(waitingPrefix, `${waitingPrefix}：${deferredLines} 条；父单可能未到，或与本机待推订单/清单冲突，后续同步重试并需核对`);
   else clearWarnByPrefix(waitingPrefix);
+  const incompletePrefix = '订单明细不完整';
+  if (incompleteOrders > 0) replaceWarnByPrefix(incompletePrefix, `${incompletePrefix}：${incompleteOrders} 单的清单/金额与本机明细不符；首次同步保持未完成，请检查云端分页或该订单`);
+  else clearWarnByPrefix(incompletePrefix);
   await writeRunMarkers(lease, () => {
     if (initialSyncPending()) {
       if (hasMore) localStorage.setItem(LS.initialPending, '1');

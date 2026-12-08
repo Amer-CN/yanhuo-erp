@@ -1,0 +1,36 @@
+{
+  "probe": "task-sync-G6-review-native-stale-ui-red",
+  "captured": "2026-12-08, before the review fix was complete",
+  "browser": "Chromium non-persistent context",
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "scenario": "open eligible conflict, mutate current order through Dexie while sheet remains open, then inspect and invoke the stale DOM action through el.click()",
+  "syncDisabled": "1",
+  "externalRequestsBlocked": [],
+  "initial": {
+    "loadConflictsCanAdopt": true,
+    "buttonDisabled": false,
+    "reasonVisible": false
+  },
+  "afterDexieUpdate": {
+    "currentOrderPayMethod": "alipay",
+    "freshLoadConflictsCanAdopt": false,
+    "freshDisabledReason": "本机记录已更新：此冲突仅供核对，用云端操作已失效",
+    "mountedButtonDisabled": false,
+    "mountedReasonVisible": false
+  },
+  "afterStaleActionAttempt": {
+    "apiRejected": true,
+    "toast": "没采用云端版本：本机记录已更新：此冲突仅供核对，用云端操作已失效",
+    "currentOrder": {
+      "id": "g6-open-order",
+      "payMethod": "alipay",
+      "updatedAt": "2026-12-01T11:00:00.000Z",
+      "totalFen": 1000
+    },
+    "matchingLinePreserved": true,
+    "conflictPreserved": true,
+    "outbox": [],
+    "buttonStillEnabled": true
+  },
+  "conclusion": "Transaction guard prevented data loss, but the already-open UI card did not re-render to the stale disabled state; user can retry and receive the same failure repeatedly."
+}

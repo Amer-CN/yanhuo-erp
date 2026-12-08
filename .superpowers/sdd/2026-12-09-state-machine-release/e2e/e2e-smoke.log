@@ -1,0 +1,18 @@
+[1] 首屏
+  screenshot -> docs/screenshots/e2e/01-首屏.png
+[2] 记一笔（两种商品）
+  screenshot -> docs/screenshots/e2e/02-记一笔.png
+  screenshot -> docs/screenshots/e2e/03-已记一单.png
+[3] 进货
+  screenshot -> docs/screenshots/e2e/04-进货.png
+    toast: 已进货 大地红 1000 响 3 挂
+[4] 库存
+  screenshot -> docs/screenshots/e2e/05-库存.png
+[5] 报表
+  screenshot -> docs/screenshots/e2e/06-报表.png
+[6] 商品管理
+  screenshot -> docs/screenshots/e2e/07-商品.png
+[7] 设置
+  screenshot -> docs/screenshots/e2e/08-设置.png
+
+OK：v2 开单/进货/库存/报表/设置全流程通过

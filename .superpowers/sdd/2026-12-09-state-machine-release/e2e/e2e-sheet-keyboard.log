@@ -1,0 +1,2 @@
+OK: initial Shift+Tab stays in the open sheet
+OK: nested Tab/Shift+Tab traverse top-level actions; Escape closes one layer

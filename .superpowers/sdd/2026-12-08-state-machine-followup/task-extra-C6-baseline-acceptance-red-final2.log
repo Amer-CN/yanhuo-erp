@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C6-acceptance.py", line 271, in <module>
+    use_settings_source(options.label)
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C6-acceptance.py", line 110, in use_settings_source
+    target = HERE / f'task-extra-C6-baseline-live-{label}.tsx'
+NameError: name 'HERE' is not defined

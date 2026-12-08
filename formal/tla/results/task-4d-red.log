@@ -1,0 +1,111 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/opening-stock-carryover
+
+ ❯ tests/sync-reconnect.test.ts (24 tests | 1 failed | 23 skipped) 118ms
+   × sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations 116ms
+     → expected { …(4) } to be undefined
+   ↓ sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict
+   ↓ sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview
+   ↓ sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows
+   ↓ sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots
+   ↓ sync reconnect > rejects a changed clear marker even when every business row is unchanged
+   ↓ sync reconnect > fails closed for offline and preserves the persistent pause
+   ↓ sync reconnect > fails closed for invalid-page and preserves the persistent pause
+   ↓ sync reconnect > fails closed for invalid-record and preserves the persistent pause
+   ↓ sync reconnect > preserves the pause when config storage fails after the atomic database commit
+   ↓ sync reconnect > rejects changed generation and modified preview scope before applying anything
+   ↓ sync reconnect > rejects unsafe order grouping: missing-header
+   ↓ sync reconnect > rejects unsafe order grouping: incomplete-lines
+   ↓ sync reconnect > rejects unsafe order grouping: shared-line
+   ↓ sync reconnect > ignores device settings while retaining legacy complete order groups
+   ↓ sync reconnect > previews a paginated ledger snapshot without applying or queuing records
+   ↓ sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows
+   ↓ sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete
+   ↓ sync reconnect > groups each order with its complete lines and applies a selected local version together
+   ↓ sync reconnect > rejects a stale local snapshot and keeps the ledger paused
+   ↓ sync reconnect > rejects a stale remote snapshot and keeps the ledger paused
+   ↓ sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success
+   ↓ sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails
+   ↓ sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger
+ ❯ tests/sync-reconcile.test.ts (16 tests | 2 failed | 14 skipped) 211ms
+   ↓ confirmed reconnect atomic baseline upload > persists the exact sorted remote projection including clear marker only when uploads are queued
+   ↓ confirmed reconnect atomic baseline upload > uses the same exact raw expected projection as the actual PostgreSQL fixture
+   ↓ confirmed reconnect atomic baseline upload > does not create a baseline for a remote-only union and does not infer deletion from remote absence
+   ↓ confirmed reconnect atomic baseline upload > choosing a local order queues delete only for that order remote-extra live lines
+   ↓ confirmed reconnect atomic baseline upload > pauses with no remote mutation when another device updates after confirmation before RPC
+   × confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=false) 112ms
+     → expected { key: 'state', generation: 3, …(6) } to match object { paused: true, …(1) }
+(6 matching properties omitted from actual)
+   × confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=true) 97ms
+     → expected { key: 'state', generation: 3, …(6) } to match object { paused: true, …(1) }
+(6 matching properties omitted from actual)
+   ↓ confirmed reconnect atomic baseline upload > retries a committed response-loss operation with its exact durable request across newer local/remote edits
+   ↓ confirmed reconnect atomic baseline upload > a newer local revision written during RPC survives the old receipt ACK
+   ↓ confirmed reconnect atomic baseline upload > pause during RPC aborts the signal and prevents late ACK or baseline deletion
+   ↓ confirmed reconnect atomic baseline upload > missing reconcile RPC pauses safely without regular POST fallback (legacy capabilities=false)
+   ↓ confirmed reconnect atomic baseline upload > missing reconcile RPC pauses safely without regular POST fallback (legacy capabilities=true)
+   ↓ confirmed reconnect atomic baseline upload > rejects a missing upsert row rather than turning it into a remote tombstone
+   ↓ confirmed reconnect atomic baseline upload > disabling an already-paused reconnect preserves its recovery reason and generation
+   ↓ confirmed reconnect atomic baseline upload > snapshot undo, conflict adoption, and record dropping reject writes during maintenance
+   ↓ confirmed reconnect atomic baseline upload > a baseline-free queue keeps the existing regular upload path
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=false)
+ FAIL  tests/sync-reconcile.test.ts > confirmed reconnect atomic baseline upload > stale generation pauses recoverably and reconfirm preserves sent evidence (sent=true)
+AssertionError: expected { key: 'state', generation: 3, …(6) } to match object { paused: true, …(1) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "paused": true,
+-   "reason": StringContaining "重新预览",
++   "paused": false,
++   "reason": null,
+  }
+
+ ❯ tests/sync-reconcile.test.ts:212:37
+    210|     const paused = await pauseSync('user'); await resumeSync(paused.ge…
+    211|     await expect(syncNow(CFG)).rejects.toThrow(/重新预览/);
+    212|     expect(await readSyncControl()).toMatchObject({ paused: true, reas…
+       |                                     ^
+    213|     expect(store.get('yh-sync-disabled')).toBe('1');
+    214|     expect(await meta.get(BASELINE_KEY)).toEqual(baseline);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations
+AssertionError: expected { …(4) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "clearEpoch": 0,
+  "cursor": {
+    "id": "product:tail",
+    "ts": 1794657600000,
+  },
+  "key": "clear-replay:[\"http://127.0.0.1:54321\",\"ledger-a\"]",
+  "scope": "[\"http://127.0.0.1:54321\",\"ledger-a\"]",
+}
+
+ ❯ tests/sync-reconnect.test.ts:122:45
+    120|     preview = await prepareReconnect(CFG);
+    121|     await confirmReconnect(preview, {});
+    122|     expect(await metadata.get(rows[0].key)).toBeUndefined();
+       |                                             ^
+    123|     expect(await metadata.get(rows[1].key)).toBeUndefined();
+    124|     expect(await metadata.bulkGet(rows.slice(2).map(row => row.key))).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 37 skipped (40)
+   Start at  18:30:44
+   Duration  1.93s (transform 459ms, setup 1.05s, collect 177ms, tests 329ms, environment 0ms, prepare 391ms)
+

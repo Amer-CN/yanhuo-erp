@@ -1,0 +1,17 @@
+{
+  "model": "Reconnect",
+  "config": "Reconnect_preview_mutant.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvPreviewSafety",
+  "matchedViolation": "InvPreviewSafety",
+  "statesGenerated": 268,
+  "distinctStates": 143,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-mutants\\Reconnect-Reconnect_preview_mutant-20261207-191533-722.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-mutants\\Reconnect-Reconnect_preview_mutant-20261207-191533-722.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-mutants\\Reconnect-Reconnect_preview_mutant-20261207-191533-722.log.stderr.txt"
+}

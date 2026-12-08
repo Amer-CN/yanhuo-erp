@@ -3,6 +3,7 @@
 //       商品和设置是可变数据，按 updatedAt / 导入优先。
 
 import { db } from './db';
+import { validateBackup } from './backupValidation';
 import { enqueueInTx, SKIP_SETTINGS, syncWanted, type OutboxItem } from './outbox';
 import { canonicalJson } from './canonical';
 import { fifoAllocate, sessionReport } from './calc';
@@ -82,21 +83,23 @@ export interface MergeResult {
 }
 
 export function parseBackup(text: string): BackupFile {
-  const obj = JSON.parse(text) as Partial<BackupFile>;
+  let obj: Partial<BackupFile>;
+  try { obj = JSON.parse(text) as Partial<BackupFile>; }
+  catch { throw new Error('备份 JSON 无效（backup.json），未导入或替换任何数据；本机原数据已保留。请核对完整备份后重试。'); }
   if (!obj || obj.app !== 'yanhuo-erp' || !obj.data) {
-    throw new Error('不是本工具导出的备份文件');
+    throw new Error('不是本工具导出的备份文件，未导入或替换任何数据；本机原数据已保留。请核对完整备份后重试。');
   }
+  validateBackup(obj);
   const d = obj.data;
-  if (!Array.isArray(d.products) || !Array.isArray(d.orders)) {
-    throw new Error('备份文件结构不完整');
-  }
   return {
+    ...obj,
     app: 'yanhuo-erp',
     version: obj.version === 2 ? 2 : 1,
     exportedAt: obj.exportedAt ?? nowIso(),
     deviceId: obj.deviceId ?? '',
     ...(obj.capabilities?.completeOrderManifest === true ? { capabilities: { completeOrderManifest: true } } : {}),
     data: {
+      ...d,
       products: d.products ?? [],
       batches: d.batches ?? [],
       orders: d.orders ?? [],
@@ -106,6 +109,15 @@ export function parseBackup(text: string): BackupFile {
       settings: d.settings ?? []
     }
   };
+}
+
+function assertSafeDerivedSummary(sessionId: string, report: ReturnType<typeof sessionReport>): void {
+  // Only the freshly computed report is checked; preserved summary metadata is not numeric input.
+  for (const [field, value] of Object.entries(report)) {
+    if (!Number.isSafeInteger(value)) {
+      throw new Error(`场次 ${sessionId} 的派生摘要 ${field} 超出有限安全整数范围，未合并任何数据；本机原账本已保留。请核对场次合计后重试。`);
+    }
+  }
 }
 
 /** 流水只增：按 id 取差集写入，返回实际新增行供同事务入队。 */
@@ -411,6 +423,7 @@ export function localDataFingerprint(data: AppData): string {
 
 /** 合并备份；订单按完整组决策，其他流水保持既有合并语义。 */
 export async function importMerge(backup: BackupFile, options: ImportMergeOptions = {}): Promise<MergeResult> {
+  validateBackup(backup);
   const data = backup.data;
   const result: MergeResult = {
     productsAdded: 0,
@@ -516,6 +529,25 @@ export async function importMerge(backup: BackupFile, options: ImportMergeOption
       if (orderPlan.lineIdsToDelete.length) await db.lines.bulkDelete(orderPlan.lineIdsToDelete);
       if (orderPlan.linesToPut.length) await db.lines.bulkPut(orderPlan.linesToPut);
       const legacyLines = await addOnly(db.lines, orderPlan.linesForAddOnly);
+      // Check the committed aggregate after legacy UUID skips as well as explicit replacements.
+      // An invalid resulting group aborts every imported table and its outbox entries.
+      const writtenOrderIds = new Set([
+        ...orderPlan.ordersToPut.map((order) => order.id),
+        ...orderPlan.linesToPut.map((line) => line.orderId),
+        ...legacyLines.map((line) => line.orderId)
+      ]);
+      for (const orderId of writtenOrderIds) {
+        const header = await db.orders.get(orderId);
+        const children = await db.lines.where('orderId').equals(orderId).toArray();
+        const ids = new Set(children.map((line) => line.id));
+        const declared = header?.lineIds;
+        const sum = children.reduce((total, line) => total + line.amountFen, 0);
+        if (!header || children.length === 0 || !Number.isSafeInteger(header.totalFen) || !Number.isSafeInteger(sum) || sum !== header.totalFen ||
+          (declared !== undefined && (!Array.isArray(declared) || declared.length !== ids.size ||
+            new Set(declared).size !== declared.length || declared.some((id) => !ids.has(id))))) {
+          throw new Error(`订单明细不一致（${orderId}），未合并任何数据。请核对完整订单备份后重试；本机原数据已保留。`);
+        }
+      }
       const adjustments = await addOnly(db.adjustments, data.adjustments ?? []);
       result.batchesAdded = batches.length;
       result.linesAdded += legacyLines.length;
@@ -534,15 +566,30 @@ export async function importMerge(backup: BackupFile, options: ImportMergeOption
       const incomingSessions = data.sessions ?? [];
       const existingSessions = await db.sessions.bulkGet(incomingSessions.map((s) => s.id));
       const toPutSessions: Session[] = [];
+      // Compute imported closed snapshots before comparing/writing them. A stale incoming
+      // snapshot must not first replace a correct local snapshot on every repeated import.
+      const ledger = incomingSessions.some((session) => session.status === 'closed')
+        ? await Promise.all([db.orders.toArray(), db.lines.toArray(), db.batches.toArray()]) : undefined;
+      const sessionFifo = ledger ? fifoAllocate(ledger[2], ledger[0], ledger[1]) : undefined;
+      const derive = (session: Session, current?: Session): Session => {
+        if (session.status !== 'closed' || !ledger || !sessionFifo) return session;
+        const report = sessionReport(session.id, ledger[0], ledger[1], sessionFifo);
+        assertSafeDerivedSummary(session.id, report);
+        const summary = { ...session.summary, ...report };
+        if (canonicalJson(summary) === canonicalJson(session.summary)) return session;
+        const corrected = { ...session, summary };
+        if (current && canonicalJson({ ...corrected, updatedAt: current.updatedAt }) === canonicalJson(current)) return current;
+        return { ...corrected, updatedAt: nowIso() };
+      };
       for (let i = 0; i < incomingSessions.length; i++) {
         const inc = incomingSessions[i];
         const cur = existingSessions[i];
         if (!cur) {
-          toPutSessions.push(inc);
+          toPutSessions.push(derive(inc));
           result.sessionsAdded++;
           continue;
         }
-        const merged = mergeSessionPair(cur, inc);
+        const merged = derive(mergeSessionPair(cur, inc), cur);
         if (canonicalJson(merged) !== canonicalJson(cur)) {
           toPutSessions.push(merged);
           result.sessionsUpdated++;
@@ -585,7 +632,9 @@ export async function importMerge(backup: BackupFile, options: ImportMergeOption
         const at = nowIso();
         const summaryUpdates: Session[] = [];
         for (const session of closedSessions) {
-          const summary = sessionReport(session.id, finalOrders, finalLines, fifo);
+          const report = sessionReport(session.id, finalOrders, finalLines, fifo);
+          assertSafeDerivedSummary(session.id, report);
+          const summary = { ...session.summary, ...report };
           if (canonicalJson(summary) === canonicalJson(session.summary)) continue;
           summaryUpdates.push({ ...session, summary, updatedAt: at });
         }

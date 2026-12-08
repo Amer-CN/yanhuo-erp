@@ -1,0 +1,17 @@
+# Formal Task5b: public numeric writer boundaries
+
+Approved audit continuation; source survey is `.superpowers/formal/input-recovery-candidate-triage.md` section1. Raw backup validation Task4c is separate and committed; this task closes public repo writer paths, not UI redesign.
+
+## Scope
+- Only source `src/db/repo.ts`, optional new pure `src/db/numericValidation.ts` if repeated helpers justify it. `calc.ts` may be read, do not change rendered arithmetic behavior without actual failing test and lead notification.
+- Tests new `tests/repo-numeric.test.ts` plus existing repo tests only if relevant. Do not touch backup-validation/merge/recovery/sync/UI files.
+- Formal model `formal/tla/NumericWrite*` optional if bounded arithmetic-independent oracle, not a validator tautology. Prefer real exhaustive small input combinations and JavaScript NaN/Infinity boundary tests.
+- Report task-5b-report.md in same SDD dir; explicit commit only allowed source/tests/evidence.
+
+## Required evidence and implementation
+1. Reproduce current createProduct/updateProduct with typed NaN/Infinity boxQty/priceList/sortOrder persisting poison values, createBatch finite unsafe qty/cost, save/update/patch line listUnitPriceFen missing/nonfinite and safe individual amounts whose product/sum is unsafe. These are exported actual typed API calls used by UI/seed/backup, not fabricated raw corrupt DB. Existing real JSON backup validator is not proof of public writers.
+2. Persisted integer fen/base-unit quantities/counters must stay finite safe integers after current normalization. Preserve ordinary finite rounding/floor/clamp semantics, signed/zero adjustment policy and zero-price/gift validation; optional absent qty can fallback as currently documented. Do not invent arbitrary physical limits, forcibly turn valid decimals into errors, or silently clamp NaN/Infinity. Decide present-invalid optional quantity explicitly based on existing contract; report policy.
+3. Validate all arithmetic produced at each write (listUnitPrice * qtyBase, discount, order total sum, qty rounding/price rounding/safe count increments). A finite input can overflow products/sums. Reject before atomic writes (or abort the same transaction) and assert rows/outbox remain exact. Avoid committing a header whose child sum became unsafe. Session lifetime patchedCount increment/undo defaults must remain safe and old missing count behavior remains valid.
+4. Transaction/local guards must remain inside same ambient readwrite scope. Tests outbox failure and normal legal fractions/negative signed adjustment preserve semantics; invalid update must retain old rows/queue.
+5. Identify cross-record aggregate sums (global inventory, session revenue/FIFO costs) that are not covered by per-row writer bounds. If actual accepted repeated writes overflow a persisted summary, produce real RED and smallest atomic rollback/validation (same repo source only). Don't silently change every calc helper to throw during React render. Report any unbounded cross-record arithmetic limitation honestly; no entire infinite numeric domain proof.
+6. Run focused repo-numeric/repo/session/fifo tests; no full test/build until lead coordinated integration (other workers edit disjoint files). Built Node/pnpm prefix is in ledger. No schema/deps/protocol/cloud/real ledger/push/deploy or agents. TDD actual expected invariant failures before source fixes, guard expected error codes stable.

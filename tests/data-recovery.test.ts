@@ -1,5 +1,5 @@
 // B05：真实 fake-indexeddb；恢复与撤销合并都不能访问远端。
-import Dexie, { type Transaction, type WhereClause } from 'dexie';
+import Dexie, { type Transaction } from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppDB, db } from '../src/db/db';
 import { clearLocalSafely, completeRecoveryCleanup, RECOVERY_PENDING_KEY, restoreLocalBackup } from '../src/db/dataRecovery';
@@ -12,7 +12,7 @@ import {
   __setSyncControlForTest, captureWriteGeneration, pauseSync, readSyncControl, runMaintenance, runSyncExclusive
 } from '../src/db/syncControl';
 import type { SyncControlRow, SyncLease } from '../src/db/syncTypes';
-import { EMPTY_DATA, type SaleLine } from '../src/db/types';
+import { EMPTY_DATA } from '../src/db/types';
 import { seedIfEmpty } from '../src/db/seed';
 import { DEVICE, T0, makeAdjustment, makeBatch, makeLine, makeOrder, makeProduct, makeSession, resetDb } from './helpers';
 
@@ -192,57 +192,39 @@ describe('recovery/write-generation race', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
-  it('rejects an order edit that read the old ledger before recovery and reaches commit afterwards', async () => {
+  it('rejects an order edit captured before recovery when its commit transaction starts afterwards', async () => {
     const session = makeSession('session-stale');
     const order = makeOrder('order-stale', 100, session.id);
     await db.sessions.put(session);
     await db.orders.put(order);
     await db.lines.put(makeLine('line-stale', order.id, 'product-stale', 1, 100));
 
-    const readComplete = gate();
-    const releaseUpdate = gate();
-    let paused = false;
-    const originalWhere = db.lines.where.bind(db.lines) as (index: string) => WhereClause<SaleLine, string>;
-    vi.spyOn(db.lines, 'where').mockImplementation(((index: string) => {
-      const query = originalWhere(index);
-      if (index !== 'orderId') return query;
-      const originalEquals = query.equals.bind(query);
-      vi.spyOn(query, 'equals').mockImplementation((value) => {
-        const collection = originalEquals(value);
-        const originalToArray = collection.toArray.bind(collection);
-        vi.spyOn(collection, 'toArray').mockImplementation(() => Dexie.Promise.resolve(originalToArray()).then(async (rows) => {
-          if (!paused) {
-            paused = true;
-            readComplete.resolve();
-            await releaseUpdate.promise;
-          }
-          return rows;
-        }));
-        return collection;
-      });
-      return query;
-    }) as typeof db.lines.where);
-
+    const entered = gate();
+    const release = gate();
+    const originalTransaction = db.transaction.bind(db);
+    let held = false;
+    vi.spyOn(db, 'transaction').mockImplementation(((...args: unknown[]) => {
+      const [mode, tables] = args;
+      if (!held && mode === 'rw' && Array.isArray(tables) && tables.includes(db.orders) && tables.includes(db.lines)) {
+        held = true;
+        entered.resolve();
+        return release.promise.then(() => Reflect.apply(originalTransaction, db, args));
+      }
+      return Reflect.apply(originalTransaction, db, args);
+    }) as typeof db.transaction);
     const input: RecordInput = {
-      deviceId: DEVICE,
-      operator: '我',
-      payMethod: 'cash',
-      lines: [{
-        productId: 'product-stale', qtyBase: 2, unit: 'base', qty: 2,
-        listUnitPriceFen: 100, unitPriceFen: 100, amountFen: 200
-      }]
+      deviceId: DEVICE, operator: '我', payMethod: 'cash',
+      lines: [{ productId: 'product-stale', qtyBase: 2, unit: 'base', qty: 2,
+        listUnitPriceFen: 100, unitPriceFen: 100, amountFen: 200 }]
     };
     const update = updateRecord(order.id, input);
     void update.catch(() => {});
     try {
-      await readComplete.promise;
+      await entered.promise;
       await restoreLocalBackup(file());
-      releaseUpdate.resolve();
+      release.resolve();
       await expect(update).rejects.toMatchObject({ code: 'SYNC_GENERATION_MISMATCH' });
-    } finally {
-      releaseUpdate.resolve();
-    }
-
+    } finally { release.resolve(); }
     expect(await db.orders.get(order.id)).toBeUndefined();
     expect(await db.lines.where('orderId').equals(order.id).count()).toBe(0);
     expect(await db.outbox.count()).toBe(0);
@@ -436,6 +418,52 @@ describe('local recovery boundary', () => {
     await db.settings.put({ key: 'mergeUndoSnapshotId', value: '42' });
     await clearLocalSafely();
     expect(await db.settings.get('mergeUndoSnapshotId')).toBeUndefined();
+  });
+
+  it.each([
+    ['status', { sessions: [{ ...makeSession('bad'), status: 'mystery' }] }],
+    ['closedAt', { sessions: [makeSession('bad', { status: 'closed' })] }],
+    ['closedAt', { sessions: [makeSession('bad', { status: 'closed', closedAt: '2026-02-30T10:00:00Z' })] }],
+    ['row', { batches: [null] }],
+    ['priceList', { products: [{ ...makeProduct('bad'), priceList: Infinity }] }]
+  ])('invalid %s refuses raw import, typed restore and stored snapshot without any side effects', async (field, data) => {
+    await seedOldState();
+    await readSyncControl();
+    const invalid = { ...file(), data: { ...file().data, ...data } } as BackupFile;
+    const snapshot = await createSnapshot('manual', invalid);
+    const capture = async () => ({ tables: await localState(), syncMeta: await db.syncMeta.toArray(),
+      snapshots: await backupDb.snapshots.toArray(), storage: new Map(store) });
+    const before = await capture();
+    const text = JSON.stringify(invalid).replace('"priceList":null', '"priceList":1e999');
+    await expect(Promise.resolve().then(() => importMerge(parseBackup(text)))).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+    await expect(restoreLocalBackup(invalid)).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+    await expect(restoreSnapshot(snapshot.id!)).rejects.toThrow(new RegExp(`${field}.*本机原数据已保留`));
+    expect(await capture()).toEqual(before);
+  });
+
+  it('direct typed restore rejects malformed data before safety snapshot, maintenance, or replacement', async () => {
+    await seedOldState();
+    const beforeState = await localState();
+    const beforeControl = await readSyncControl();
+    const beforeStore = new Map(store);
+    const beforeSnapshots = await backupDb.snapshots.count();
+    const invalid = file({ products: [makeProduct('not-added', { sortOrder: Number.MAX_SAFE_INTEGER + 1 })] }) as BackupFile;
+    await expect(restoreLocalBackup(invalid)).rejects.toThrow(/products.*sortOrder.*本机原数据已保留/);
+    expect(await localState()).toEqual(beforeState);
+    expect(await readSyncControl()).toEqual(beforeControl);
+    expect(store).toEqual(beforeStore);
+    expect(await backupDb.snapshots.count()).toBe(beforeSnapshots);
+
+    const snapshot = await createSnapshot('manual', invalid);
+    const afterSnapshot = await localState();
+    const afterControl = await readSyncControl();
+    const countBeforeRestore = await backupDb.snapshots.count();
+    await expect(restoreSnapshot(snapshot.id!)).rejects.toThrow(/products.*sortOrder.*本机原数据已保留/);
+    expect(await localState()).toEqual(afterSnapshot);
+    expect(await readSyncControl()).toEqual(afterControl);
+    expect(await backupDb.snapshots.count()).toBe(countBeforeRestore);
   });
 
   it('restores parsed v1 backups without sessions and snapshot restore reuses the same boundary', async () => {

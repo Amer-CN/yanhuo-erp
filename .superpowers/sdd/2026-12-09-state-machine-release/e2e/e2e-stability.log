@@ -1,0 +1,18 @@
+Evidence: E:\Temp\yh-f01-stability-x08srz7p
+PASS edit-buttons
+PASS edit-next-identity
+PASS patch-product-return
+PASS edit-product-draft
+PASS new-product-draft
+PASS new-last-character
+PASS edit-last-character
+PASS unchanged-edit-draft
+PASS patch-continue
+PASS cancel-intent
+PASS empty-edit-return
+PASS empty-new-payment
+PASS empty-patch-payment
+PASS cancel-sheet-intent
+PASS closed-edit-target
+PASS empty-target-invalid
+F01: 16/16 PASS, 0 FAIL, 0 SKIP；证据 E:\Temp\yh-f01-stability-x08srz7p

@@ -1,0 +1,73 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 60 and seed -1196004970365217625 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 24776] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\ParentLine.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\TLC.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module ParentLine
+Starting... (2026-12-07 19:55:55)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 19:55:55.
+Error: Invariant InvCompleteAggregate is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ hasMore = FALSE
+/\ drainFailed = FALSE
+/\ parent = "absent"
+/\ pending = {}
+/\ conflict = FALSE
+/\ manifest = {}
+/\ total = 0
+/\ live = {}
+/\ diagnostic = FALSE
+/\ queued = {}
+
+State 2: <CreateLocalQueued line 29, col 3 to line 35, col 70 of module ParentLine>
+/\ hasMore = FALSE
+/\ drainFailed = FALSE
+/\ parent = "localQueued"
+/\ pending = {}
+/\ conflict = FALSE
+/\ manifest = {"a"}
+/\ total = 5
+/\ live = {"a"}
+/\ diagnostic = FALSE
+/\ queued = {"order"}
+
+State 3: <RecordConflict line 135, col 3 to line 138, col 99 of module ParentLine>
+/\ hasMore = FALSE
+/\ drainFailed = FALSE
+/\ parent = "localQueued"
+/\ pending = {}
+/\ conflict = TRUE
+/\ manifest = {"a"}
+/\ total = 5
+/\ live = {"a"}
+/\ diagnostic = FALSE
+/\ queued = {"order"}
+
+State 4: <BuggyHeaderOnlyAdoption line 156, col 3 to line 161, col 74 of module ParentLine>
+/\ hasMore = FALSE
+/\ drainFailed = FALSE
+/\ parent = "remoteComplete"
+/\ pending = {}
+/\ conflict = FALSE
+/\ manifest = {"b"}
+/\ total = 7
+/\ live = {"a"}
+/\ diagnostic = FALSE
+/\ queued = {"order"}
+
+42 states generated, 27 distinct states found, 13 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 00s at (2026-12-07 19:55:55)
+
+

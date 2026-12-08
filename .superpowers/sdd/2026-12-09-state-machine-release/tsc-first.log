@@ -1,0 +1,1 @@
+src/db/sync.ts(5,10): error TS6133: 'loadAll' is declared but its value is never read.

@@ -1,0 +1,17 @@
+PASS reject globally disabled deadlock checks (preflight exit 2; no TLC metadata)
+PASS reject constant false action constraint (preflight exit 2; no TLC metadata)
+PASS missing model (exit 2, status )
+PASS missing config (exit 2, status )
+PASS missing jar (exit 2, status )
+PASS missing Java executable (exit 2, status )
+PASS malformed TLA is not an expected counterexample (exit 1, status )
+PASS wrong expected invariant rejected (exit 1, status )
+PASS disabled real action rejected by coverage gate (exit 1, status missing-action-coverage)
+PASS successful fixed run
+PASS expected buggy invariant
+PASS legacy exhausted patch enters stuck patching
+PASS guarded exhausted patch terminal
+PASS synthetic invariant followed by runtime (exit 1, status runtime-error)
+PASS synthetic invariant followed by truncated (exit 1, status truncated-search)
+PASS synthetic invariant followed by wrong-exit (exit 1, status runtime-error)
+16 runner self-tests passed; evidence kept at F:\AIXM\烟花爆竹\.agents\worktrees\opening-stock-carryover\formal\tla\results\runner-tests-1445e149dfc24f0b837602b9f2acdc1e

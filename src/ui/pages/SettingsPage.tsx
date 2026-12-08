@@ -49,6 +49,15 @@ interface SettingsOperation {
   run: (task: () => Promise<void>) => Promise<void>;
 }
 
+type ConflictListState =
+  | { status: 'closed' | 'loading' }
+  | { status: 'loaded'; rows: ConflictView[] }
+  | { status: 'error'; message: string };
+type ConflictCountState =
+  | { status: 'loading' }
+  | { status: 'loaded'; count: number }
+  | { status: 'error'; message: string };
+
 interface PendingMerge {
   backup: BackupFile;
   counts: {
@@ -360,36 +369,52 @@ function BackupSection({
 function SnapshotSection({
   sync,
   onDone,
-  conflictCount,
-  operation
+  operation,
+  conflictCountResult,
+  onRetryConflictCount
 }: {
   sync: SyncApi;
   onDone: Done;
-  conflictCount: number;
   operation: SettingsOperation;
+  conflictCountResult: ConflictCountState;
+  onRetryConflictCount: () => void;
 }) {
-  const [snapshots, setSnapshots] = useState<SnapshotRow[]>([]);
+  const [snapshots, setSnapshots] = useState<SnapshotRow[] | null>(null);
+  const [snapshotReadError, setSnapshotReadError] = useState<string | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<SnapshotRow | null>(null);
   const [snapshotBusy, setSnapshotBusy] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  // 冲突列表：null = 加载中（打开 Sheet 时先置 null，避免把「还没读出来」误显示成「没有冲突」）
+  // Conflict views track current business baselines while the sheet is open.
   const [conflictOpen, setConflictOpen] = useState(false);
-  const [conflictRows, setConflictRows] = useState<ConflictView[] | null>(null);
+  const [conflictRetryToken, setConflictRetryToken] = useState(0);
+  const conflictResult = useLiveQuery<ConflictListState, ConflictListState>(
+    async () => {
+      if (!conflictOpen) return { status: 'closed' };
+      try {
+        return { status: 'loaded', rows: await loadConflicts() };
+      } catch (error) {
+        return { status: 'error', message: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    [conflictOpen, conflictRetryToken],
+    { status: 'loading' }
+  );
   const [conflictBusy, setConflictBusy] = useState<number | null>(null);
 
-  useEffect(() => {
-    void listSnapshots()
-      .then(setSnapshots)
-      .catch(() => setSnapshots([]));
-  }, []);
-
-  const refreshSnapshots = async () => {
+  const refreshSnapshots = useCallback(async () => {
+    setSnapshots(null);
+    setSnapshotReadError(null);
     try {
       setSnapshots(await listSnapshots());
-    } catch {
-      setSnapshots([]);
+    } catch (error) {
+      setSnapshots(null);
+      setSnapshotReadError(error instanceof Error ? error.message : String(error));
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void refreshSnapshots();
+  }, [refreshSnapshots]);
 
   const doSnapshot = async () => {
     setSnapshotBusy(true);
@@ -424,18 +449,10 @@ function SnapshotSection({
   };
 
   const restoreStats = restoreTarget ? snapshotStats(restoreTarget) : null;
-  const committedSnapshots = snapshots.filter(row => !row.pending);
+  const committedSnapshots = snapshots?.filter(row => !row.pending) ?? null;
 
-  /** 打开冲突列表：先显示加载态，再替换成列表或空态 */
-  const openConflicts = async () => {
-    setConflictOpen(true);
-    setConflictRows(null);
-    try {
-      setConflictRows(await loadConflicts());
-    } catch {
-      setConflictRows([]);
-    }
-  };
+  /** Opening subscribes the history list to conflicts and current baseline rows through useLiveQuery. */
+  const openConflicts = () => setConflictOpen(true);
 
   /**
    * 「用云端」：把该条冲突的云端快照写回本地，成功后这一条从列表和 conflicts 表一起消失。
@@ -445,7 +462,6 @@ function SnapshotSection({
     setConflictBusy(row.id);
     try {
       await adoptRemoteConflict(row.id);
-      setConflictRows(await loadConflicts());
       onDone('已用云端版本覆盖本地');
     } catch (e) {
       onDone(`没采用云端版本：${e instanceof Error ? e.message : String(e)}`, 'error');
@@ -472,7 +488,16 @@ function SnapshotSection({
             <Save size={18} aria-hidden="true" /> 立即备份
           </span>
         </Btn>
-        {committedSnapshots.length === 0 ? (
+        {committedSnapshots === null ? (
+          snapshotReadError ? (
+            <div role="alert" className="stack-sm">
+              <p className="glass-hint glass-hint--error" style={{ marginBottom: 0 }}>
+                读取失败，不能确认为空。{snapshotReadError}
+              </p>
+              <Btn block={false} variant="secondary" onClick={() => void refreshSnapshots()}>重新读取</Btn>
+            </div>
+          ) : <p className="muted-text" role="status">正在读取本地备份…</p>
+        ) : committedSnapshots.length === 0 ? (
           <p className="tiny-text" style={{ marginBottom: 0 }}>
             还没有本地备份。
           </p>
@@ -517,24 +542,32 @@ function SnapshotSection({
 
       <SyncPanel sync={sync} onDone={onDone} blocked={operation.busy} />
 
-      {conflictCount > 0 ? (
-        <Card>
-          <h2 className="section-title">同步冲突</h2>
-          <p className="muted-text" style={{ marginTop: 8 }}>
-            待核对 {conflictCount} 条。两台设备改过同一条记录时会出现；本地记录已保留，没有自动覆盖。
-          </p>
-          <Btn block variant="secondary" style={{ marginTop: 10 }} onClick={() => void openConflicts()}>
-            查看
-          </Btn>
-        </Card>
-      ) : (
-        <Card>
-          <h2 className="section-title">同步冲突</h2>
+      <Card>
+        <h2 className="section-title">同步冲突</h2>
+        {conflictCountResult.status === 'loading' ? (
+          <p className="muted-text" role="status" style={{ marginTop: 8 }}>正在读取冲突数量…</p>
+        ) : conflictCountResult.status === 'error' ? (
+          <div role="alert" className="stack-sm" style={{ marginTop: 8 }}>
+            <p className="glass-hint glass-hint--error" style={{ marginBottom: 0 }}>
+              读取失败，不能确认为空。{conflictCountResult.message}
+            </p>
+            <Btn block={false} variant="secondary" onClick={onRetryConflictCount}>重新读取</Btn>
+          </div>
+        ) : conflictCountResult.count > 0 ? (
+          <>
+            <p className="muted-text" style={{ marginTop: 8 }}>
+              待核对 {conflictCountResult.count} 条。两台设备改过同一条记录时会出现；本地记录已保留，没有自动覆盖。
+            </p>
+            <Btn block variant="secondary" style={{ marginTop: 10 }} onClick={() => void openConflicts()}>
+              查看
+            </Btn>
+          </>
+        ) : (
           <p className="muted-text" style={{ marginTop: 8 }}>
             没有冲突。两台手机改过同一条记录时，会在这里列出来。
           </p>
-        </Card>
-      )}
+        )}
+      </Card>
 
       <Card>
         <h2 className="section-title">装到手机桌面</h2>
@@ -553,16 +586,23 @@ function SnapshotSection({
       {conflictOpen ? (
         <Sheet
           title="同步冲突"
-          subtitle={conflictRows ? `${conflictRows.length} 条` : undefined}
+          subtitle={conflictResult.status === 'loaded' ? `${conflictResult.rows.length} 条` : undefined}
           onClose={() => setConflictOpen(false)}
         >
           <div className="page-stack">
-            {conflictRows === null ? (
-              <p className="muted-text">正在读取…</p>
-            ) : conflictRows.length === 0 ? (
+            {conflictResult.status === 'error' ? (
+              <div role="alert" className="stack-sm">
+                <p className="glass-hint glass-hint--error" style={{ marginBottom: 0 }}>
+                  读取失败，不能确认为空。{conflictResult.message}
+                </p>
+                <Btn block={false} variant="secondary" onClick={() => setConflictRetryToken((value) => value + 1)}>重新读取</Btn>
+              </div>
+            ) : conflictResult.status !== 'loaded' ? (
+              <p className="muted-text" role="status">正在读取冲突列表…</p>
+            ) : conflictResult.rows.length === 0 ? (
               <p className="muted-text">没有冲突，已经全部处理完了。</p>
             ) : (
-              conflictRows.map((row) => (
+              conflictResult.rows.map((row) => (
                 <div key={row.id} className="glass-status" style={{ display: 'block' }}>
                   <div className="cart-line__name">{row.title}</div>
                   <p className="tiny-text" style={{ margin: '4px 0' }}>
@@ -574,11 +614,12 @@ function SnapshotSection({
                   <p className="tiny-text" style={{ margin: '2px 0' }}>
                     云端：{row.remoteText}
                   </p>
+                  {!row.canAdopt ? <p className="glass-hint" role="status">{row.disabledReason}</p> : null}
                   <Btn
                     block
                     variant="secondary"
                     style={{ marginTop: 8 }}
-                    disabled={conflictBusy !== null}
+                    disabled={conflictBusy !== null || !row.canAdopt}
                     onClick={() => void takeRemoteVersion(row)}
                   >
                     {conflictBusy === row.id ? '处理中…' : '用云端'}
@@ -1134,6 +1175,7 @@ export default function SettingsPage({
 }) {
   const [pending, setPending] = useState<PendingMerge | null>(null);
   const [busy, setBusy] = useState(false);
+  const [conflictCountRetryToken, setConflictCountRetryToken] = useState(0);
   const gate = useRef(false);
   const isBusy = useCallback(() => gate.current, []);
   const run = useCallback(async (task: () => Promise<void>) => {
@@ -1148,7 +1190,17 @@ export default function SettingsPage({
     }
   }, []);
   const operation: SettingsOperation = { busy, isBusy, run };
-  const conflictCount = useLiveQuery(() => db.conflicts.count(), [], 0) ?? 0;
+  const conflictCountResult = useLiveQuery<ConflictCountState, ConflictCountState>(
+    async () => {
+      try {
+        return { status: 'loaded', count: await db.conflicts.count() };
+      } catch (error) {
+        return { status: 'error', message: error instanceof Error ? error.message : String(error) };
+      }
+    },
+    [conflictCountRetryToken],
+    { status: 'loading' }
+  );
 
   const pickFile = async (file: File) => {
     await run(async () => {
@@ -1202,7 +1254,13 @@ export default function SettingsPage({
 
       <BackupSection settings={settings} deviceId={deviceId} onDone={onDone} onPickFile={pickFile} operation={operation} />
 
-      <SnapshotSection sync={sync} onDone={onDone} conflictCount={conflictCount} operation={operation} />
+      <SnapshotSection
+        sync={sync}
+        onDone={onDone}
+        operation={operation}
+        conflictCountResult={conflictCountResult}
+        onRetryConflictCount={() => setConflictCountRetryToken((value) => value + 1)}
+      />
 
       <DangerSection
         deviceId={deviceId}

@@ -1,0 +1,301 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/.agents/worktrees/state-machine-release
+
+ ✓ tests/repo.test.ts > saveRecord > 新建自动开一场，金额=明细之和，outbox 有 order + 每条 line 77ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > real maintenance rejects seed with SYNC_MAINTENANCE and leaves all stores unchanged 75ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > allows a fenced local write to commit across an ordinary sync pause 39ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > rejects stale product and order commands when recovery removed their targets 49ms
+ ✓ tests/backup.test.ts > 本地备份 > 快照 → 清库 → 恢复后订单数/销售额/商品数一致 83ms
+ ✓ tests/repo.test.ts > saveRecord > 已结账场次抛 SESSION_CLOSED 23ms
+ ✓ tests/repo.test.ts > saveRecord > 空明细 / 数量 / 金额 / 0 元非赠品各有明确错误码 52ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 删除本机不存在的订单保持 no-op，不制造远端 tombstone 9ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > 编辑整组替换明细，旧 line 入队 delete，totalFen 重算 28ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > maintenance acquired after the precheck still blocks the seed commit transaction 49ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > continues accepting new offline writes after recovery leaves sync persistently paused 22ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > serializes recovery behind an already fenced business write and snapshots the committed write 40ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > checks generation inside the commit transaction even when recovery starts after the preflight check 9ms
+ ✓ tests/data-recovery.test.ts > recovery/write-generation race > rejects an order edit captured before recovery when its commit transaction starts afterwards 18ms
+ ✓ tests/backup.test.ts > 本地备份 > 快照记录 reason/deviceId，列表按时间倒序 33ms
+ ✓ tests/backup.test.ts > 本地备份 > 设备时间回拨时刚保存的恢复前安全快照不会被日期清理删掉 25ms
+ ✓ tests/backup.test.ts > 本地备份 > prune 只保留最近 3 个日期 + 1 份 pre-migrate（≤4 条） 9ms
+ ✓ tests/backup.test.ts > 本地备份 > prune retains the newest pre-merge snapshot for persistent undo 4ms
+ ✓ tests/backup.test.ts > 本地备份 > retains the newest pre-merge by save order even when the device clock moves backwards 3ms
+ ✓ tests/backup.test.ts > 本地备份 > can create a pre-merge snapshot without pruning the previous undo point 3ms
+ ✓ tests/backup.test.ts > 本地备份 > prune retains the snapshot referenced by the local undo pointer 17ms
+ ✓ tests/backup.test.ts > 本地备份 > prune retains an actively reserved pending snapshot before the merge commits 8ms
+ ✓ tests/backup.test.ts > 本地备份 > prune removes a pending snapshot only after it is explicitly abandoned 8ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"localLineQueue":"upsert","finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations 153ms
+ ✓ tests/repo.test.ts > updateRecord / deleteRecord > open 场次可删；closed 场次删除抛 SESSION_CLOSED 25ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 保留在提交前竞争编辑写入的新金额、备注与明细清单 35ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 保留在提交前竞争编辑写入的新金额、备注与明细清单 37ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 次生明细读取失败仍报告主订单提交成功 11ms
+ ✓ tests/merge.test.ts > importMerge > 拒绝两份合法离线分支合并后派生出不安全摘要并完整回滚 209ms
+ ✓ tests/merge.test.ts > importMerge > 拒绝追加行重算既有 closed session 时的派生摘要溢出并完整回滚 20ms
+ ✓ tests/merge.test.ts > importMerge > 拒绝 session-only winner 的既有安全行聚合溢出并完整回滚 18ms
+ ✓ tests/merge.test.ts > importMerge > 追加早单后按并集重算已结账后场快照并入队，重复导入无快照抖动 51ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > saveRecord 的 POST 等待响应时 deleteRecord 同 id：删除仍 pending，下一轮发墓碑 231ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 同一毫秒连续两次 updateRecord：旧确认不清最新 upsert，下一轮发送最新金额 80ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies
+[audit G6] {"conflictPreserved":true,"staleActionRejected":true,"currentPayMethod":"alipay","outbox":0}
+
+ ✓ tests/backup.test.ts > 本地备份 > prune removes a pending snapshot after its reservation expires 21ms
+ ✓ tests/backup.test.ts > 本地备份 > prune conservatively retains pending snapshots while the main database is closed 6ms
+ ✓ tests/backup.test.ts > 本地备份 > committing a reserved snapshot clears its pending state and survives pruning 4ms
+ ✓ tests/backup.test.ts > 本地备份 > rejects committing or abandoning a reservation owned by another tab 15ms
+ ✓ tests/backup.test.ts > 本地备份 > restoring a snapshot clears the local merge undo pointer atomically 25ms
+ ✓ tests/backup.test.ts > 本地备份 > Dexie v5 库即使已有迁移标记也会在升级到 v8 前保留整单快照 20ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > replaceAll clears the stale outbox, pending lines, conflicts and remote undo with business replacement 47ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > replaceAll persists a new paused generation and preserves all five local identity keys 40ms
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: false) 301ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict 56ms
+ ✓ tests/merge.test.ts > importMerge > session-only closed winner 的陈旧快照按本机账本并集重算且重复导入无抖动 13ms
+ ✓ tests/merge.test.ts > importMerge > closed summary 扩展字段在 session-only 导入保留，已有场次=false；重复无抖动且不修改输入 31ms
+ ✓ tests/merge.test.ts > importMerge > closed summary 扩展字段在 session-only 导入保留，已有场次=true；重复无抖动且不修改输入 39ms
+ ✓ tests/merge.test.ts > importMerge > 合并新订单与行入队失败时回滚并集和派生快照 19ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 conflict snapshot lifecycle > characterizes whether convergence retires the old snapshot and what its action applies 222ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 同毫秒 upsert → delete → upsert：op 与 queuedAt 相同仍保留最后一次恢复 50ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 失败 POST 保留当前版本及业务数据，下一轮成功后才清除 68ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 次生明细读取失败仍报告主订单提交成功 48ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 入队失败回滚最新订单与标志 45ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 入队失败回滚最新订单与标志 17ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > void 丢失的订单不创建发件箱残留 3ms
+stdout | tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true)
+{"candidate":"sync/G27","localLinePreserved":true,"oldPendingCleared":true,"finalPostedLineDeleted":false,"finalPostedAmountFen":100,"finalRemoteLineDeleted":false,"finalRemoteAmountFen":100}
+
+ ✓ tests/sync-legacy-parent-tombstone.test.ts > sync/G27 legacy parent pending-line tombstone > keeps a live line selected by local-wins when draining an older pending tombstone (same content: true) 152ms
+ ✓ tests/backup.test.ts > 本地备份 > 迁移标记不遮蔽旧订单的空场次 undefined：先快照，再实际迁移 37ms
+ ✓ tests/backup.test.ts > 本地备份 > 迁移标记不遮蔽旧订单的空场次 ""：先快照，再实际迁移 10ms
+ ✓ tests/backup.test.ts > 本地备份 > 设备时钟回拨不会把刚落盘的迁移前快照裁掉 9ms
+ ✓ tests/backup.test.ts > 本地备份 > 本次迁移快照写入失败时不会把之前的手动备份当作错误恢复点 18ms
+ ✓ tests/backup.test.ts > 本地备份 > 迁移快照编号失效时仍不冒用其他备份 3ms
+ ✓ tests/backup.test.ts > 本地备份 > 另一连接在读取主单时提交整单，迁移前快照不会混入它的孤立明细 7ms
+ ✓ tests/backup.test.ts > 本地备份 > 当前 v8 的迁移标记和完整场次订单走快路径，不重复保存快照 4ms
+ ✓ tests/backup.test.ts > 本地备份 > native70/Dexie7 已迁移数据在升级前保留完整原始快照与原生版号 11ms
+ ✓ tests/backup.test.ts > 本地备份 > native80 已迁移数据库不生成升级快照 9ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > a business write failure rolls back every main-store mutation while the control plane stays paused 67ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > snapshot failure prevents replacement and leaves the old main data intact 27ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > blocks startup seed writes while recovery maintenance is active 33ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview 133ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > restore 丢失的订单不创建发件箱残留 21ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 作废/恢复切换 voided，库存与报表随之变化 51ms
+ ✓ tests/repo.test.ts > voidOrder / restoreOrder > 已结账场次作废/恢复会重算快照；open 场次不写快照 24ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > 快照预计算后竞争 reopen 不会被陈旧 whole-session 写回复活 19ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > allows adopting a retained conflict while its local baseline remains unchanged 99ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G6 retained conflict action safety > rechecks an eligible conflict baseline inside the adoption transaction 52ms
+ ✓ tests/merge.test.ts > importMerge > 已有订单的 incoming void 维持只增策略；同 ID 不传播修改 15ms
+ ✓ tests/merge.test.ts > importMerge > 不兼容订单并集 wrong-total 原子拒绝，保留所有本机数据与 outbox 26ms
+ ✓ tests/merge.test.ts > importMerge > 不兼容订单并集 wrong-manifest 原子拒绝，保留所有本机数据与 outbox 6ms
+ ✓ tests/merge.test.ts > importMerge > 不兼容订单并集 new-parent-collision 原子拒绝，保留所有本机数据与 outbox 21ms
+ ✓ tests/merge.test.ts > importMerge > 不兼容订单并集 missing-parent 原子拒绝，保留所有本机数据与 outbox 9ms
+ ✓ tests/merge.test.ts > importMerge > 不兼容订单并集 duplicate-manifest 原子拒绝，保留所有本机数据与 outbox 14ms
+ ✓ tests/merge.test.ts > importMerge > 默认本机选择阻止 variant 改坏订单，同时保留明确冲突结果 17ms
+ ✓ tests/merge.test.ts > importMerge > 默认本机选择阻止 foreign-id 改坏订单，同时保留明确冲突结果 6ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 旧行没有 revision 且未被替换：成功后正常清除 53ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > creates the safety snapshot during maintenance and blocks a business writer on another connection 69ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > returns the pre-replacement snapshot and a persistent paused generation without touching protocol metadata 22ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalidates an already-running sync lease before taking the safety snapshot 24ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > interleaving harness exits and cleans up when the acquisition read hook never runs 302ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > normal concurrent StrictMode starts commit fixed products and one outbox row per product once 30ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > already seeded empty database stays empty without changing any store 5ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > nonempty products only mark seeded and preserve existing products and outbox 9ms
+ ✓ tests/seed.test.ts > sample seed maintenance boundary > outbox write failure rolls back sample products and seeded marker together 20ms
+ ✓ tests/backup.test.ts > 本地备份 > native90 已迁移数据库不生成升级快照 27ms
+ ✓ tests/backup.test.ts > 本地备份 > native80 仍需绑定场次时保留迁移 fallback 快照 19ms
+ ✓ tests/backup.test.ts > 本地备份 > v2 数据（native2，无 sessions）：首次打开前生成 pre-migrate 快照 11ms
+ ✓ tests/backup.test.ts > 本地备份 > v2 数据（native20，无 sessions）：首次打开前生成 pre-migrate 快照 11ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > void 早单后更新其他已结账场次 17ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > restore 早单后更新其他已结账场次 13ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > update 早单后更新其他已结账场次 21ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > delete 早单后更新其他已结账场次 16ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > undo 早单后更新其他已结账场次 20ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > save 实际时间早于其他设备后场时也重排后场成本 15ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows 92ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots 63ms
+stdout | tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored
+[audit G32] {"ledger":"ledger-b","knownIds":["order:shared-id","product:bad-a"],"warning":"拉取到非法数据已跳过：product:bad-a","pulledOrders":0,"restored":[{"type":"restored","kind":"order","recordId":"shared-id"}],"localRowPresent":true}
+
+ ✓ tests/merge.test.ts > importMerge > 默认本机选择阻止 partial-repair 改坏订单，同时保留明确冲突结果 18ms
+ ✓ tests/merge.test.ts > importMerge > 有完整清单时显式选入缺行修复，legacy 默认保留；manifest=true 26ms
+ ✓ tests/merge.test.ts > importMerge > 有完整清单时显式选入缺行修复，legacy 默认保留；manifest=false 16ms
+ ✓ tests/merge.test.ts > importMerge > 流水只增：同 id 订单/明细/批次不覆盖，新 id 才追加 9ms
+ ✓ tests/merge.test.ts > importMerge > keeps a divergent same-id complete order by default instead of trusting device time 10ms
+ ✓ tests/merge.test.ts > importMerge > replaces a complete same-id order only after an explicit incoming choice 20ms
+ ✓ tests/merge.test.ts > importMerge > keeps same-id orphan lines by default when importing a new complete order 5ms
+ ✓ tests/merge.test.ts > importMerge > deletes same-id orphan lines only after an explicit incoming choice 14ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 旧无 revision upsert 被同毫秒新 revision upsert 替代：旧确认不能清新行 100ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 两端均无 revision 但 queuedAt 已变：旧确认保留替换行 33ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 两端均无 revision 但 op 已变：旧确认保留替换行 44ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > keeps the marker after localStorage cleanup fails and completes it after reopening 34ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > a recovery-marker write failure rolls the replacement and all cleanup tables back 23ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > clearLocalSafely snapshots and clears business data while preserving settings and resetting seed markers 30ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > clears the local merge undo pointer when clearing business data 19ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 冲突采纳的 remote order 清单不匹配本地子行时拒绝并保留全部证据 74ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 完整且金额相等的 remote order 可被安全采用 20ms
+ ✓ tests/repo.test.ts > 跨场次 FIFO 快照 > patch 实际时间早于其他设备后场时也重排后场成本 15ms
+ ✓ tests/repo.test.ts > closeSession > 写 summary 并标记 closed；重复结账抛 ALREADY_CLOSED 10ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记与另一笔补记竞争时保留新单及其计数 21ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 撤销补记入队失败时订单、明细、计数与快照一起回滚 33ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a changed clear marker even when every business row is unchanged 56ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for offline and preserves the persistent pause 46ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-page and preserves the persistent pause 20ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > retains a previous-scope id across confirmed rebind and reports a later new row as restored 165ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > does not mislabel rows already adopted by the confirmed rebind 78ms
+ ✓ tests/merge.test.ts > importMerge > keeps and reports an older divergent complete order as a conflict 15ms
+ ✓ tests/merge.test.ts > importMerge > keeps and reports an equal-time divergent complete order 9ms
+ ✓ tests/merge.test.ts > importMerge > keeps a same-id legacy order and does not append its unmanifested lines 22ms
+ ✓ tests/merge.test.ts > importMerge > rejects duplicate manifest ids before mutating any imported table 15ms
+ ✓ tests/merge.test.ts > importMerge > rejects missing manifest child before mutating any imported table 5ms
+ ✓ tests/merge.test.ts > importMerge > rejects unlisted child before mutating any imported table 10ms
+ ✓ tests/merge.test.ts > importMerge > rejects incorrect order total before mutating any imported table 4ms
+ ✓ tests/merge.test.ts > importMerge > rejects empty manifest before mutating any imported table 7ms
+ ✓ tests/merge.test.ts > importMerge > rejects negative quantity before mutating any imported table 8ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > DB close/reopen 后新 revision 仍存活，迟到的旧确认不能清掉它 61ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > 另一路已清走当前行时，迟到的成功响应仍可完成 28ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalid status refuses raw import, typed restore and stored snapshot without any side effects 43ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalid closedAt refuses raw import, typed restore and stored snapshot without any side effects 25ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalid closedAt refuses raw import, typed restore and stored snapshot without any side effects 64ms
+ ✓ tests/sync-diagnostics-audit.test.ts > sync/G32 scope diagnostics and known ids > clears known ids and warnings on actual local recovery while keeping sync disabled 34ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 并发撤销两笔补记读取最新计数与账本，不丢失另一笔删除 27ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 真实旧 JSON 备份缺 patchedCount 时补记与撤销使用零基数 21ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 旧 JSON 备份缺 patchedCount 时直接撤销补记不产生 NaN 41ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > 补记只允许 closed：patchedCount 递增且 summary 更新 28ms
+ ✓ tests/merge.test.ts > importMerge > rejects negative amount before mutating any imported table 25ms
+ ✓ tests/merge.test.ts > importMerge > rejects invalid timestamp before mutating any imported table 5ms
+ ✓ tests/merge.test.ts > importMerge > rejects missing product reference before mutating any imported table 3ms
+ ✓ tests/merge.test.ts > importMerge > rejects incoming orphan lines that have no parent order in backup or local data 3ms
+ ✓ tests/merge.test.ts > importMerge > rejects duplicate incoming line ids even when their parent orders differ 13ms
+ ✓ tests/merge.test.ts > importMerge > clears pending lines, stale conflicts, and remote undo snapshots for an imported complete order 18ms
+ ✓ tests/merge.test.ts > importMerge > recalculates a closed session summary from the final merged order and lines 19ms
+ ✓ tests/merge.test.ts > importMerge > rejects a merge when local data changed after the preview fingerprint 4ms
+ ✓ tests/merge.test.ts > importMerge > commits lastImportAt and the persistent undo pointer with the merge 7ms
+ ✓ tests/merge.test.ts > importMerge > rolls back merge metadata when outbox enqueue fails 18ms
+ ✓ tests/merge.test.ts > importMerge > marks exported backups with complete-order manifest capability 3ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-record and preserves the persistent pause 48ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > repreviews and confirms fresh choices after config storage fails following the atomic commit 53ms
+ ✓ tests/sync-ack.test.ts > 推送确认只清除本次发送的版本 > outbox 与业务快照共用只读事务，等待 HTTP 时事务已经结束 34ms
+ ✓ tests/sync-ack.test.ts > 入站应用的 pending 事务边界 > 排队等待应用事务时提交的业务编辑必须被 pending 过滤，不被更晚远端覆盖 64ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalid row refuses raw import, typed restore and stored snapshot without any side effects 15ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > invalid priceList refuses raw import, typed restore and stored snapshot without any side effects 24ms
+ ✓ tests/data-recovery.test.ts > local recovery boundary > direct typed restore rejects malformed data before safety snapshot, maintenance, or replacement 18ms
+ ✓ tests/repo.test.ts > addPatchedRecord / refreshSessionSummary > refreshSessionSummary 重算并写回；场次不存在返回 undefined 26ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 写入零成本 opening 批次并原子入队 19ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > 普通 createBatch 显式标记 purchase 5ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 0 且不写批次或 outbox 9ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -1 且不写批次或 outbox 8ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 1.5 且不写批次或 outbox 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 NaN 且不写批次或 outbox 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 Infinity 且不写批次或 outbox 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 -Infinity 且不写批次或 outbox 3ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 拒绝非法数量 9007199254740992 且不写批次或 outbox 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 接受最大安全整数数量 4ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 入队失败时回滚批次并保留原有账本 6ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写结转生效前已结账的超卖快照 10ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 待决 drain 保留本机胜出的 line 并原子排队，之后可重推 127ms
+stdout | tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices
+{"candidate":"sync/G33","resumeCasFailed":true,"oldTokenRejected":true,"freshChoicesRequired":true,"freshConfirmResumed":true}
+
+ ✓ tests/data-recovery.test.ts > local recovery boundary > restores parsed v1 backups without sessions and snapshot restore reuses the same boundary 76ms
+ ✓ tests/data-recovery.test.ts > importMerge outbox atomicity > outbox failure rolls the business merge back in the same transaction 17ms
+ ✓ tests/data-recovery.test.ts > importMerge outbox atomicity > enqueues only actually changed rows and ignores local-only settings using the outbox skip rules 14ms
+ ✓ tests/merge.test.ts > importMerge > raw JSON with invalid session status rejects the entire import before writes 4ms
+ ✓ tests/merge.test.ts > importMerge > raw JSON with invalid session missing status rejects the entire import before writes 4ms
+ ✓ tests/merge.test.ts > importMerge > raw JSON with invalid session closedAt rejects the entire import before writes 9ms
+ ✓ tests/merge.test.ts > importMerge > JSON Infinity numeric field is rejected with table and field identified 5ms
+ ✓ tests/merge.test.ts > importMerge > 商品按 updatedAt 新者胜；相同或更旧不写 9ms
+ ✓ tests/merge.test.ts > importMerge > 设置导入跳过本机身份与操作人，其余覆盖 10ms
+ ✓ tests/merge.test.ts > importMerge > 导入不覆盖本机 operatorSelf（本机身份键） 5ms
+ ✓ tests/merge.test.ts > 场次合并 > mergeSessionPair：closed 优先，patchedCount 取 max 3ms
+ ✓ tests/merge.test.ts > 场次合并 > importMerge 走 mergeSessionPair：本地 open 不被远端 open 覆盖为 closed 之外的状态 14ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices 99ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects changed generation and modified preview scope before applying anything 24ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: missing-header 12ms
+ ✓ tests/merge.test.ts > replaceAll / exportBackup / parseBackup > replaceAll 整库替换后可读回，旧数据被清掉 49ms
+ ✓ tests/merge.test.ts > replaceAll / exportBackup / parseBackup > opening batch 经导出、JSON 回读、importMerge 到空本机库后保留来源、数量、零成本和生效时间 24ms
+ ✓ tests/merge.test.ts > replaceAll / exportBackup / parseBackup > exportBackup 导出当前库；parseBackup 可回读且拒绝非法文件 5ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 不重写与生效时刻同毫秒销售的历史场次 15ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > createOpeningStock 重算含生效后销售的已结账场次：opening 覆盖后成本归零 24ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 不得让尾采购误判库存充足：补录进货仍须恢复开账前场次的兜底成本 34ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > opening 后的普通尾采购没有成本影响时逐字保留所有已结账场次与 session outbox 24ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > queued order 下的 remote line tombstone 不删除 manifest 子项，留存 tombstone 114ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 本机胜出 line 的 outbox 失败时父页与待决状态一同回滚 87ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: incomplete-lines 53ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: shared-line 36ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > ignores device settings while retaining legacy complete order groups 24ms
+ ✓ tests/repo.test.ts > createOpeningStock / 结转库存 > deleteBatch 用完整重放后的剩余量判定 opening：开账前的销售不算消耗 18ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 NaN 且无落库或入队残留 4ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 Infinity 且无落库或入队残留 5ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整拒绝非有限数量 -Infinity 且无落库或入队残留 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0 correction 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 0.4 return 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -0.4 loss 6ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 correction 2ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 2 loss 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 保留调整的独立符号/type 与零/取整语义 -2 return 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 商品新增会 trim 并夹紧数值；编辑标记非示例；被流水引用的删除改为停用 43ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 进货默认按本地日期入账；删除批次会入队 delete 7ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 外来 line 不得并入本机订单 manifest，且留存待决证据 71ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 已卖出的批次不能删（BATCH_IN_USE）；没卖过的照常删除 33ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 删掉没卖过的批次不改变明细成本与已结账快照（判定门槛即保证） 12ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 批次占用判定只看该商品明细（别的商品卖超不影响） 16ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 补录队尾进货补齐超卖后，已结账场次快照按新成本重算 8ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 队尾进货且没超卖时不重写已结账快照（避免无谓重写与同步抖动） 9ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 设置读写、设备 ID 稳定、启动默认设置只补缺失项 10ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 库存调整写入并登记发件箱 4ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > 调整量按 Math.round 落库：负数半入朝 +∞（-2.5 → -2，不是 -3） 3ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > loadAll 返回 7 张业务表，且每张表条数与 count() 一致 9ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > previews a paginated ledger snapshot without applying or queuing records 126ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows 35ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页新主单 manifest 外明细必须待决，后续匹配主单才应用 99ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：false） 30ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同页主单 manifest 内明细可直接应用（已有旧主单：true） 41ms
+ ✓ tests/repo.test.ts > 商品 / 进货 / 设置 / 调整 > clearAllData 清空业务表、冲突留痕与发件箱，并重置迁移标记 30ms
+ ✓ tests/repo.test.ts > 测试脚手架自检 > resetDb 后 conflicts 与 outbox 均为 0 8ms
+ ✓ tests/repo.test.ts > reopenSession > 补记计数是历史操作计数，作废与重开重结不重置；时间推断列表会归零 33ms
+ ✓ tests/repo.test.ts > reopenSession > 次生快照失败不回滚已作废订单，保留诊断与原快照 9ms
+ ✓ tests/repo.test.ts > reopenSession > 结账后可重开并清理结账字段；下一场已开始则拒绝 13ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete 54ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > groups each order with its complete lines and applies a selected local version together 27ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale local snapshot and keeps the ledger paused 18ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale remote snapshot and keeps the ledger paused 19ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success 26ms
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 今日首次同步做全量重放
+
+stdout | tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失
+[sync] 全量重放完成，已应用 1 行
+
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 501 行：早 10 分钟的 line 在第一页，父单第二页；首轮与次轮明细均完整 62ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > header manifest 缺子行时报告 initial pending 与 hasMore 21ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父未上传：line 不进入业务表，保留待决、推进已保存页游标并提示等待 15ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails 33ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger 25ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > DB 重启后父在下一天才到：从持久待决补齐，告警随条件消失 48ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 确认父墓碑才清待决，line 墓碑也清除其待决，不产生业务孤儿 28ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 补查父墓碑时同页 line 不进入待决或业务表 17ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 父本地 pending delete：补查不得复活父或吞队列；删除完成前 line 留待决 72ms
+ ✓ tests/sync-parent-pages.test.ts > 跨页父子与持久待决 > 同 id 较旧待决不能覆盖新已落地 line，重复页不会留旧待决 33ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 每轮最多 100 个不同父 id，50 个一批；次轮可继续补齐前轮剩余 59ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 未知格式父 id 作为单个 in 字面值编码，不注入额外过滤或读到其他账本 31ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查继承缺列降级，同一配置 ledger 头不变，父及 line 正常落库 11ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 补查网络失败不吞错、不落该页业务与待决、不推进 cursor，重试可恢复 43ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决达到 10000 上限仍可更新同 id；新增超限回滚整页且不推进游标 581ms
+ ✓ tests/sync-parent-pages.test.ts > 父单补查的配额、过滤与失败 > 待决写入异常导致同页业务回滚，cursor 保持；下次重放成功 14ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 已经成功过但首次下载仍 pending 时，hook 重挂载仍为未完成 25ms
+ ✓ tests/sync-parent-pages.test.ts > 首次下载状态 > 更多页等待主单时显示未完成，不能把待决状态显示成已连接 8ms
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 今日全量重放（续扫）
+
+stdout | tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全
+[sync] 全量重放完成，已应用 0 行
+
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > 10001 行时间集中在 5 分钟内：capped 后 replay 续扫不再 overlap，最终明细齐全 478ms
+ ✓ tests/sync-parent-pages.test.ts > 大账本续扫与迁移 > v4 经 v5 conflict 去重再到 v6，保留业务与最新冲突，v6 重开不丢待决 16ms
+
+ Test Files  10 passed (10)
+      Tests  265 passed (265)
+   Start at  01:54:20
+   Duration  4.86s (transform 2.00s, setup 6.45s, collect 3.83s, tests 9.71s, environment 5ms, prepare 2.49s)
+

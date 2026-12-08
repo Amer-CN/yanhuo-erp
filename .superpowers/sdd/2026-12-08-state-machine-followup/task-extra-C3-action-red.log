@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C3-probe.py", line 133, in <module>
+    result=run(direct)
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C3-probe.py", line 115, in run
+    assert after["toastText"] and "云端礼花甲" in after["toastText"] and "云端礼花乙" in after["toastText"], after
+AssertionError: {'toastText': None, 'actionText': None, 'toastNodes': 0, 'toastStateMessage': None, 'allActualShowToastCalls': []}

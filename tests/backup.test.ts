@@ -14,12 +14,13 @@ import {
 } from '../src/db/backup';
 import { db } from '../src/db/db';
 import { migrateSessions } from '../src/db/repo';
-import { makeLine, makeSession } from './helpers';
+import { makeAdjustment, makeBatch, makeLine, makeSession } from './helpers';
 import type { BackupFile } from '../src/db/merge';
 import {
   EMPTY_DATA,
   SESSIONS_MIGRATED_VALUE,
   SETTING_KEYS,
+  type AppData,
   type Product,
   type SalesOrder
 } from '../src/db/types';
@@ -64,9 +65,9 @@ function emptyFile(): BackupFile {
 }
 
 /** 手工造一个 v2 主库（没有 sessions 表），模拟老版本设备升级前的数据 */
-function createV2Database(): Promise<void> {
+function createV2Database(nativeVersion = 2): Promise<void> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open('yanhuo-erp', 2);
+    const req = indexedDB.open('yanhuo-erp', nativeVersion);
     req.onupgradeneeded = () => {
       const idb = req.result;
       idb.createObjectStore('products', { keyPath: 'id' });
@@ -91,6 +92,57 @@ function createV2Database(): Promise<void> {
     };
     req.onerror = () => reject(req.error);
   });
+}
+
+/** v7 schema from db.ts history: Dexie 7 is native70; syncMeta arrives in v8/native80. */
+function createNativeDatabase(nativeVersion: number, data: AppData): Promise<void> {
+  const stores: Record<string, { keyPath: string; indexes: (string | string[])[]; autoIncrement?: boolean }> = {
+    products: { keyPath: 'id', indexes: ['category', 'name', 'archived', 'sortOrder'] },
+    batches: { keyPath: 'id', indexes: ['productId', 'receivedAt', 'expiryDate'] },
+    orders: { keyPath: 'id', indexes: ['createdAt', 'deviceId', 'payMethod', 'voided', 'sessionId'] },
+    lines: { keyPath: 'id', indexes: ['orderId', 'productId'] },
+    adjustments: { keyPath: 'id', indexes: ['productId', 'createdAt'] },
+    settings: { keyPath: 'key', indexes: [] },
+    outbox: { keyPath: 'id', indexes: ['queuedAt'] },
+    sessions: { keyPath: 'id', indexes: ['status', 'startedAt', 'closedAt', 'deviceId'] },
+    conflicts: { keyPath: 'id', autoIncrement: true, indexes: ['at', 'kind', 'recordId', ['kind', 'recordId']] },
+    remotePendingLines: { keyPath: 'id', indexes: ['orderId', 'receivedAt'] },
+    remoteOrderUndo: { keyPath: 'orderId', indexes: ['capturedAt'] },
+    ...(nativeVersion >= 80 ? { syncMeta: { keyPath: 'key', indexes: [] } } : {})
+  };
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('yanhuo-erp', nativeVersion);
+    req.onupgradeneeded = () => {
+      for (const [name, { keyPath, autoIncrement, indexes }] of Object.entries(stores)) {
+        const store = req.result.createObjectStore(name, { keyPath, autoIncrement });
+        for (const index of indexes) {
+          store.createIndex(Array.isArray(index) ? '[kind+recordId]' : index, index);
+        }
+      }
+    };
+    req.onsuccess = () => {
+      const idb = req.result;
+      const tx = idb.transaction(Object.keys(data), 'readwrite');
+      for (const [name, rows] of Object.entries(data)) {
+        for (const row of rows) tx.objectStore(name).put(row);
+      }
+      tx.oncomplete = () => { idb.close(); resolve(); };
+      tx.onabort = () => { idb.close(); reject(tx.error); };
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function migratedData(): AppData {
+  return {
+    products: [product('p-v7', '原始 v7 商品')],
+    batches: [makeBatch('b-v7', 'p-v7', 19, 73)],
+    orders: [{ ...order('o-v7', 14638), sessionId: 's-v7', note: '原始订单' }],
+    lines: [makeLine('l-v7', 'o-v7', 'p-v7', 2, 14638)],
+    adjustments: [makeAdjustment('a-v7', 'p-v7', -1)],
+    sessions: [makeSession('s-v7', { note: '原始场次' })],
+    settings: [{ key: 'deviceId', value: 'dev-v7' }, { key: 'sessionsMigrated', value: '1' }]
+  };
 }
 
 beforeEach(async () => {
@@ -427,20 +479,74 @@ describe('本地备份', () => {
     expect(await backupDb.snapshots.count()).toBe(0);
   });
 
-  it('v2 数据（无 sessions）：首次打开前生成 pre-migrate 快照', async () => {
+  it('native70/Dexie7 已迁移数据在升级前保留完整原始快照与原生版号', async () => {
+    await db.delete();
+    const data = migratedData();
+    await createNativeDatabase(70, data);
+
+    try {
+      const before = await snapshotBeforeOpen();
+      expect(before).toMatchObject({ created: false, version: 70 });
+      expect(before.snapshotId).toBeTypeOf('number');
+      const rows = await listSnapshots();
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        id: before.snapshotId, reason: 'pre-migrate', schemaVersion: 70, deviceId: 'dev-v7',
+        file: { app: 'yanhuo-erp', version: 2, deviceId: 'dev-v7' }
+      });
+      expect(rows[0].file.data).toEqual(data);
+      expect(rows[0].file.exportedAt).toBe(rows[0].at);
+    } finally {
+      await db.open();
+    }
+    expect(db.backendDB().version).toBe(80);
+    expect(await db.orders.get('o-v7')).toEqual(data.orders[0]);
+  });
+
+  it.each([80, 90])('native%i 已迁移数据库不生成升级快照', async (nativeVersion) => {
+    await db.delete();
+    await createNativeDatabase(nativeVersion, migratedData());
+    try {
+      expect(await snapshotBeforeOpen()).toEqual({ created: false, version: nativeVersion });
+      expect(await listSnapshots()).toEqual([]);
+    } finally {
+      await db.open();
+    }
+  });
+
+  it('native80 仍需绑定场次时保留迁移 fallback 快照', async () => {
+    await db.delete();
+    const data = migratedData();
+    delete data.orders[0].sessionId;
+    data.sessions = [];
+    data.settings = [{ key: 'deviceId', value: 'dev-v7' }];
+    await createNativeDatabase(80, data);
+    try {
+      const result = await snapshotBeforeOpen();
+      expect(result).toMatchObject({ created: false, version: 80 });
+      expect(result.snapshotId).toBeTypeOf('number');
+      const row = await backupDb.snapshots.get(result.snapshotId!);
+      expect(row?.schemaVersion).toBe(80);
+      expect(row?.file.data).toEqual(data);
+    } finally {
+      await db.open();
+    }
+  });
+
+  it.each([2, 20])('v2 数据（native%i，无 sessions）：首次打开前生成 pre-migrate 快照', async (nativeVersion) => {
     await db.close();
     await db.delete();
     await backupDb.snapshots.clear();
-    await createV2Database();
+    await createV2Database(nativeVersion);
 
     const before = await snapshotBeforeOpen();
     expect(before.created).toBe(false);
-    expect(before.version).toBe(2);
+    expect(before.version).toBe(nativeVersion);
     expect(before.snapshotId).toBeTypeOf('number');
 
     const pre = (await listSnapshots()).find((s) => s.reason === 'pre-migrate');
     expect(pre).toBeTruthy();
-    expect(pre?.schemaVersion).toBe(2);
+    expect(pre?.schemaVersion).toBe(nativeVersion);
     expect(pre?.file.data.orders).toHaveLength(1);
     expect(pre?.file.data.orders[0].totalFen).toBe(700);
     expect(pre?.file.data.products).toHaveLength(1);

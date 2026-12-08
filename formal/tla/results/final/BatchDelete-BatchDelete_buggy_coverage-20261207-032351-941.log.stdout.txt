@@ -1,0 +1,67 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 64 and seed 4008149213118539797 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 24424] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\BatchDelete.tla
+Parsing file E:\Temp\Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module BatchDelete
+Starting... (2026-12-07 03:23:52)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 03:23:52.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.2E-18
+The coverage statistics at 2026-12-07 03:23:52
+<Init line 7, col 1 to line 7, col 4 of module BatchDelete>: 1:1
+  line 7, col 9 to line 7, col 77 of module BatchDelete: 1
+<Sell line 8, col 1 to line 8, col 4 of module BatchDelete>: 5:5
+  line 8, col 12 to line 8, col 26 of module BatchDelete: 17
+  |line 8, col 12 to line 8, col 18 of module BatchDelete: 12
+  |line 8, col 22 to line 8, col 26 of module BatchDelete: 12
+  line 8, col 31 to line 8, col 40 of module BatchDelete: 5
+  |line 8, col 31 to line 8, col 34 of module BatchDelete: 9
+  |line 8, col 38 to line 8, col 40 of module BatchDelete: 9
+  line 8, col 45 to line 8, col 60 of module BatchDelete: 5
+  line 8, col 65 to line 8, col 105 of module BatchDelete: 5
+<DeleteCheck line 9, col 1 to line 9, col 11 of module BatchDelete>: 3:3
+  line 9, col 19 to line 9, col 32 of module BatchDelete: 15
+  |line 9, col 19 to line 9, col 24 of module BatchDelete: 12
+  |line 9, col 28 to line 9, col 32 of module BatchDelete: 12
+  line 9, col 37 to line 9, col 50 of module BatchDelete: 15
+  |line 9, col 37 to line 9, col 41 of module BatchDelete: 12
+  line 9, col 55 to line 9, col 69 of module BatchDelete: 9
+  |line 9, col 55 to line 9, col 61 of module BatchDelete: 6
+  |line 9, col 65 to line 9, col 69 of module BatchDelete: 6
+  line 9, col 74 to line 9, col 98 of module BatchDelete: 3
+  line 9, col 103 to line 9, col 121 of module BatchDelete: 3
+  line 9, col 126 to line 9, col 152 of module BatchDelete: 3
+<DeleteCommit line 10, col 1 to line 10, col 12 of module BatchDelete>: 3:3
+  line 10, col 20 to line 10, col 33 of module BatchDelete: 15
+  |line 10, col 20 to line 10, col 25 of module BatchDelete: 12
+  |line 10, col 29 to line 10, col 33 of module BatchDelete: 12
+  line 10, col 38 to line 10, col 55 of module BatchDelete: 15
+  |line 10, col 38 to line 10, col 42 of module BatchDelete: 12
+  line 10, col 60 to line 10, col 76 of module BatchDelete: 9
+  |line 10, col 60 to line 10, col 70 of module BatchDelete: 6
+  |line 10, col 74 to line 10, col 76 of module BatchDelete: 6
+  line 10, col 81 to line 10, col 95 of module BatchDelete: 3
+  line 10, col 100 to line 10, col 114 of module BatchDelete: 3
+  line 10, col 119 to line 10, col 149 of module BatchDelete: 3
+<DeleteAtomic line 11, col 1 to line 11, col 12 of module BatchDelete>: 0:0
+  line 11, col 20 to line 11, col 89 of module BatchDelete: 12
+  line 11, col 94 to line 11, col 108 of module BatchDelete: 0
+  line 11, col 113 to line 11, col 127 of module BatchDelete: 0
+  line 11, col 132 to line 11, col 162 of module BatchDelete: 0
+<Next line 12, col 1 to line 12, col 4 of module BatchDelete (12 65 12 105)>: 0:8
+  line 12, col 66 to line 12, col 72 of module BatchDelete: 3
+  line 12, col 77 to line 12, col 86 of module BatchDelete: 17
+  |line 12, col 77 to line 12, col 80 of module BatchDelete: 12
+  |line 12, col 84 to line 12, col 86 of module BatchDelete: 12
+  line 12, col 92 to line 12, col 105 of module BatchDelete: 8
+End of statistics.
+20 states generated, 12 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).
+Finished in 00s at (2026-12-07 03:23:52)

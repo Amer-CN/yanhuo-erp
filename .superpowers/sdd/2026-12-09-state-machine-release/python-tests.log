@@ -1,0 +1,6 @@
+............................FAIL: SQL pre-connect guard rejected the URL/database configuration
+.
+----------------------------------------------------------------------
+Ran 29 tests in 1.338s
+
+OK

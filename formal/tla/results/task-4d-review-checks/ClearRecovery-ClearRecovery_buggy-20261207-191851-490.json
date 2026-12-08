@@ -1,0 +1,17 @@
+{
+  "model": "ClearRecovery",
+  "config": "ClearRecovery_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvMarkerOwnership",
+  "matchedViolation": "InvMarkerOwnership",
+  "statesGenerated": 1201,
+  "distinctStates": 526,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-checks\\ClearRecovery-ClearRecovery_buggy-20261207-191851-490.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-checks\\ClearRecovery-ClearRecovery_buggy-20261207-191851-490.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\task-4d-review-checks\\ClearRecovery-ClearRecovery_buggy-20261207-191851-490.log.stderr.txt"
+}

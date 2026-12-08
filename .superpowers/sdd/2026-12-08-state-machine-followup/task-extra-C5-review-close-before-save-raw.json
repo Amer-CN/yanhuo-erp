@@ -1,0 +1,2228 @@
+{
+  "source_sha256": {
+    "src/ui/pages/ProductsPage.tsx": "666e5b0b793540f03c8bc16a5039f2769ac0d21efd69ee39d9bf0d8d4caa2341",
+    "src/ui/kit.tsx": "007f9ee5a43b2cfe2f0b8a955b179e6b742e7318b2b9c12ea8af03c83d71fdf8",
+    "src/ui/AppShell.tsx": "55f32268b80cbca4250293474788ed5a9dcea3d63c87defc3cdd50cd73274fdc",
+    "src/db/repo.ts": "6f2c4924352efd8333767b81412646c43dd0212faa63daa6158c7299bb498d91",
+    "src/db/db.ts": "58b5d7dd43197dbb766d67bcdb41f60befd4d4fa5513fbd293e52f948a33c3ce",
+    "src/db/outbox.ts": "fac78008d6c43416a4b51df06a4dcb34397b74ae8c72db430b4e8c79581700d5",
+    "src/db/syncControl.ts": "e0b5e350a05996d25f9582f970ca4b9fe375125618682bd06d966f004c1c40dc"
+  },
+  "review_sha256": "5704e091a28844a3907be44efce5979f6f3445ddd4cc156789f839084ff8222a",
+  "protected_evidence_sha256": {
+    "task-extra-C5-probe.py": "17c8ec3dc4f6664cfbda24d9adef2f6ef95b01b29a92740022aba56e1cf42b17",
+    "task-extra-C5-raw.json": "13ec491b14ca1ab9b5781036ea6999cba7dadf82ea8aa07dd8358faa57ee9f16",
+    "task-extra-C5-red.log": "6a2c5845772fe97176f6546c05e8994f72e231611783415c14019efcfbe977a7",
+    "task-extra-C5-report.md": "07b514621c417c1ccb0ff0a07a2820d735b35a24d8361e709705e279b88b7b9a",
+    "task-extra-C4-report.md": "d676563c234dca7b320479eeb86c90c223ee9599342a5b7f4d75b3f096e131e7",
+    "task-extra-C4-raw.json": "8baf973b8c7bef3f92c9f346ab501a62c65077867d5f05e26dc89c48fb9d7dbf",
+    "task-extra-C4-controlled-red.log": "4068202c552d1535aae1807ea1cb2c6a6b67c695413a85d19d485355fcd5bf3b",
+    "task-extra-C5-acceptance.py": "b4b7842aba23d85fc320ac9b0a3884084d908231c3153ecd29fec8dd4309e8f7",
+    "task-extra-C5-acceptance-red-styled-raw.json": "ff3a2f2bce39f85e5b100d383fd5e8418bf8b370643468ab6d0dacfcb773af33",
+    "task-extra-C5-acceptance-red-styled.log": "27e23d80bc9f8ae7ca42178614393b627ce389e19edebfdfc8aaebd77c789255",
+    "task-extra-C5-acceptance-green-after-fix-raw.json": "09aea28c919452d679ad044ab54890d1a3ad08af3e4e188f292af1b8572b1bb5"
+  },
+  "safety": {
+    "exact_origin": "http://127.0.0.1:5181",
+    "fresh_nonpersistent_context_per_case": true,
+    "service_workers": "blocked",
+    "sync_disabled_before_fixture": true,
+    "actual_app_bootstrap": false,
+    "actual_paths": "ProductsPage, ProductFormModal, Sheet, repo, native IndexedDB, useToast",
+    "native_inputs": "page.keyboard.press Escape + page.mouse.click at elementFromPoint-confirmed enabled save button",
+    "synthetic_or_force_click": false,
+    "css_mutation": false,
+    "css": "provided acceptance styled fixture loads production GlassKit CSS"
+  },
+  "results": [
+    {
+      "case": "control-native-pending-before-escape-abort",
+      "close_before_save": false,
+      "checks": [
+        {
+          "name": "accepted pending operation keeps the original sheet active",
+          "passed": true,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": true,
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 247.25,
+              "width": 560,
+              "height": 652.75,
+              "top": 247.25,
+              "right": 920,
+              "bottom": 900,
+              "left": 360
+            },
+            "save": {
+              "text": "保存中…",
+              "enabled": false,
+              "rect": {
+                "x": 381,
+                "y": 769,
+                "width": 518,
+                "height": 56,
+                "top": 769,
+                "right": 899,
+                "bottom": 825,
+                "left": 381
+              },
+              "onScreen": true
+            },
+            "error": null
+          }
+        },
+        {
+          "name": "the real IDB products transaction aborts once",
+          "passed": true,
+          "observed": {
+            "fired": 1,
+            "events": [
+              {
+                "event": "abort",
+                "native": true
+              }
+            ],
+            "scopes": [
+              [
+                "outbox",
+                "products",
+                "syncMeta"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "native abort leaves products batches and outbox unchanged",
+          "passed": true,
+          "observed": {
+            "products": [
+              {
+                "id": "task-extra-C5-A",
+                "name": "C5 原始商品",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 10,
+                "priceList": 100,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 1,
+                "createdAt": "2026-12-08T00:00:00.000Z",
+                "updatedAt": "2026-12-08T00:00:00.000Z"
+              }
+            ],
+            "outbox": [],
+            "batches": []
+          }
+        },
+        {
+          "name": "failure retains exact original form inputs and category",
+          "passed": true,
+          "observed": [
+            {
+              "title": "编辑商品",
+              "values": [
+                {
+                  "type": "text",
+                  "value": "C5 验收保存内容",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "挂",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "10",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "1.00",
+                  "checked": null
+                },
+                {
+                  "type": "checkbox",
+                  "value": "on",
+                  "checked": true
+                }
+              ],
+              "category": [
+                "炮"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failure releases gate for save retry",
+          "passed": true,
+          "observed": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 768,
+              "width": 518,
+              "height": 56,
+              "top": 768,
+              "right": 899,
+              "bottom": 824,
+              "left": 381
+            },
+            "onScreen": true
+          }
+        },
+        {
+          "name": "failure exposes original error and retry controls on screen",
+          "passed": true,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": true,
+            "opacity": "1",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 192.96875,
+              "width": 560,
+              "height": 707.03125,
+              "top": 192.96875,
+              "right": 920,
+              "bottom": 900,
+              "left": 360
+            },
+            "save": {
+              "text": "保存",
+              "enabled": true,
+              "rect": {
+                "x": 381,
+                "y": 768,
+                "width": 518,
+                "height": 56,
+                "top": 768,
+                "right": 899,
+                "bottom": 824,
+                "left": 381
+              },
+              "onScreen": true
+            },
+            "error": {
+              "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+              "rect": {
+                "x": 381,
+                "y": 712.71875,
+                "width": 518,
+                "height": 40.28125,
+                "top": 712.71875,
+                "right": 899,
+                "bottom": 753,
+                "left": 381
+              },
+              "onScreen": true
+            }
+          }
+        }
+      ],
+      "initial": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [],
+          "lock": null,
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": true
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": true,
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 247.25,
+            "width": 560,
+            "height": 652.75,
+            "top": 247.25,
+            "right": 920,
+            "bottom": 900,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 769,
+              "width": 518,
+              "height": 56,
+              "top": 769,
+              "right": 899,
+              "bottom": 825,
+              "left": 381
+            },
+            "onScreen": true
+          },
+          "error": null
+        }
+      },
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "pending_after_close_timer": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": true
+                },
+                {
+                  "text": "炮",
+                  "disabled": true
+                },
+                {
+                  "text": "烟花",
+                  "disabled": true
+                },
+                {
+                  "text": "儿童",
+                  "disabled": true
+                },
+                {
+                  "text": "组合",
+                  "disabled": true
+                },
+                {
+                  "text": "保存中…",
+                  "disabled": true
+                },
+                {
+                  "text": "停用",
+                  "disabled": true
+                },
+                {
+                  "text": "删除",
+                  "disabled": true
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [
+            {
+              "phase": "control-native-pending-before-escape-abort-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 8098,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": false
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": true
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": true,
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 247.25,
+            "width": 560,
+            "height": 652.75,
+            "top": 247.25,
+            "right": 920,
+            "bottom": 900,
+            "left": 360
+          },
+          "save": {
+            "text": "保存中…",
+            "enabled": false,
+            "rect": {
+              "x": 381,
+              "y": 769,
+              "width": 518,
+              "height": 56,
+              "top": 769,
+              "right": 899,
+              "bottom": 825,
+              "left": 381
+            },
+            "onScreen": true
+          },
+          "error": null
+        }
+      },
+      "lock_result": {
+        "status": "complete",
+        "requests": 8277,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "after_failure": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": [
+                "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled."
+              ]
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [
+            {
+              "phase": "control-native-pending-before-escape-abort-abort",
+              "store": "products",
+              "method": "put",
+              "id": "task-extra-C5-A",
+              "name": "C5 验收保存内容",
+              "archived": false,
+              "op": null,
+              "mode": "readwrite"
+            }
+          ],
+          "productReads": [
+            {
+              "phase": "control-native-pending-before-escape-abort-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 8277,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": true
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": true
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": true,
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 192.96875,
+            "width": 560,
+            "height": 707.03125,
+            "top": 192.96875,
+            "right": 920,
+            "bottom": 900,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 768,
+              "width": 518,
+              "height": 56,
+              "top": 768,
+              "right": 899,
+              "bottom": 824,
+              "left": 381
+            },
+            "onScreen": true
+          },
+          "error": {
+            "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+            "rect": {
+              "x": 381,
+              "y": 712.71875,
+              "width": 518,
+              "height": 40.28125,
+              "top": 712.71875,
+              "right": 899,
+              "bottom": 753,
+              "left": 381
+            },
+            "onScreen": true
+          }
+        }
+      },
+      "abort": {
+        "fired": 1,
+        "events": [
+          {
+            "event": "abort",
+            "native": true
+          }
+        ],
+        "scopes": [
+          [
+            "outbox",
+            "products",
+            "syncMeta"
+          ]
+        ]
+      },
+      "persisted_before": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "persisted_after": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "passed": true
+    },
+    {
+      "case": "native-escape-before-save-abort-1",
+      "close_before_save": true,
+      "checks": [
+        {
+          "name": "accepted pending operation keeps the original sheet active",
+          "passed": false,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": false,
+            "opacity": "0",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 900,
+              "width": 560,
+              "height": 652.75,
+              "top": 900,
+              "right": 920,
+              "bottom": 1552.75,
+              "left": 360
+            },
+            "save": {
+              "text": "保存中…",
+              "enabled": false,
+              "rect": {
+                "x": 381,
+                "y": 1421.75,
+                "width": 518,
+                "height": 56,
+                "top": 1421.75,
+                "right": 899,
+                "bottom": 1477.75,
+                "left": 381
+              },
+              "onScreen": false
+            },
+            "error": null
+          }
+        },
+        {
+          "name": "the real IDB products transaction aborts once",
+          "passed": true,
+          "observed": {
+            "fired": 1,
+            "events": [
+              {
+                "event": "abort",
+                "native": true
+              }
+            ],
+            "scopes": [
+              [
+                "outbox",
+                "products",
+                "syncMeta"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "native abort leaves products batches and outbox unchanged",
+          "passed": true,
+          "observed": {
+            "products": [
+              {
+                "id": "task-extra-C5-A",
+                "name": "C5 原始商品",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 10,
+                "priceList": 100,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 1,
+                "createdAt": "2026-12-08T00:00:00.000Z",
+                "updatedAt": "2026-12-08T00:00:00.000Z"
+              }
+            ],
+            "outbox": [],
+            "batches": []
+          }
+        },
+        {
+          "name": "failure retains exact original form inputs and category",
+          "passed": true,
+          "observed": [
+            {
+              "title": "编辑商品",
+              "values": [
+                {
+                  "type": "text",
+                  "value": "C5 验收保存内容",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "挂",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "10",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "1.00",
+                  "checked": null
+                },
+                {
+                  "type": "checkbox",
+                  "value": "on",
+                  "checked": true
+                }
+              ],
+              "category": [
+                "炮"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failure releases gate for save retry",
+          "passed": true,
+          "observed": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 1476.03125,
+              "width": 518,
+              "height": 56,
+              "top": 1476.03125,
+              "right": 899,
+              "bottom": 1532.03125,
+              "left": 381
+            },
+            "onScreen": false
+          }
+        },
+        {
+          "name": "failure exposes original error and retry controls on screen",
+          "passed": false,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": false,
+            "opacity": "0",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 900,
+              "width": 560,
+              "height": 707.03125,
+              "top": 900,
+              "right": 920,
+              "bottom": 1607.03125,
+              "left": 360
+            },
+            "save": {
+              "text": "保存",
+              "enabled": true,
+              "rect": {
+                "x": 381,
+                "y": 1476.03125,
+                "width": 518,
+                "height": 56,
+                "top": 1476.03125,
+                "right": 899,
+                "bottom": 1532.03125,
+                "left": 381
+              },
+              "onScreen": false
+            },
+            "error": {
+              "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+              "rect": {
+                "x": 381,
+                "y": 1419.75,
+                "width": 518,
+                "height": 40.28125,
+                "top": 1419.75,
+                "right": 899,
+                "bottom": 1460.03125,
+                "left": 381
+              },
+              "onScreen": false
+            }
+          }
+        }
+      ],
+      "initial": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [],
+          "lock": null,
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": true
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": true,
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 247.25,
+            "width": 560,
+            "height": 652.75,
+            "top": 247.25,
+            "right": 920,
+            "bottom": 900,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 769,
+              "width": 518,
+              "height": 56,
+              "top": 769,
+              "right": 899,
+              "bottom": 825,
+              "left": 381
+            },
+            "onScreen": true
+          },
+          "error": null
+        }
+      },
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "native_pointer_target_before_mouse_click": {
+        "x": 640,
+        "y": 797,
+        "hitTag": "BUTTON",
+        "hitText": "保存",
+        "enabled": true,
+        "active": false,
+        "rect": {
+          "x": 381,
+          "y": 769,
+          "width": 518,
+          "height": 56,
+          "top": 769,
+          "right": 899,
+          "bottom": 825,
+          "left": 381
+        }
+      },
+      "pending_after_close_timer": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": true
+                },
+                {
+                  "text": "炮",
+                  "disabled": true
+                },
+                {
+                  "text": "烟花",
+                  "disabled": true
+                },
+                {
+                  "text": "儿童",
+                  "disabled": true
+                },
+                {
+                  "text": "组合",
+                  "disabled": true
+                },
+                {
+                  "text": "保存中…",
+                  "disabled": true
+                },
+                {
+                  "text": "停用",
+                  "disabled": true
+                },
+                {
+                  "text": "删除",
+                  "disabled": true
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [
+            {
+              "phase": "native-escape-before-save-abort-1-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 7498,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": false
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": false
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": false,
+          "opacity": "0",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 900,
+            "width": 560,
+            "height": 652.75,
+            "top": 900,
+            "right": 920,
+            "bottom": 1552.75,
+            "left": 360
+          },
+          "save": {
+            "text": "保存中…",
+            "enabled": false,
+            "rect": {
+              "x": 381,
+              "y": 1421.75,
+              "width": 518,
+              "height": 56,
+              "top": 1421.75,
+              "right": 899,
+              "bottom": 1477.75,
+              "left": 381
+            },
+            "onScreen": false
+          },
+          "error": null
+        }
+      },
+      "lock_result": {
+        "status": "complete",
+        "requests": 7678,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "after_failure": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": [
+                "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled."
+              ]
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [
+            {
+              "phase": "native-escape-before-save-abort-1-abort",
+              "store": "products",
+              "method": "put",
+              "id": "task-extra-C5-A",
+              "name": "C5 验收保存内容",
+              "archived": false,
+              "op": null,
+              "mode": "readwrite"
+            }
+          ],
+          "productReads": [
+            {
+              "phase": "native-escape-before-save-abort-1-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 7678,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": true
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": false
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": false,
+          "opacity": "0",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 900,
+            "width": 560,
+            "height": 707.03125,
+            "top": 900,
+            "right": 920,
+            "bottom": 1607.03125,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 1476.03125,
+              "width": 518,
+              "height": 56,
+              "top": 1476.03125,
+              "right": 899,
+              "bottom": 1532.03125,
+              "left": 381
+            },
+            "onScreen": false
+          },
+          "error": {
+            "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+            "rect": {
+              "x": 381,
+              "y": 1419.75,
+              "width": 518,
+              "height": 40.28125,
+              "top": 1419.75,
+              "right": 899,
+              "bottom": 1460.03125,
+              "left": 381
+            },
+            "onScreen": false
+          }
+        }
+      },
+      "abort": {
+        "fired": 1,
+        "events": [
+          {
+            "event": "abort",
+            "native": true
+          }
+        ],
+        "scopes": [
+          [
+            "outbox",
+            "products",
+            "syncMeta"
+          ]
+        ]
+      },
+      "persisted_before": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "persisted_after": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "passed": false
+    },
+    {
+      "case": "native-escape-before-save-abort-2",
+      "close_before_save": true,
+      "checks": [
+        {
+          "name": "accepted pending operation keeps the original sheet active",
+          "passed": false,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": false,
+            "opacity": "0",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 900,
+              "width": 560,
+              "height": 652.75,
+              "top": 900,
+              "right": 920,
+              "bottom": 1552.75,
+              "left": 360
+            },
+            "save": {
+              "text": "保存中…",
+              "enabled": false,
+              "rect": {
+                "x": 381,
+                "y": 1421.75,
+                "width": 518,
+                "height": 56,
+                "top": 1421.75,
+                "right": 899,
+                "bottom": 1477.75,
+                "left": 381
+              },
+              "onScreen": false
+            },
+            "error": null
+          }
+        },
+        {
+          "name": "the real IDB products transaction aborts once",
+          "passed": true,
+          "observed": {
+            "fired": 1,
+            "events": [
+              {
+                "event": "abort",
+                "native": true
+              }
+            ],
+            "scopes": [
+              [
+                "outbox",
+                "products",
+                "syncMeta"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "native abort leaves products batches and outbox unchanged",
+          "passed": true,
+          "observed": {
+            "products": [
+              {
+                "id": "task-extra-C5-A",
+                "name": "C5 原始商品",
+                "category": "炮",
+                "unitBase": "挂",
+                "boxQty": 10,
+                "priceList": 100,
+                "negotiable": true,
+                "archived": false,
+                "sortOrder": 1,
+                "createdAt": "2026-12-08T00:00:00.000Z",
+                "updatedAt": "2026-12-08T00:00:00.000Z"
+              }
+            ],
+            "outbox": [],
+            "batches": []
+          }
+        },
+        {
+          "name": "failure retains exact original form inputs and category",
+          "passed": true,
+          "observed": [
+            {
+              "title": "编辑商品",
+              "values": [
+                {
+                  "type": "text",
+                  "value": "C5 验收保存内容",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "挂",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "10",
+                  "checked": null
+                },
+                {
+                  "type": "text",
+                  "value": "1.00",
+                  "checked": null
+                },
+                {
+                  "type": "checkbox",
+                  "value": "on",
+                  "checked": true
+                }
+              ],
+              "category": [
+                "炮"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failure releases gate for save retry",
+          "passed": true,
+          "observed": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 1476.03125,
+              "width": 518,
+              "height": 56,
+              "top": 1476.03125,
+              "right": 899,
+              "bottom": 1532.03125,
+              "left": 381
+            },
+            "onScreen": false
+          }
+        },
+        {
+          "name": "failure exposes original error and retry controls on screen",
+          "passed": false,
+          "observed": {
+            "viewport": {
+              "width": 1280,
+              "height": 900
+            },
+            "active": false,
+            "opacity": "0",
+            "pointerEvents": "auto",
+            "panel": {
+              "x": 360,
+              "y": 900,
+              "width": 560,
+              "height": 707.03125,
+              "top": 900,
+              "right": 920,
+              "bottom": 1607.03125,
+              "left": 360
+            },
+            "save": {
+              "text": "保存",
+              "enabled": true,
+              "rect": {
+                "x": 381,
+                "y": 1476.03125,
+                "width": 518,
+                "height": 56,
+                "top": 1476.03125,
+                "right": 899,
+                "bottom": 1532.03125,
+                "left": 381
+              },
+              "onScreen": false
+            },
+            "error": {
+              "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+              "rect": {
+                "x": 381,
+                "y": 1419.75,
+                "width": 518,
+                "height": 40.28125,
+                "top": 1419.75,
+                "right": 899,
+                "bottom": 1460.03125,
+                "left": 381
+              },
+              "onScreen": false
+            }
+          }
+        }
+      ],
+      "initial": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [],
+          "lock": null,
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": true
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": true,
+          "opacity": "1",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 247.25,
+            "width": 560,
+            "height": 652.75,
+            "top": 247.25,
+            "right": 920,
+            "bottom": 900,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 769,
+              "width": 518,
+              "height": 56,
+              "top": 769,
+              "right": 899,
+              "bottom": 825,
+              "left": 381
+            },
+            "onScreen": true
+          },
+          "error": null
+        }
+      },
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "native_pointer_target_before_mouse_click": {
+        "x": 640,
+        "y": 797,
+        "hitTag": "BUTTON",
+        "hitText": "保存",
+        "enabled": true,
+        "active": false,
+        "rect": {
+          "x": 381,
+          "y": 769,
+          "width": 518,
+          "height": 56,
+          "top": 769,
+          "right": 899,
+          "bottom": 825,
+          "left": 381
+        }
+      },
+      "pending_after_close_timer": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": true
+                },
+                {
+                  "text": "炮",
+                  "disabled": true
+                },
+                {
+                  "text": "烟花",
+                  "disabled": true
+                },
+                {
+                  "text": "儿童",
+                  "disabled": true
+                },
+                {
+                  "text": "组合",
+                  "disabled": true
+                },
+                {
+                  "text": "保存中…",
+                  "disabled": true
+                },
+                {
+                  "text": "停用",
+                  "disabled": true
+                },
+                {
+                  "text": "删除",
+                  "disabled": true
+                }
+              ],
+              "alerts": []
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [],
+          "productReads": [
+            {
+              "phase": "native-escape-before-save-abort-2-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 6833,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": false
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": false
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": false,
+          "opacity": "0",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 900,
+            "width": 560,
+            "height": 652.75,
+            "top": 900,
+            "right": 920,
+            "bottom": 1552.75,
+            "left": 360
+          },
+          "save": {
+            "text": "保存中…",
+            "enabled": false,
+            "rect": {
+              "x": 381,
+              "y": 1421.75,
+              "width": 518,
+              "height": 56,
+              "top": 1421.75,
+              "right": 899,
+              "bottom": 1477.75,
+              "left": 381
+            },
+            "onScreen": false
+          },
+          "error": null
+        }
+      },
+      "lock_result": {
+        "status": "complete",
+        "requests": 7018,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "after_failure": {
+        "state": {
+          "dialogs": [
+            {
+              "title": "编辑商品",
+              "name": "C5 验收保存内容",
+              "buttons": [
+                {
+                  "text": "关闭",
+                  "disabled": false
+                },
+                {
+                  "text": "炮",
+                  "disabled": false
+                },
+                {
+                  "text": "烟花",
+                  "disabled": false
+                },
+                {
+                  "text": "儿童",
+                  "disabled": false
+                },
+                {
+                  "text": "组合",
+                  "disabled": false
+                },
+                {
+                  "text": "保存",
+                  "disabled": false
+                },
+                {
+                  "text": "停用",
+                  "disabled": false
+                },
+                {
+                  "text": "删除",
+                  "disabled": false
+                }
+              ],
+              "alerts": [
+                "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled."
+              ]
+            }
+          ],
+          "listNames": [
+            "C5 原始商品"
+          ],
+          "production_toasts": [],
+          "currentToast": null,
+          "nativeWrites": [
+            {
+              "phase": "native-escape-before-save-abort-2-abort",
+              "store": "products",
+              "method": "put",
+              "id": "task-extra-C5-A",
+              "name": "C5 验收保存内容",
+              "archived": false,
+              "op": null,
+              "mode": "readwrite"
+            }
+          ],
+          "productReads": [
+            {
+              "phase": "native-escape-before-save-abort-2-save",
+              "store": "products",
+              "key": "task-extra-C5-A",
+              "name": "C5 原始商品",
+              "archived": false
+            }
+          ],
+          "lock": {
+            "requests": 7018,
+            "stores": [
+              "syncMeta"
+            ],
+            "settled": true
+          },
+          "ui": {
+            "url": "http://127.0.0.1:5181/.superpowers/sdd/2026-12-08-state-machine-followup/browser-harness.html",
+            "overlays": [
+              {
+                "active": false
+              }
+            ],
+            "forms": [
+              {
+                "title": "编辑商品",
+                "values": [
+                  {
+                    "type": "text",
+                    "value": "C5 验收保存内容",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "挂",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "10",
+                    "checked": null
+                  },
+                  {
+                    "type": "text",
+                    "value": "1.00",
+                    "checked": null
+                  },
+                  {
+                    "type": "checkbox",
+                    "value": "on",
+                    "checked": true
+                  }
+                ],
+                "category": [
+                  "炮"
+                ]
+              }
+            ]
+          }
+        },
+        "geometry": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "active": false,
+          "opacity": "0",
+          "pointerEvents": "auto",
+          "panel": {
+            "x": 360,
+            "y": 900,
+            "width": 560,
+            "height": 707.03125,
+            "top": 900,
+            "right": 920,
+            "bottom": 1607.03125,
+            "left": 360
+          },
+          "save": {
+            "text": "保存",
+            "enabled": true,
+            "rect": {
+              "x": 381,
+              "y": 1476.03125,
+              "width": 518,
+              "height": 56,
+              "top": 1476.03125,
+              "right": 899,
+              "bottom": 1532.03125,
+              "left": 381
+            },
+            "onScreen": false
+          },
+          "error": {
+            "text": "没存上：The transaction was aborted, so the request cannot be fulfilled.\n AbortError: The transaction was aborted, so the request cannot be fulfilled.",
+            "rect": {
+              "x": 381,
+              "y": 1419.75,
+              "width": 518,
+              "height": 40.28125,
+              "top": 1419.75,
+              "right": 899,
+              "bottom": 1460.03125,
+              "left": 381
+            },
+            "onScreen": false
+          }
+        }
+      },
+      "abort": {
+        "fired": 1,
+        "events": [
+          {
+            "event": "abort",
+            "native": true
+          }
+        ],
+        "scopes": [
+          [
+            "outbox",
+            "products",
+            "syncMeta"
+          ]
+        ]
+      },
+      "persisted_before": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "persisted_after": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ],
+        "outbox": [],
+        "batches": []
+      },
+      "passed": false
+    }
+  ],
+  "harness_errors": [],
+  "protected_evidence_unchanged": true,
+  "production_unchanged": true,
+  "summary": {
+    "cases": 3,
+    "passing_cases": 1,
+    "failing_cases": 2,
+    "checks": 18,
+    "failing_checks": 4,
+    "harness_errors": 0
+  }
+}

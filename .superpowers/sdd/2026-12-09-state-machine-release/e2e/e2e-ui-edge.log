@@ -1,0 +1,14 @@
+Evidence: E:\Temp\yh-f05-ui-edge-26z5xmss
+PASS stock-cancel-close
+PASS stock-cancel-escape
+PASS stock-cancel-backdrop
+PASS stock-cancel-back
+PASS stock-hint-reset
+PASS stock-failure-retry
+PASS stock-busy-submit
+PASS history-role-structure
+PASS history-keyboard-undo
+PASS history-space-undo
+PASS history-click-undo
+PASS history-responsive
+F05: 12/12 PASS, 0 FAIL, 0 SKIP；证据 E:\Temp\yh-f05-ui-edge-26z5xmss

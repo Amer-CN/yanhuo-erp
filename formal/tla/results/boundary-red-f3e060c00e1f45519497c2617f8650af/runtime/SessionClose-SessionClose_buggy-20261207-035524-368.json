@@ -1,0 +1,17 @@
+{
+  "model": "SessionClose",
+  "config": "SessionClose_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\runner-tests-98e7c2d19d834bb3b5567f48f512e78f\\fake-tlc.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: test)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "InvSummaryCoversOrders",
+  "matchedViolation": "InvSummaryCoversOrders",
+  "statesGenerated": 2,
+  "distinctStates": 2,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\boundary-red-f3e060c00e1f45519497c2617f8650af\\runtime\\SessionClose-SessionClose_buggy-20261207-035524-368.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\boundary-red-f3e060c00e1f45519497c2617f8650af\\runtime\\SessionClose-SessionClose_buggy-20261207-035524-368.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\boundary-red-f3e060c00e1f45519497c2617f8650af\\runtime\\SessionClose-SessionClose_buggy-20261207-035524-368.log.stderr.txt"
+}

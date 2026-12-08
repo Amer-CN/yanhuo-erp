@@ -1,0 +1,224 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 41 and seed 4129238369058389873 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 29108] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\opening-stock-carryover\formal\tla\OutboxPushAck.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module OutboxPushAck
+Starting... (2026-12-07 22:22:03)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 22:22:03.
+Error: Invariant InvAckRevisionSafe is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seen = {}
+/\ attempts = 0
+/\ badRemoval = FALSE
+/\ business = 0
+/\ sent = [ present |-> FALSE,
+  revision |-> 0,
+  queuedAt |-> 0,
+  op |-> "upsert",
+  value |-> 0 ]
+/\ phase = "idle"
+/\ accepted = {}
+/\ losses = 0
+/\ writes = 0
+/\ queue = [ present |-> FALSE,
+  revision |-> 0,
+  queuedAt |-> 0,
+  op |-> "upsert",
+  value |-> 0 ]
+
+State 2: <Enqueue line 15, col 12 to line 16, col 74 of module OutboxPushAck>
+/\ seen = {"enqueue"}
+/\ attempts = 0
+/\ badRemoval = FALSE
+/\ business = 1
+/\ sent = [ present |-> FALSE,
+  revision |-> 0,
+  queuedAt |-> 0,
+  op |-> "upsert",
+  value |-> 0 ]
+/\ phase = "idle"
+/\ accepted = {}
+/\ losses = 0
+/\ writes = 1
+/\ queue = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+
+State 3: <PushSnapshot line 17, col 17 to line 19, col 81 of module OutboxPushAck>
+/\ seen = {"enqueue", "snapshot"}
+/\ attempts = 1
+/\ badRemoval = FALSE
+/\ business = 1
+/\ sent = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+/\ phase = "post"
+/\ accepted = {}
+/\ losses = 0
+/\ writes = 1
+/\ queue = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+
+State 4: <PostSuccess line 20, col 16 to line 21, col 113 of module OutboxPushAck>
+/\ seen = {"enqueue", "post", "snapshot"}
+/\ attempts = 1
+/\ badRemoval = FALSE
+/\ business = 1
+/\ sent = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+/\ phase = "ack"
+/\ accepted = {1}
+/\ losses = 0
+/\ writes = 1
+/\ queue = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+
+State 5: <LocalRewrite line 22, col 17 to line 24, col 79 of module OutboxPushAck>
+/\ seen = {"enqueue", "post", "snapshot", "rewrite"}
+/\ attempts = 1
+/\ badRemoval = FALSE
+/\ business = 2
+/\ sent = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+/\ phase = "ack"
+/\ accepted = {1}
+/\ losses = 0
+/\ writes = 2
+/\ queue = [ present |-> TRUE,
+  revision |-> 2,
+  queuedAt |-> 12,
+  op |-> "delete",
+  value |-> 2 ]
+
+State 6: <Ack line 29, col 8 to line 34, col 69 of module OutboxPushAck>
+/\ seen = {"enqueue", "post", "snapshot", "rewrite", "ack-preserve"}
+/\ attempts = 1
+/\ badRemoval = TRUE
+/\ business = 2
+/\ sent = [ present |-> TRUE,
+  revision |-> 1,
+  queuedAt |-> 11,
+  op |-> "upsert",
+  value |-> 1 ]
+/\ phase = "idle"
+/\ accepted = {1}
+/\ losses = 0
+/\ writes = 2
+/\ queue = [ present |-> FALSE,
+  revision |-> 2,
+  queuedAt |-> 12,
+  op |-> "delete",
+  value |-> 2 ]
+
+The coverage statistics at 2026-12-07 22:22:03
+<Init line 13, col 1 to line 13, col 4 of module OutboxPushAck>: 2:2
+  line 13, col 9 to line 14, col 76 of module OutboxPushAck: 2
+<Enqueue line 15, col 1 to line 15, col 7 of module OutboxPushAck>: 1:2
+  line 15, col 15 to line 15, col 22 of module OutboxPushAck: 13
+  |line 15, col 15 to line 15, col 20 of module OutboxPushAck: 11
+  line 15, col 27 to line 15, col 37 of module OutboxPushAck: 2
+  line 15, col 42 to line 15, col 54 of module OutboxPushAck: 2
+  line 15, col 59 to line 15, col 67 of module OutboxPushAck: 2
+  line 15, col 72 to line 15, col 98 of module OutboxPushAck: 2
+  line 16, col 15 to line 16, col 74 of module OutboxPushAck: 2
+<PushSnapshot line 17, col 1 to line 17, col 12 of module OutboxPushAck>: 1:2
+  line 17, col 20 to line 17, col 31 of module OutboxPushAck: 12
+  |line 17, col 20 to line 17, col 24 of module OutboxPushAck: 10
+  line 17, col 36 to line 17, col 48 of module OutboxPushAck: 5
+  |line 17, col 36 to line 17, col 40 of module OutboxPushAck: 3
+  line 17, col 53 to line 17, col 62 of module OutboxPushAck: 2
+  line 18, col 20 to line 18, col 103 of module OutboxPushAck: 2
+  line 19, col 20 to line 19, col 81 of module OutboxPushAck: 2
+<PostSuccess line 20, col 1 to line 20, col 11 of module OutboxPushAck>: 1:3
+  line 20, col 19 to line 20, col 30 of module OutboxPushAck: 12
+  |line 20, col 19 to line 20, col 23 of module OutboxPushAck: 9
+  line 20, col 35 to line 20, col 70 of module OutboxPushAck: 3
+  line 20, col 75 to line 20, col 86 of module OutboxPushAck: 3
+  line 21, col 19 to line 21, col 42 of module OutboxPushAck: 3
+  line 21, col 47 to line 21, col 113 of module OutboxPushAck: 3
+<LocalRewrite line 22, col 1 to line 22, col 12 of module OutboxPushAck>: 2:3
+  line 22, col 20 to line 22, col 27 of module OutboxPushAck: 11
+  |line 22, col 20 to line 22, col 25 of module OutboxPushAck: 8
+  line 22, col 32 to line 22, col 44 of module OutboxPushAck: 7
+  |line 22, col 32 to line 22, col 36 of module OutboxPushAck: 4
+  line 22, col 49 to line 22, col 72 of module OutboxPushAck: 7
+  |line 22, col 49 to line 22, col 53 of module OutboxPushAck: 4
+  |line 22, col 59 to line 22, col 72 of module OutboxPushAck: 4
+  line 23, col 20 to line 23, col 91 of module OutboxPushAck: 3
+  line 24, col 20 to line 24, col 79 of module OutboxPushAck: 3
+<LostAck line 25, col 1 to line 25, col 7 of module OutboxPushAck>: 2:3
+  line 25, col 15 to line 25, col 25 of module OutboxPushAck: 10
+  |line 25, col 15 to line 25, col 19 of module OutboxPushAck: 7
+  line 25, col 30 to line 25, col 37 of module OutboxPushAck: 6
+  |line 25, col 30 to line 25, col 35 of module OutboxPushAck: 3
+  line 25, col 42 to line 25, col 55 of module OutboxPushAck: 3
+  line 25, col 60 to line 25, col 68 of module OutboxPushAck: 3
+  line 25, col 73 to line 25, col 96 of module OutboxPushAck: 3
+  line 26, col 15 to line 26, col 83 of module OutboxPushAck: 3
+<Retry line 27, col 1 to line 27, col 5 of module OutboxPushAck>: 0:0
+  line 27, col 13 to line 27, col 25 of module OutboxPushAck: 7
+  line 27, col 30 to line 27, col 42 of module OutboxPushAck: 0
+  line 27, col 47 to line 27, col 71 of module OutboxPushAck: 0
+  line 28, col 13 to line 28, col 88 of module OutboxPushAck: 0
+<Ack line 29, col 1 to line 29, col 3 of module OutboxPushAck>: 2:3
+  line 29, col 11 to line 29, col 21 of module OutboxPushAck: 9
+  |line 29, col 11 to line 29, col 15 of module OutboxPushAck: 7
+  line 31, col 14 to line 31, col 76 of module OutboxPushAck: 2
+  |line 31, col 21 to line 31, col 76 of module OutboxPushAck: 3
+  line 32, col 14 to line 32, col 70 of module OutboxPushAck: 2
+  |line 32, col 27 to line 32, col 69 of module OutboxPushAck: 3
+  line 33, col 11 to line 33, col 23 of module OutboxPushAck: 2
+  line 33, col 28 to line 33, col 102 of module OutboxPushAck: 2
+  |line 33, col 34 to line 33, col 102 of module OutboxPushAck: 3
+  line 34, col 11 to line 34, col 69 of module OutboxPushAck: 2
+<Done line 35, col 1 to line 35, col 4 of module OutboxPushAck>: 0:1
+  line 35, col 12 to line 35, col 23 of module OutboxPushAck: 6
+  |line 35, col 12 to line 35, col 16 of module OutboxPushAck: 5
+  line 35, col 29 to line 35, col 42 of module OutboxPushAck: 3
+  |line 35, col 30 to line 35, col 42 of module OutboxPushAck: 2
+  line 35, col 47 to line 35, col 56 of module OutboxPushAck: 2
+  line 35, col 62 to line 35, col 75 of module OutboxPushAck: 1
+<InvAckRevisionSafe line 38, col 1 to line 38, col 18 of module OutboxPushAck>
+  line 38, col 23 to line 38, col 33 of module OutboxPushAck: 10
+<InvAtomicBusinessQueue line 39, col 1 to line 39, col 22 of module OutboxPushAck>
+  line 39, col 27 to line 39, col 63 of module OutboxPushAck: 9
+  |line 39, col 27 to line 39, col 39 of module OutboxPushAck: 9
+  |line 39, col 44 to line 39, col 63 of module OutboxPushAck: 7
+<InvSnapshotAccepted line 40, col 1 to line 40, col 19 of module OutboxPushAck>
+  line 40, col 24 to line 40, col 61 of module OutboxPushAck: 9
+  |line 40, col 24 to line 40, col 34 of module OutboxPushAck: 9
+  |line 40, col 39 to line 40, col 61 of module OutboxPushAck: 2
+<InvFiniteUniqueWrites line 41, col 1 to line 41, col 21 of module OutboxPushAck>
+  line 41, col 26 to line 41, col 80 of module OutboxPushAck: 9
+End of statistics.
+12 states generated, 10 distinct states found, 3 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 3 and the 95th percentile is 3).
+Finished in 00s at (2026-12-07 22:22:03)
+
+

@@ -1,0 +1,37 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+stdout | tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices
+{"candidate":"sync/G33","resumeCasFailed":true,"oldTokenRejected":true,"freshChoicesRequired":true,"freshConfirmResumed":true}
+
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects a changed clear marker even when every business row is unchanged
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for offline and preserves the persistent pause
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-page and preserves the persistent pause
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-record and preserves the persistent pause
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > repreviews and confirms fresh choices after config storage fails following the atomic commit
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices 85ms
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects changed generation and modified preview scope before applying anything
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: missing-header
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: incomplete-lines
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: shared-line
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > ignores device settings while retaining legacy complete order groups
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > previews a paginated ledger snapshot without applying or queuing records
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > groups each order with its complete lines and applies a selected local version together
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale local snapshot and keeps the ledger paused
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale remote snapshot and keeps the ledger paused
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails
+ ↓ tests/sync-reconnect.test.ts > sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 24 skipped (25)
+   Start at  04:13:37
+   Duration  3.01s (transform 642ms, setup 885ms, collect 104ms, tests 87ms, environment 0ms, prepare 349ms)
+

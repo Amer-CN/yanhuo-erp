@@ -1,0 +1,8 @@
+local reopen target verified; two synchronous clicks: 1 order
+two synchronous purchase clicks: 1 batch
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\opening-stock-carryover\scripts\e2e-state-machine-draft.py", line 206, in <module>
+    sys.exit(main())
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\opening-stock-carryover\scripts\e2e-state-machine-draft.py", line 194, in main
+    assert kept == 'newer-B', f'late submit A removed newer draft B: stored note={kept}'
+AssertionError: late submit A removed newer draft B: stored note=None

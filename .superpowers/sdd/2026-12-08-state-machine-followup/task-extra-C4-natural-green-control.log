@@ -1,0 +1,11 @@
+C4 baseline natural-event control record — NOT a post-fix GREEN
+
+Harness: task-extra-C4-probe.py, existing empty harness, headless Playwright Chromium, exact origin 127.0.0.1:5181 only, fresh isolated contexts, sync disabled before fixture bootstrap, service workers blocked. Actual RecordLineCard + actual useRecordDraft; no production writer or ledger.
+
+Case desktop-native-mouse: edit 3 base units; trusted pointerdown/mousedown on 箱; native Chromium then blur/focusout before pointerup/click; tap plus. Result: after box qtyBase=10 (1 box), after plus qtyBase=20 (2 boxes), buildInput qtyBase=20, qty=2; no mismatch.
+
+Case mobile-emulated-native-touch: same actions; trusted pointerType=touch; Chromium event stream included pointerdown/touchstart/pointerup/touchend/mousedown, then blur/focusout, focus, mouseup/click; then trusted touch plus. Result: qtyBase=20, box qty=2; no mismatch.
+
+Interpretation: these two baseline controls pass in this Chromium. They do not resolve the separately logged synthetic no-blur conditional RED (which is isTrusted=false, qtyBase=40 vs expected 20), and do not establish actual iOS Safari/WebKit or physical-phone behavior. No source was changed, so this is not a GREEN-after-fix record.
+
+Structured complete evidence and per-event isTrusted values: task-extra-C4-raw.json. Original conditional RED assertion remains in task-extra-C4-controlled-red.log. Full disposition: task-extra-C4-report.md.

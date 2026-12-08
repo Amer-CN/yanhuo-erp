@@ -1,0 +1,105 @@
+{
+  "runId": "feb158cc-d21a-48db-9baa-2d9fbd759ffa",
+  "base": "http://127.0.0.1:5173/",
+  "browserVersion": "149.0.7827.55",
+  "chromiumExecutable": "E:\\ms-playwright\\chromium-1228\\chrome-win64\\chrome.exe",
+  "sourceHashesBefore": {
+    "src/db/db.ts": "58b5d7dd43197dbb766d67bcdb41f60befd4d4fa5513fbd293e52f948a33c3ce",
+    "src/db/backup.ts": "7817fcedb4263dd6234c2923c0c4ab54827d3805eb17d0e2c0e79bc798f45479",
+    "src/db/seed.ts": "7c568d4fec814285eb08090917f3c8816c57f357afe5dafd80f7fb979c168263",
+    "src/db/syncControl.ts": "e0b5e350a05996d25f9582f970ca4b9fe375125618682bd06d966f004c1c40dc",
+    "src/db/outbox.ts": "fac78008d6c43416a4b51df06a4dcb34397b74ae8c72db430b4e8c79581700d5",
+    "src/db/sync.ts": "baf8e43465fdfc2fab56ea33814d967a89bb160b45a822f4a4875bbf30074508",
+    "src/ui/useBoot.ts": "846e1438b2abb0b0bf8cce215cce5640b785c1b9274f8bcc796e11c7f9e14c25",
+    "src/ui/useSync.ts": "8e2670d2b7a67c4bc868d02d6c4a33dcec62e10295d70aa9f1f04282a224e8aa",
+    "src/App.tsx": "9f5091413fce8b0fc2b0c76ead3cf84467e6a63261dce83f10e0e7ca020b2ec5"
+  },
+  "contextIsolation": "new nonpersistent browser context per case; service workers blocked",
+  "cleanup": [
+    {
+      "case": "direct-native70-schema",
+      "contextClosed": true
+    },
+    {
+      "case": "app-native70-schema-1",
+      "contextClosed": true
+    },
+    {
+      "case": "app-native70-schema-2",
+      "contextClosed": true
+    },
+    {
+      "case": "app-native70-schema-3",
+      "contextClosed": true
+    },
+    {
+      "case": "direct-native70-migration",
+      "contextClosed": true
+    },
+    {
+      "case": "app-native70-migration",
+      "contextClosed": true
+    },
+    {
+      "case": "maintenance-seed",
+      "contextClosed": true
+    }
+  ],
+  "browserClosed": true,
+  "sourceHashesAfter": {
+    "src/db/db.ts": "58b5d7dd43197dbb766d67bcdb41f60befd4d4fa5513fbd293e52f948a33c3ce",
+    "src/db/backup.ts": "7817fcedb4263dd6234c2923c0c4ab54827d3805eb17d0e2c0e79bc798f45479",
+    "src/db/seed.ts": "7c568d4fec814285eb08090917f3c8816c57f357afe5dafd80f7fb979c168263",
+    "src/db/syncControl.ts": "e0b5e350a05996d25f9582f970ca4b9fe375125618682bd06d966f004c1c40dc",
+    "src/db/outbox.ts": "fac78008d6c43416a4b51df06a4dcb34397b74ae8c72db430b4e8c79581700d5",
+    "src/db/sync.ts": "baf8e43465fdfc2fab56ea33814d967a89bb160b45a822f4a4875bbf30074508",
+    "src/ui/useBoot.ts": "846e1438b2abb0b0bf8cce215cce5640b785c1b9274f8bcc796e11c7f9e14c25",
+    "src/ui/useSync.ts": "8e2670d2b7a67c4bc868d02d6c4a33dcec62e10295d70aa9f1f04282a224e8aa",
+    "src/App.tsx": "9f5091413fce8b0fc2b0c76ead3cf84467e6a63261dce83f10e0e7ca020b2ec5"
+  },
+  "sourceHashesStable": true,
+  "results": [
+    {
+      "name": "direct-native70-schema",
+      "status": "observed",
+      "outcome": "schema-snapshot-omission-confirmed",
+      "failure": null
+    },
+    {
+      "name": "app-native70-schema-1",
+      "status": "observed",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "failure": null
+    },
+    {
+      "name": "app-native70-schema-2",
+      "status": "observed",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "failure": null
+    },
+    {
+      "name": "app-native70-schema-3",
+      "status": "observed",
+      "outcome": "app-schema-snapshot-omission-confirmed",
+      "failure": null
+    },
+    {
+      "name": "direct-native70-migration",
+      "status": "observed",
+      "outcome": "migration-fallback-reproduced",
+      "failure": null
+    },
+    {
+      "name": "app-native70-migration",
+      "status": "observed",
+      "outcome": "app-migration-backup-preserved",
+      "failure": null
+    },
+    {
+      "name": "maintenance-seed",
+      "status": "observed",
+      "outcome": "maintenance-seed-write-confirmed",
+      "failure": null
+    }
+  ]
+}

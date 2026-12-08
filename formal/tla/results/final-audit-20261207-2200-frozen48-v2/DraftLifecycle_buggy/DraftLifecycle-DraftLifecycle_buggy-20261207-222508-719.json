@@ -1,0 +1,17 @@
+{
+  "model": "DraftLifecycle",
+  "config": "DraftLifecycle_buggy.cfg",
+  "java": "E:\\tools\\jdk-21\\bin\\java.exe",
+  "tlaJar": "E:\\tools\\tla\\tla2tools.jar",
+  "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+  "rawExitCode": 12,
+  "status": "expected-counterexample",
+  "timedOut": false,
+  "expectedViolation": "LaterDraftPreserved",
+  "matchedViolation": "LaterDraftPreserved",
+  "statesGenerated": 1502,
+  "distinctStates": 910,
+  "rawLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-2200-frozen48-v2\\DraftLifecycle_buggy\\DraftLifecycle-DraftLifecycle_buggy-20261207-222508-719.log",
+  "stdoutLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-2200-frozen48-v2\\DraftLifecycle_buggy\\DraftLifecycle-DraftLifecycle_buggy-20261207-222508-719.log.stdout.txt",
+  "stderrLog": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\opening-stock-carryover\\formal\\tla\\results\\final-audit-20261207-2200-frozen48-v2\\DraftLifecycle_buggy\\DraftLifecycle-DraftLifecycle_buggy-20261207-222508-719.log.stderr.txt"
+}

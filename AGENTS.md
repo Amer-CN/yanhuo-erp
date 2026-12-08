@@ -42,9 +42,14 @@ React 18 + TypeScript + Vite；Dexie（IndexedDB）；GlassKit 1.40 + lucide-rea
 5. 测试脚本默认 `localStorage['yh-sync-disabled']='1'`，别让测试数据写真实账本。
 6. 重构/改结构前先读[异味基线](docs/代码异味基线-20261110.md)的「已消除」「已关闭」两节——**不得重复报告或重复重构**；基线回写由本轮集成者负责，遵守各代理文件白名单。
 7. 恢复/撤销合并只恢复本机、清旧队列并持久暂停；重连先只读预览、逐订单组选择，不清整个云账本，不整库标脏。云端缺少所需 RPC 能力时拒绝危险操作并保留本机数据；清云结果未知必须重试同一 operationId。
+8. 形式化验收只通过 `formal/tla/run.ps1` 并要求实际成功/失败动作覆盖；交付 runner 改动须运行 `formal/tla/tests/test-runner.ps1`。曾有 `CHECK_DEADLOCK FALSE` 令未完成补记流程只探索两状态即报 exhaustive success，以及 `ACTION_CONSTRAINT FALSE` 禁用全部动作；runner 现对这些配置预检拒绝。状态数、恒定 FALSE 的错误标记和单独绿色日志不能代替模型保真审查。
 
 ## 当前状态
 
-Pages 已发布的静态构建见 [README 发布状态](README.md#状态)，本地改动不自动等于已发布。2026-11-15 当批任务及独立 loopback PostgreSQL/PostgREST HTTP、多连接凭证仅以[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)为索引，其他文档不固定测试数。续办历史收尾时同时读[进度](docs/stability-closeout/PROGRESS.md)与[阻塞事项](docs/stability-closeout/BLOCKED.md)。
+GitHub Pages 发布状态以 `main` 最新成功的 [`deploy.yml`](.github/workflows/deploy.yml) 运行和部署 SHA 为准；本地/集成 worktree、普通 main commit、`dist` 文件或 CI build 单独通过都不表示已经发布。公开静态前端发布也不证明生产 Supabase 已执行 prepare/finalize，或两台安装态 PWA 已升级到相同构建。生产迁移、设备构建、营业日对账及恢复演练按[人工发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)分别核验。
 
-原 `main` 工作树只读，修复在独立 worktree 交付本地候选。生产迁移、push、deploy、真实账本和两台目标手机演练不在本轮授权内；不得从静态前端发布或本机验收推断这些事项已完成。
+2026-11-15 的[稳定性验收记录](docs/superpowers/plans/2026-11-13-stability-repair.md#最终验收记录2026-11-15)是当批候选的历史快照，包含独立 loopback PostgreSQL/PostgREST HTTP 与多连接结果；其他文档不固定该批测试数。续办历史收尾时同时读[进度](docs/stability-closeout/PROGRESS.md)与[阻塞事项](docs/stability-closeout/BLOCKED.md)。
+
+**稳定性修复主批次**仍记录在 [`docs/superpowers/plans/2026-11-13-stability-repair.md`](docs/superpowers/plans/2026-11-13-stability-repair.md)。本集成分支 `state-machine-release` 承接从正式审计候选 `a2a38c4` 建立的 `state-machine-followup` 已验证候选，完成 12 个剩余本地候选处置：G27/G39/G6/C3/C5/C6 有 bounded runtime fixes；G19/G33 的指定 unsafe-data 轨迹被源码保护拒绝；G28/G32 按用户明确策略接受；C4 与 G40 保持 named unverified local candidates。唯一分类、75 行计数、命令/日志/哈希与外部边界见 [`docs/superpowers/reports/2026-12-08-state-machine-followup.md`](docs/superpowers/reports/2026-12-08-state-machine-followup.md)。
+
+Follow-up 原始候选记录的本地门禁为 Vitest 39 files/674 tests、build 和 C6 native acceptance 通过；当前 main integration 的合并门禁以本 worktree 实际记录和 `main` 最新 workflow run 为准。形式矩阵50/50是有限模型/反例分类，不表示50个全是 safety proof。没有执行真实 PostgREST/RLS/HTTP、多连接SQL并发或目标手机/iOS验收；4个external候选和C4/G40局部边界仍未验证。不得用本地mock、有限TLC或build代替外部验收。

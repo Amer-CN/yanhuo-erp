@@ -355,6 +355,36 @@ describe('完整订单远端撤销', () => {
     expect((await db.orders.get('x'))?.note).toBe('事务前刚提交');
   });
 
+  it('后续远端页面替换订单撤销能力后，旧能力拒绝覆盖最新账本', async () => {
+    await seed();
+    cloud = editRows();
+    const [stale] = changes(await syncNow(CFG));
+    expect(stale.canUndo).toBe(true);
+    const firstVersion = await db.remoteOrderUndo.get('x');
+    expect(firstVersion?.remoteVersionKey).toBe(stale.undoVersionKey);
+
+    const newestAt = '2026-11-04T10:00:00.000Z';
+    cloud = [
+      remote('order', 'x', order('x', 3000, ['x-final'], newestAt), BASE + 1000),
+      remote('line', 'x-new', {}, BASE + 1001, true),
+      remote('line', 'x-final', makeLine('x-final', 'x', 'p1', 3, 3000, { updatedAt: newestAt }), BASE + 1002)
+    ];
+    const [newest] = changes(await syncNow(CFG));
+    expect(newest.undoVersionKey).not.toBe(stale.undoVersionKey);
+    expect((await db.orders.get('x'))?.totalFen).toBe(3000);
+    const before = await db.orders.get('x');
+    const beforeLines = await db.lines.where('orderId').equals('x').toArray();
+    const queued = await db.outbox.toArray();
+
+    await expect(restoreLocalSnapshot(stale)).rejects.toThrow(/完整明细清单/);
+    expect(await db.orders.get('x')).toEqual(before);
+    expect(await db.lines.where('orderId').equals('x').toArray()).toEqual(beforeLines);
+    expect(await db.outbox.toArray()).toEqual(queued);
+    console.log(JSON.stringify({ candidate: 'sync/G19', staleCapability: true,
+      staleKeyStillStored: (await db.remoteOrderUndo.get('x'))?.remoteVersionKey === stale.undoVersionKey,
+      oldRestoreRejected: true, latestLedgerPreserved: (await db.orders.get('x'))?.totalFen === 3000 }));
+  });
+
   it('仅最新20份完整撤销组占容量，不完整记录不挤掉可用快照', async () => {
     for (let i = 0; i < 21; i++) await seed(`valid-${i}`);
     for (let i = 0; i < 5; i++) await seed(`legacy-${i}`, false);
