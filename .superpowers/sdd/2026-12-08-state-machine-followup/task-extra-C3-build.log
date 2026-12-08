@@ -1,0 +1,35 @@
+$ tsc --noEmit && vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 2131 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/db/backup.ts is dynamically imported by F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/db/dataRecovery.ts but also statically imported by F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/CloseSessionFlow.tsx, F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/pages/SettingsPage.tsx, F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup/src/ui/useBoot.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/manifest.webmanifest                          0.37 kB
+dist/index.html                                    1.41 kB │ gzip:   0.93 kB
+dist/assets/index-D_-8ClTR.css                   185.68 kB │ gzip:  27.63 kB
+dist/assets/quantityInput-BdH5j7dv.js              0.28 kB │ gzip:   0.29 kB
+dist/assets/plus-CrgfXdrc.js                       0.36 kB │ gzip:   0.28 kB
+dist/assets/ban-qy3UM_MM.js                        0.39 kB │ gzip:   0.30 kB
+dist/assets/trash-0GdAJtTk.js                      0.55 kB │ gzip:   0.35 kB
+dist/assets/sun-DsYsLOq1.js                        1.07 kB │ gzip:   0.50 kB
+dist/assets/ProductPicker-P7Ujr69v.js              2.62 kB │ gzip:   1.46 kB
+dist/assets/ProductsPage-C7O31u3F.js               4.49 kB │ gzip:   2.17 kB
+dist/assets/HistoryPage-Cw2X_4WV.js                5.37 kB │ gzip:   2.43 kB
+dist/assets/workbox-window.prod.es5-BqEJf4Xk.js    5.71 kB │ gzip:   2.34 kB
+dist/assets/PurchasePage-CNP6GOma.js               7.92 kB │ gzip:   3.45 kB
+dist/assets/StockPage-D-1SgIjR.js                  9.60 kB │ gzip:   3.99 kB
+dist/assets/ReportPage-D58DvwYj.js                19.63 kB │ gzip:   6.81 kB
+dist/assets/RecordEditor-Brm0kIHJ.js              20.41 kB │ gzip:   7.61 kB
+dist/assets/SettingsPage-DCa69awn.js              64.69 kB │ gzip:  22.33 kB
+dist/assets/index-DlXYTn-6.js                    425.95 kB │ gzip: 139.07 kB
+✓ built in 3.27s
+
+PWA v0.21.2
+mode      generateSW
+precache  25 entries (907.54 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-2fbc6a65.js
