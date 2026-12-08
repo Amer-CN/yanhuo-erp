@@ -8,7 +8,7 @@
 - Branch: `state-machine-followup`
 - Investigation baseline: `a2a38c4c6dc5c7f4d0a6d330d176dddabb1ca3a5`
 - Current runtime fixes committed separately: G27 `9e1b5b22b1878cdbe1f592945880ab023b7ae20a`; G39 `a1407edb6773caba29d86e85fae2764dbb1e1ad7`; C3 `dec85fbd693cee346993fed2e164aac98d31beef`; G6 `fb54772ebf54ac46eae89faad1368168f344ad0e`; C5 `0123acea376ca5fca600be6d817b0ad5d9d56d9c`; C6 `99b641e83fd21b7c208fdff778a30b493c915c32`.
-- Final report/evidence documentation has its own commit following these.
+- Final reports/classification/traceability/handoff commits: `c96af845a35db86b00f4a89d796c148562c2bfdd`, `e95a2151899585279ff3a2da291c7478114eed2f`, `31a94248fa70e092ff9cc54af655660c276e9827`.
 - Do not merge, push, deploy, run production SQL, call real Supabase/PostgREST, or write real ledger without new explicit authorization. No such actions were performed here.
 
 ## Candidate dispositions
