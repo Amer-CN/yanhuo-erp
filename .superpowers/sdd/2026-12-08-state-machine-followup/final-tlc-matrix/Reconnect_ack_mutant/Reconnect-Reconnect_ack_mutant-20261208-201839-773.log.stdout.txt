@@ -1,0 +1,570 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 32 and seed 6710292726875016238 with 1 worker on 12 cores with 4078MB heap and 64MB offheap memory [pid: 25108] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.12.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file F:\AIXM\�̻�����\.agents\worktrees\state-machine-followup\formal\tla\Reconnect.tla
+Parsing file E:\Temp\Naturals.tla
+Parsing file E:\Temp\FiniteSets.tla
+Parsing file E:\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Reconnect
+Starting... (2026-12-08 20:18:40)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-08 20:18:40.
+Error: Invariant InvAckSafety is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+s = [ g |-> 0,
+  paused |-> FALSE,
+  diagnostic |-> FALSE,
+  baseline |-> TRUE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> FALSE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {},
+  requests |->
+      << [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> TRUE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "idle",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |-> {},
+  staleRefused |-> FALSE,
+  seen |-> {} ]
+
+State 2: <ReadBaseline line 73, col 17 to line 74, col 92 of module Reconnect>
+s = [ g |-> 0,
+  paused |-> FALSE,
+  diagnostic |-> FALSE,
+  baseline |-> TRUE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> FALSE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {},
+  requests |->
+      << [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> TRUE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "read",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |-> {},
+  staleRefused |-> FALSE,
+  seen |-> {"baseline-read"} ]
+
+State 3: <Freeze line 83, col 11 to line 87, col 54 of module Reconnect>
+s = [ g |-> 0,
+  paused |-> FALSE,
+  diagnostic |-> FALSE,
+  baseline |-> TRUE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> TRUE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {},
+  requests |->
+      << [present |-> TRUE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> TRUE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "http",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |-> {},
+  staleRefused |-> FALSE,
+  seen |-> {"baseline-read", "freeze"} ]
+
+State 4: <Pause line 20, col 10 to line 21, col 73 of module Reconnect>
+s = [ g |-> 1,
+  paused |-> TRUE,
+  diagnostic |-> FALSE,
+  baseline |-> TRUE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> TRUE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {},
+  requests |->
+      << [present |-> TRUE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> TRUE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "http",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |-> {},
+  staleRefused |-> FALSE,
+  seen |-> {"pause", "baseline-read", "freeze"} ]
+
+State 5: <Accept line 88, col 11 to line 89, col 92 of module Reconnect>
+s = [ g |-> 1,
+  paused |-> TRUE,
+  diagnostic |-> FALSE,
+  baseline |-> TRUE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> TRUE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {},
+  requests |->
+      << [present |-> TRUE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> TRUE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "ack",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {1},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |-> {},
+  staleRefused |-> FALSE,
+  seen |-> {"pause", "baseline-read", "freeze", "accept"} ]
+
+State 6: <Ack line 99, col 8 to line 104, col 48 of module Reconnect>
+s = [ g |-> 1,
+  paused |-> TRUE,
+  diagnostic |-> FALSE,
+  baseline |-> FALSE,
+  bg |-> 0,
+  op |-> 1,
+  sent |-> FALSE,
+  frozen |-> 0,
+  expected |-> 0,
+  archive |-> {},
+  completed |-> {1},
+  requests |->
+      << [present |-> TRUE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0],
+         [present |-> FALSE, value |-> 0, rev |-> 0] >>,
+  qrev |-> 0,
+  frozenRev |-> 0,
+  remote |-> 0,
+  local |-> 0,
+  queue |-> FALSE,
+  scan |-> TRUE,
+  otherScan |-> TRUE,
+  unknownClear |-> TRUE,
+  phase |-> "idle",
+  runG |-> 0,
+  preview |-> FALSE,
+  pg |-> 0,
+  pr |-> 0,
+  pl |-> 0,
+  choice |-> "none",
+  accepted |-> {1},
+  losses |-> 0,
+  storageFailed |-> FALSE,
+  recoveryStage |-> 0,
+  reconfirmedAfterStorageFailure |-> FALSE,
+  storageRecoveryWitness |-> FALSE,
+  readEvents |-> {},
+  commitEvents |-> {},
+  ackEvents |->
+      { [ g |-> 1,
+          paused |-> TRUE,
+          bg |-> 0,
+          qrev |-> 0,
+          accepted |-> TRUE,
+          removed |-> TRUE,
+          sentRev |-> 0 ] },
+  staleRefused |-> FALSE,
+  seen |-> {"pause", "ack", "baseline-read", "freeze", "accept"} ]
+
+The coverage statistics at 2026-12-08 20:18:40
+<Init line 10, col 1 to line 10, col 4 of module Reconnect>: 2:2
+  line 10, col 9 to line 19, col 38 of module Reconnect: 2
+<Pause line 20, col 1 to line 20, col 5 of module Reconnect>: 19:37
+  line 20, col 13 to line 20, col 21 of module Reconnect: 129
+  |line 20, col 14 to line 20, col 21 of module Reconnect: 92
+  line 20, col 26 to line 20, col 30 of module Reconnect: 37
+  line 21, col 13 to line 21, col 73 of module Reconnect: 37
+<Resume line 22, col 1 to line 22, col 6 of module Reconnect>: 14:39
+  line 22, col 14 to line 22, col 21 of module Reconnect: 130
+  |line 22, col 14 to line 22, col 14 of module Reconnect: 91
+  line 22, col 26 to line 22, col 38 of module Reconnect: 94
+  |line 22, col 27 to line 22, col 38 of module Reconnect: 55
+  line 22, col 43 to line 22, col 56 of module Reconnect: 92
+  |line 22, col 43 to line 22, col 49 of module Reconnect: 53
+  line 23, col 14 to line 23, col 67 of module Reconnect: 39
+<Preview line 24, col 1 to line 24, col 7 of module Reconnect>: 18:41
+  line 24, col 15 to line 24, col 22 of module Reconnect: 132
+  |line 24, col 15 to line 24, col 15 of module Reconnect: 91
+  line 24, col 27 to line 24, col 40 of module Reconnect: 96
+  |line 24, col 27 to line 24, col 33 of module Reconnect: 55
+  line 25, col 15 to line 28, col 40 of module Reconnect: 41
+<RecoveryPreview line 29, col 1 to line 29, col 15 of module Reconnect>: 0:0
+  line 29, col 23 to line 29, col 39 of module Reconnect: 91
+  line 25, col 15 to line 28, col 40 of module Reconnect: 0
+<Choose line 31, col 1 to line 31, col 9 of module Reconnect>: 22:40
+  line 31, col 17 to line 31, col 25 of module Reconnect: 222
+  |line 31, col 17 to line 31, col 17 of module Reconnect: 182
+  line 31, col 30 to line 31, col 44 of module Reconnect: 108
+  |line 31, col 30 to line 31, col 37 of module Reconnect: 68
+  line 32, col 17 to line 34, col 41 of module Reconnect: 40
+<RecoveryChoose line 35, col 1 to line 35, col 14 of module Reconnect>: 0:0
+  line 35, col 22 to line 35, col 38 of module Reconnect: 91
+  line 32, col 17 to line 34, col 41 of module Reconnect: 0
+<ConfirmRead line 37, col 1 to line 37, col 11 of module Reconnect>: 8:8
+  line 37, col 19 to line 37, col 27 of module Reconnect: 99
+  |line 37, col 19 to line 37, col 19 of module Reconnect: 91
+  line 37, col 32 to line 37, col 46 of module Reconnect: 42
+  |line 37, col 32 to line 37, col 39 of module Reconnect: 34
+  line 37, col 51 to line 37, col 64 of module Reconnect: 22
+  |line 37, col 51 to line 37, col 57 of module Reconnect: 14
+  line 37, col 69 to line 37, col 73 of module Reconnect: 8
+  |line 37, col 69 to line 37, col 71 of module Reconnect: 12
+  line 37, col 78 to line 37, col 83 of module Reconnect: 8
+  |line 37, col 78 to line 37, col 81 of module Reconnect: 12
+  line 36, col 14 to line 36, col 21 of module Reconnect: 20
+  |line 36, col 14 to line 36, col 17 of module Reconnect: 12
+  |line 36, col 19 to line 36, col 21 of module Reconnect: 12
+  line 36, col 26 to line 36, col 38 of module Reconnect: 20
+  |line 36, col 26 to line 36, col 29 of module Reconnect: 12
+  |line 36, col 31 to line 36, col 38 of module Reconnect: 12
+  line 36, col 43 to line 36, col 54 of module Reconnect: 18
+  |line 36, col 43 to line 36, col 46 of module Reconnect: 10
+  |line 36, col 48 to line 36, col 54 of module Reconnect: 10
+  line 36, col 59 to line 36, col 73 of module Reconnect: 16
+  |line 36, col 59 to line 36, col 66 of module Reconnect: 8
+  line 38, col 33 to line 38, col 44 of module Reconnect: 12
+  line 39, col 19 to line 41, col 49 of module Reconnect: 8
+<StalePreview line 42, col 1 to line 42, col 12 of module Reconnect>: 15:23
+  line 42, col 20 to line 42, col 28 of module Reconnect: 114
+  |line 42, col 20 to line 42, col 20 of module Reconnect: 91
+  line 42, col 33 to line 42, col 46 of module Reconnect: 57
+  |line 42, col 33 to line 42, col 39 of module Reconnect: 34
+  line 42, col 51 to line 42, col 60 of module Reconnect: 54
+  |line 42, col 52 to line 42, col 60 of module Reconnect: 31
+  ||line 36, col 14 to line 36, col 73 of module Reconnect: 31
+  |||line 36, col 14 to line 36, col 54 of module Reconnect: 31
+  ||||line 36, col 14 to line 36, col 38 of module Reconnect: 31
+  |||||line 36, col 14 to line 36, col 21 of module Reconnect: 31
+  |||||line 36, col 26 to line 36, col 38 of module Reconnect: 30
+  ||||line 36, col 43 to line 36, col 54 of module Reconnect: 24
+  |||line 36, col 59 to line 36, col 73 of module Reconnect: 19
+  line 43, col 20 to line 43, col 81 of module Reconnect: 23
+<Confirm line 45, col 1 to line 45, col 7 of module Reconnect>: 2:2
+  line 45, col 15 to line 45, col 29 of module Reconnect: 93
+  |line 45, col 15 to line 45, col 21 of module Reconnect: 91
+  line 44, col 15 to line 44, col 22 of module Reconnect: 4
+  |line 44, col 15 to line 44, col 15 of module Reconnect: 2
+  line 44, col 27 to line 44, col 34 of module Reconnect: 4
+  |line 44, col 27 to line 44, col 30 of module Reconnect: 2
+  |line 44, col 32 to line 44, col 34 of module Reconnect: 2
+  line 44, col 39 to line 44, col 50 of module Reconnect: 4
+  |line 44, col 39 to line 44, col 42 of module Reconnect: 2
+  |line 44, col 44 to line 44, col 50 of module Reconnect: 2
+  line 45, col 49 to line 45, col 60 of module Reconnect: 2
+  line 45, col 66 to line 45, col 70 of module Reconnect: 2
+  line 45, col 75 to line 45, col 80 of module Reconnect: 2
+  line 46, col 15 to line 53, col 81 of module Reconnect: 2
+  |line 46, col 18 to line 53, col 81 of module Reconnect: 2
+  ||line 46, col 19 to line 46, col 19 of module Reconnect: 2
+  ||line 46, col 28 to line 46, col 34 of module Reconnect: 2
+  ||line 46, col 37 to line 46, col 46 of module Reconnect: 2
+  ||line 46, col 49 to line 46, col 56 of module Reconnect: 2
+  ||line 47, col 15 to line 47, col 99 of module Reconnect: 2
+  ||line 47, col 102 to line 47, col 111 of module Reconnect: 2
+  ||line 48, col 15 to line 48, col 41 of module Reconnect: 2
+  ||line 48, col 44 to line 48, col 67 of module Reconnect: 2
+  ||line 48, col 70 to line 48, col 81 of module Reconnect: 2
+  ||line 49, col 15 to line 49, col 29 of module Reconnect: 2
+  ||line 49, col 40 to line 49, col 76 of module Reconnect: 2
+  |||line 49, col 43 to line 49, col 59 of module Reconnect: 2
+  |||line 49, col 66 to line 49, col 69 of module Reconnect: 1
+  ||line 50, col 15 to line 50, col 26 of module Reconnect: 2
+  ||line 50, col 48 to line 50, col 62 of module Reconnect: 2
+  ||line 51, col 15 to line 51, col 115 of module Reconnect: 2
+  ||line 52, col 15 to line 52, col 64 of module Reconnect: 2
+  ||line 53, col 15 to line 53, col 31 of module Reconnect: 2
+  ||line 53, col 34 to line 53, col 53 of module Reconnect: 2
+  ||line 53, col 56 to line 53, col 80 of module Reconnect: 2
+<RecoveryConfirm line 54, col 1 to line 54, col 15 of module Reconnect>: 0:0
+  line 54, col 23 to line 54, col 39 of module Reconnect: 91
+  line 46, col 15 to line 53, col 81 of module Reconnect: 0
+<RejectApply line 55, col 1 to line 55, col 11 of module Reconnect>: 0:0
+  line 55, col 19 to line 55, col 33 of module Reconnect: 91
+  line 55, col 38 to line 55, col 48 of module Reconnect: 2
+  line 56, col 19 to line 56, col 95 of module Reconnect: 0
+<StorageFailure line 57, col 1 to line 57, col 14 of module Reconnect>: 0:0
+  line 57, col 22 to line 57, col 58 of module Reconnect: 91
+  line 58, col 22 to line 59, col 55 of module Reconnect: 0
+<StorageSuccess line 60, col 1 to line 60, col 14 of module Reconnect>: 0:0
+  line 60, col 22 to line 60, col 38 of module Reconnect: 91
+  line 61, col 22 to line 64, col 55 of module Reconnect: 0
+<RecoveryStorageSuccess line 65, col 1 to line 65, col 22 of module Reconnect>: 0:0
+  line 65, col 30 to line 65, col 46 of module Reconnect: 91
+  line 61, col 22 to line 64, col 55 of module Reconnect: 0
+<RecoveryCheckpoint line 66, col 1 to line 66, col 18 of module Reconnect>: 0:0
+  line 66, col 23 to line 67, col 49 of module Reconnect: 91
+  line 68, col 25 to line 68, col 114 of module Reconnect: 0
+<LocalEdit line 69, col 1 to line 69, col 9 of module Reconnect>: 29:57
+  line 69, col 17 to line 69, col 25 of module Reconnect: 148
+  |line 69, col 17 to line 69, col 23 of module Reconnect: 91
+  line 69, col 30 to line 69, col 77 of module Reconnect: 114
+  |line 69, col 30 to line 69, col 36 of module Reconnect: 57
+  |line 69, col 42 to line 69, col 77 of module Reconnect: 57
+  line 70, col 17 to line 70, col 95 of module Reconnect: 57
+<RemoteEdit line 71, col 1 to line 71, col 10 of module Reconnect>: 37:59
+  line 71, col 18 to line 71, col 27 of module Reconnect: 150
+  |line 71, col 18 to line 71, col 25 of module Reconnect: 91
+  line 72, col 18 to line 72, col 72 of module Reconnect: 59
+<ReadBaseline line 73, col 1 to line 73, col 12 of module Reconnect>: 18:19
+  line 73, col 20 to line 73, col 29 of module Reconnect: 110
+  |line 73, col 20 to line 73, col 20 of module Reconnect: 91
+  line 73, col 34 to line 73, col 42 of module Reconnect: 110
+  |line 73, col 35 to line 73, col 42 of module Reconnect: 91
+  line 73, col 47 to line 73, col 60 of module Reconnect: 55
+  |line 73, col 47 to line 73, col 53 of module Reconnect: 36
+  line 73, col 65 to line 73, col 69 of module Reconnect: 19
+  line 74, col 20 to line 74, col 92 of module Reconnect: 19
+<RejectRead line 75, col 1 to line 75, col 10 of module Reconnect>: 5:10
+  line 75, col 18 to line 75, col 31 of module Reconnect: 95
+  |line 75, col 18 to line 75, col 24 of module Reconnect: 90
+  line 75, col 37 to line 75, col 46 of module Reconnect: 19
+  |line 75, col 37 to line 75, col 42 of module Reconnect: 14
+  |line 75, col 44 to line 75, col 46 of module Reconnect: 14
+  line 75, col 51 to line 75, col 58 of module Reconnect: 19
+  |line 75, col 51 to line 75, col 51 of module Reconnect: 14
+  line 76, col 18 to line 76, col 76 of module Reconnect: 10
+<StaleBaseline line 77, col 1 to line 77, col 13 of module Reconnect>: 4:4
+  line 77, col 21 to line 77, col 34 of module Reconnect: 94
+  |line 77, col 21 to line 77, col 27 of module Reconnect: 90
+  line 77, col 39 to line 77, col 46 of module Reconnect: 18
+  |line 77, col 39 to line 77, col 42 of module Reconnect: 14
+  |line 77, col 44 to line 77, col 46 of module Reconnect: 14
+  line 77, col 51 to line 77, col 60 of module Reconnect: 13
+  |line 77, col 51 to line 77, col 56 of module Reconnect: 9
+  |line 77, col 58 to line 77, col 60 of module Reconnect: 9
+  line 77, col 65 to line 77, col 73 of module Reconnect: 8
+  |line 77, col 66 to line 77, col 73 of module Reconnect: 4
+  line 77, col 78 to line 77, col 82 of module Reconnect: 4
+  line 78, col 21 to line 82, col 53 of module Reconnect: 4
+<Freeze line 83, col 1 to line 83, col 6 of module Reconnect>: 4:5
+  line 83, col 14 to line 83, col 27 of module Reconnect: 95
+  |line 83, col 14 to line 83, col 20 of module Reconnect: 90
+  line 83, col 32 to line 83, col 39 of module Reconnect: 19
+  |line 83, col 32 to line 83, col 35 of module Reconnect: 14
+  |line 83, col 37 to line 83, col 39 of module Reconnect: 14
+  line 83, col 44 to line 83, col 53 of module Reconnect: 10
+  |line 83, col 44 to line 83, col 49 of module Reconnect: 5
+  |line 83, col 51 to line 83, col 53 of module Reconnect: 5
+  line 83, col 58 to line 83, col 66 of module Reconnect: 10
+  |line 83, col 59 to line 83, col 66 of module Reconnect: 5
+  line 84, col 14 to line 87, col 54 of module Reconnect: 5
+<Accept line 88, col 1 to line 88, col 6 of module Reconnect>: 6:7
+  line 88, col 14 to line 88, col 27 of module Reconnect: 96
+  |line 88, col 14 to line 88, col 20 of module Reconnect: 89
+  line 88, col 33 to line 88, col 51 of module Reconnect: 11
+  line 88, col 56 to line 88, col 74 of module Reconnect: 18
+  |line 88, col 56 to line 88, col 65 of module Reconnect: 11
+  |line 88, col 67 to line 88, col 74 of module Reconnect: 11
+  line 89, col 14 to line 89, col 92 of module Reconnect: 7
+<Refuse line 90, col 1 to line 90, col 6 of module Reconnect>: 3:3
+  line 90, col 14 to line 90, col 27 of module Reconnect: 91
+  |line 90, col 14 to line 90, col 20 of module Reconnect: 88
+  line 90, col 32 to line 90, col 53 of module Reconnect: 13
+  |line 90, col 32 to line 90, col 35 of module Reconnect: 10
+  |line 90, col 44 to line 90, col 53 of module Reconnect: 10
+  line 90, col 58 to line 90, col 76 of module Reconnect: 13
+  |line 90, col 58 to line 90, col 67 of module Reconnect: 10
+  |line 90, col 69 to line 90, col 76 of module Reconnect: 10
+  line 91, col 14 to line 91, col 21 of module Reconnect: 7
+  |line 91, col 14 to line 91, col 17 of module Reconnect: 4
+  |line 91, col 19 to line 91, col 21 of module Reconnect: 4
+  line 91, col 26 to line 91, col 34 of module Reconnect: 6
+  |line 91, col 27 to line 91, col 34 of module Reconnect: 3
+  line 91, col 39 to line 91, col 43 of module Reconnect: 3
+  line 92, col 14 to line 93, col 55 of module Reconnect: 3
+<RejectResponse line 94, col 1 to line 94, col 14 of module Reconnect>: 4:8
+  line 94, col 22 to line 94, col 35 of module Reconnect: 92
+  |line 94, col 22 to line 94, col 28 of module Reconnect: 88
+  line 94, col 41 to line 94, col 48 of module Reconnect: 14
+  |line 94, col 41 to line 94, col 44 of module Reconnect: 10
+  |line 94, col 46 to line 94, col 48 of module Reconnect: 10
+  line 94, col 53 to line 94, col 60 of module Reconnect: 14
+  |line 94, col 53 to line 94, col 53 of module Reconnect: 10
+  line 95, col 22 to line 95, col 84 of module Reconnect: 8
+<Lose line 96, col 1 to line 96, col 4 of module Reconnect>: 3:4
+  line 96, col 12 to line 96, col 24 of module Reconnect: 92
+  |line 96, col 12 to line 96, col 18 of module Reconnect: 88
+  line 96, col 29 to line 96, col 38 of module Reconnect: 8
+  |line 96, col 29 to line 96, col 36 of module Reconnect: 4
+  line 97, col 12 to line 97, col 75 of module Reconnect: 4
+<Ack line 99, col 1 to line 99, col 3 of module Reconnect>: 3:6
+  line 99, col 11 to line 99, col 23 of module Reconnect: 91
+  |line 99, col 11 to line 99, col 17 of module Reconnect: 88
+  line 98, col 13 to line 98, col 20 of module Reconnect: 6
+  |line 98, col 13 to line 98, col 16 of module Reconnect: 4
+  |line 98, col 18 to line 98, col 20 of module Reconnect: 4
+  line 98, col 25 to line 98, col 33 of module Reconnect: 4
+  |line 98, col 26 to line 98, col 33 of module Reconnect: 2
+  line 99, col 41 to line 99, col 48 of module Reconnect: 7
+  |line 99, col 42 to line 99, col 48 of module Reconnect: 4
+  line 100, col 11 to line 104, col 48 of module Reconnect: 5
+  |line 100, col 14 to line 104, col 48 of module Reconnect: 6
+<RejectAck line 105, col 1 to line 105, col 9 of module Reconnect>: 0:0
+  line 105, col 17 to line 105, col 29 of module Reconnect: 86
+  line 105, col 34 to line 105, col 42 of module Reconnect: 2
+  line 106, col 17 to line 106, col 74 of module Reconnect: 0
+<Done line 107, col 1 to line 107, col 4 of module Reconnect>: 0:59
+  line 107, col 12 to line 107, col 25 of module Reconnect: 145
+  |line 107, col 12 to line 107, col 18 of module Reconnect: 86
+  line 107, col 30 to line 107, col 40 of module Reconnect: 59
+<InvRecoverableRefusal line 115, col 1 to line 115, col 21 of module Reconnect>
+  line 115, col 26 to line 115, col 67 of module Reconnect: 215
+  |line 115, col 26 to line 115, col 39 of module Reconnect: 215
+  |line 115, col 44 to line 115, col 67 of module Reconnect: 4
+<InvUnrelatedObligations line 116, col 1 to line 116, col 23 of module Reconnect>
+  line 116, col 28 to line 116, col 56 of module Reconnect: 215
+<InvPreviewSafety line 117, col 1 to line 117, col 16 of module Reconnect>
+  line 117, col 21 to line 118, col 84 of module Reconnect: 215
+  |line 117, col 24 to line 117, col 87 of module Reconnect: 215
+  ||line 117, col 47 to line 117, col 87 of module Reconnect: 14
+  ||line 117, col 33 to line 117, col 44 of module Reconnect: 215
+  |line 118, col 24 to line 118, col 84 of module Reconnect: 215
+  ||line 118, col 49 to line 118, col 84 of module Reconnect: 2
+  ||line 118, col 33 to line 118, col 46 of module Reconnect: 215
+<InvAckSafety line 119, col 1 to line 119, col 12 of module Reconnect>
+  line 119, col 17 to line 119, col 108 of module Reconnect: 215
+  |line 119, col 39 to line 119, col 108 of module Reconnect: 3
+  ||line 119, col 39 to line 119, col 73 of module Reconnect: 3
+  |||line 119, col 39 to line 119, col 59 of module Reconnect: 3
+  ||||line 119, col 39 to line 119, col 46 of module Reconnect: 3
+  ||||line 119, col 51 to line 119, col 59 of module Reconnect: 2
+  |||line 119, col 64 to line 119, col 73 of module Reconnect: 2
+  ||line 119, col 79 to line 119, col 107 of module Reconnect: 2
+  |line 119, col 26 to line 119, col 36 of module Reconnect: 215
+<InvFrozenRequest line 120, col 1 to line 120, col 16 of module Reconnect>
+  line 120, col 21 to line 120, col 106 of module Reconnect: 214
+  |line 120, col 21 to line 120, col 26 of module Reconnect: 214
+  |line 120, col 31 to line 120, col 106 of module Reconnect: 32
+<InvRequestEvidence line 121, col 1 to line 121, col 18 of module Reconnect>
+  line 121, col 23 to line 122, col 102 of module Reconnect: 214
+  |line 121, col 38 to line 122, col 102 of module Reconnect: 642
+  ||line 121, col 38 to line 121, col 58 of module Reconnect: 642
+  ||line 122, col 3 to line 122, col 102 of module Reconnect: 34
+  |||line 122, col 3 to line 122, col 41 of module Reconnect: 34
+  ||||line 122, col 3 to line 122, col 19 of module Reconnect: 34
+  ||||line 122, col 25 to line 122, col 40 of module Reconnect: 32
+  |line 121, col 32 to line 121, col 35 of module Reconnect: 214
+<InvStorageRecoveryWitness line 125, col 1 to line 125, col 25 of module Reconnect>
+  line 125, col 30 to line 125, col 129 of module Reconnect: 214
+<InvBounded line 126, col 1 to line 126, col 10 of module Reconnect>
+  line 126, col 15 to line 126, col 60 of module Reconnect: 214
+End of statistics.
+416 states generated, 215 distinct states found, 127 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 7 and the 95th percentile is 6).
+Finished in 00s at (2026-12-08 20:18:40)
+
