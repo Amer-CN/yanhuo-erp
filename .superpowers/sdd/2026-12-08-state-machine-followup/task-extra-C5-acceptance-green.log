@@ -1,0 +1,33 @@
+pending-save-x: PASS
+pending-save-escape: PASS
+pending-save-backdrop: PASS
+pending-save-history: PASS
+pending-create-x: PASS
+pending-create-escape: PASS
+pending-create-backdrop: PASS
+pending-create-history: PASS
+pending-archive-x: PASS
+pending-archive-escape: PASS
+pending-archive-backdrop: PASS
+pending-archive-history: PASS
+pending-delete-x: PASS
+pending-delete-escape: PASS
+pending-delete-backdrop: PASS
+pending-delete-history: PASS
+native-abort-save-retry: PASS
+native-abort-create-retry: PASS
+native-abort-archive-retry: PASS
+native-abort-delete-retry: PASS
+ordered-save-then-used-delete-retains-fields: PASS
+{
+  "summary": {
+    "cases": 21,
+    "passing_cases": 21,
+    "failing_cases": 0,
+    "checks": 231,
+    "failing_checks": 0,
+    "harness_errors": 0
+  },
+  "original_evidence_unchanged": true,
+  "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C5-acceptance-green-after-fix-raw.json"
+}

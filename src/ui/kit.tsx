@@ -646,10 +646,25 @@ export function Sheet({
     []
   );
 
+  useEffect(() => {
+    if (!dismissible && closeTimer.current !== undefined) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = undefined;
+      setActive(true);
+    }
+  }, [dismissible]);
+
   const close = () => {
     setActive(false);
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => onCloseRef.current(), SHEET_CLOSE_MS);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = undefined;
+      if (!dismissibleRef.current) {
+        setActive(true);
+        return;
+      }
+      onCloseRef.current();
+    }, SHEET_CLOSE_MS);
   };
 
   /*
@@ -760,9 +775,11 @@ export function ProductFormModal({
   initial,
   onClose,
   onSave,
-  extraActions
+  extraActions,
+  busy = false
 }: {
   initial?: Product;
+  busy?: boolean;
   onClose: () => void;
   onSave: (input: ProductInput) => void | Promise<void>;
   extraActions?: ReactNode;
@@ -820,9 +837,10 @@ export function ProductFormModal({
          焦点直接落在第一个输入框，省一次点击（其它弹层一律用默认 'panel'）。 */
       initialFocus="first"
       onClose={onClose}
+      dismissible={!busy && !saving}
       footer={
         <div className="stack-sm">
-          <Btn block onClick={submit} disabled={saving}>
+          <Btn block onClick={submit} disabled={busy || saving}>
             {saving ? '保存中…' : '保存'}
           </Btn>
           {extraActions}
@@ -834,6 +852,7 @@ export function ProductFormModal({
           <input
             className="glass-input"
             value={name}
+            disabled={busy || saving}
             onChange={(e) => setName(e.target.value)}
             placeholder="比如：大地红 1000 响"
           />
@@ -852,6 +871,7 @@ export function ProductFormModal({
                   category === c ? 'glass-badge--selected' : ''
                 }`}
                 aria-pressed={category === c}
+                disabled={busy || saving}
                 onClick={() => setCategory(c)}
               >
                 {c}
@@ -865,6 +885,7 @@ export function ProductFormModal({
             <input
               className="glass-input"
               value={unitBase}
+              disabled={busy || saving}
               onChange={(e) => setUnitBase(e.target.value)}
               placeholder="个 / 挂 / 支"
             />
@@ -874,6 +895,7 @@ export function ProductFormModal({
               className="glass-input"
               inputMode="numeric"
               value={boxQty}
+              disabled={busy || saving}
               onChange={(e) => setBoxQty(e.target.value.replace(/[^\d]/g, ''))}
               placeholder="不拆零填 0"
             />
@@ -885,6 +907,7 @@ export function ProductFormModal({
             className="glass-input"
             inputMode="decimal"
             value={price}
+            disabled={busy || saving}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="12.50"
           />
@@ -895,6 +918,7 @@ export function ProductFormModal({
             type="checkbox"
             className="glass-checkbox"
             checked={negotiable}
+            disabled={busy || saving}
             onChange={(e) => setNegotiable(e.target.checked)}
           />
           允许现场砍价改价

@@ -1,0 +1,9 @@
+C5 baseline normal-delete control — NOT a post-fix GREEN
+
+Harness: task-extra-C5-probe.py, existing empty harness, headless Playwright Chromium, fresh isolated context, exact origin 127.0.0.1:5181 only, service workers blocked, yh-sync-disabled=1 before fixture bootstrap. Actual ProductsPage + ProductFormModal + actual repository/Dexie; actual AppShell.useToast and kit.Toast. No actual app bootstrap, cloud/SQL/HTTP, or real ledger. Native IndexedDB syncMeta readwrite lock delays both product mutations until explicit release.
+
+Case save-A-then-delete-unused-control: test product has no batches, lines or adjustments. Edit product name; click actual Save and wait until pending. Delete and confirm through production buttons; both underlying operations are pending against the same real native IDB lock. Release lock.
+
+Observed result: production feedback callbacks show “已保存” then “已处理”; real products row is absent; outbox has product:task-extra-C5-A with op=delete. The preceding save put is followed by the user-confirmed unused-product hard delete. Scenario observable_red=false in final structured JSON. This is a positive control for the existing direct-delete semantics only; it is not a GREEN for C5 stale-close, silent ignored save, or used-product stale-row overwrite. No production change was made.
+
+Full raw observations of this control: task-extra-C5-raw.json (scenario label save-delete-unused-control, observable_red=false). Actual C5 RED conditions remain in task-extra-C5-red.log; full disposition and policy options are in task-extra-C5-report.md.

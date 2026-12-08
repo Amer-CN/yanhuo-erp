@@ -1,0 +1,39 @@
+pending-save-x: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/删除; pending disables page 新建; pending x route preserves exact form/active-sheet state
+pending-save-escape: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/删除; pending disables page 新建; pending escape route preserves exact form/active-sheet state
+pending-save-backdrop: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/删除; pending disables page 新建
+pending-save-history: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/删除; pending disables page 新建; pending history route preserves exact form/active-sheet state
+pending-create-x: RED: pending disables 新建商品/关闭; pending disables page 新建; pending x route preserves exact form/active-sheet state
+pending-create-escape: RED: pending disables 新建商品/关闭; pending disables page 新建; pending escape route preserves exact form/active-sheet state
+pending-create-backdrop: RED: pending disables 新建商品/关闭; pending disables page 新建
+pending-create-history: RED: pending disables 新建商品/关闭; pending disables page 新建; pending history route preserves exact form/active-sheet state
+pending-archive-x: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/删除; pending disables page 新建; pending x route preserves exact form/active-sheet state
+pending-archive-escape: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/删除; pending disables page 新建; pending escape route preserves exact form/active-sheet state
+pending-archive-backdrop: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/删除; pending disables page 新建
+pending-archive-history: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/删除; pending disables page 新建; pending history route preserves exact form/active-sheet state
+pending-delete-x: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/停用; pending disables 编辑商品/删除; pending disables page 新建
+pending-delete-escape: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/停用; pending disables 编辑商品/删除; pending disables page 新建
+pending-delete-backdrop: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/停用; pending disables 编辑商品/删除; pending disables page 新建
+pending-delete-history: RED: pending disables 编辑商品/关闭; pending disables 编辑商品/保存; pending disables 编辑商品/停用; pending disables 编辑商品/删除; pending disables page 新建
+native-abort-save-retry: PASS
+native-abort-create-retry: PASS
+native-abort-archive-retry: PASS
+native-abort-delete-retry: PASS
+ordered-save-then-used-delete-retains-fields: PASS
+{
+  "summary": {
+    "cases": 21,
+    "passing_cases": 5,
+    "failing_cases": 16,
+    "checks": 231,
+    "failing_checks": 65,
+    "harness_errors": 0
+  },
+  "original_evidence_unchanged": true,
+  "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C5-acceptance-red-initial-raw.json"
+}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C5-acceptance.py", line 361, in <module>
+    main()
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C5-acceptance.py", line 357, in main
+    assert not report["summary"]["failing_cases"], "C5 approved-policy acceptance RED on unchanged production source"
+AssertionError: C5 approved-policy acceptance RED on unchanged production source

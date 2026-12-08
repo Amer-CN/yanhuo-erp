@@ -1,0 +1,1476 @@
+minimal-save-dismiss-reopen-outbox-lock: observable_red=True
+save-dismiss-reopen-syncmeta-lock: observable_red=True
+save-delete-used: observable_red=True
+save-delete-unused-control: observable_red=False
+archive-dismiss-reopen-save: observable_red=True
+{
+  "source_sha256": {
+    "src/ui/pages/ProductsPage.tsx": "f871a2fa3537b39fcd169b9e71a9349e05fe09973e54ca7067be5868293478b7",
+    "src/ui/kit.tsx": "ba60f864619b69fd2674bb00459c2d9af8c5082fc5e944dcd6f5ad83f7a5d7a0",
+    "src/ui/AppShell.tsx": "09ebfc7228192b91b900d2011a8001afa3cf298f0922d6139ab44eee2140171a",
+    "src/db/repo.ts": "6f2c4924352efd8333767b81412646c43dd0212faa63daa6158c7299bb498d91",
+    "src/db/db.ts": "58b5d7dd43197dbb766d67bcdb41f60befd4d4fa5513fbd293e52f948a33c3ce",
+    "src/db/outbox.ts": "fac78008d6c43416a4b51df06a4dcb34397b74ae8c72db430b4e8c79581700d5",
+    "src/db/syncControl.ts": "e0b5e350a05996d25f9582f970ca4b9fe375125618682bd06d966f004c1c40dc"
+  },
+  "probe_sha256": "17c8ec3dc4f6664cfbda24d9adef2f6ef95b01b29a92740022aba56e1cf42b17",
+  "probe": "extra/C5 actual ProductsPage and ProductFormModal with native IndexedDB transaction locks",
+  "origin": "http://127.0.0.1:5181",
+  "safety": {
+    "sync_disabled_before_bootstrap": true,
+    "service_workers": "block",
+    "exact_origin_only": true,
+    "context": "fresh nonpersistent per scenario",
+    "actual_app_bootstrap": false
+  },
+  "production_paths": {
+    "ProductsPage": "actual production module",
+    "ProductFormModal": "actual production component",
+    "repository": "actual imported production Dexie repo functions",
+    "onSave": "actual ProductsPage.save callback",
+    "onDone": "actual AppShell.useToast + kit.Toast callback and renderer",
+    "AppShell_route_shell": "not mounted; ProductsPage is rendered directly in isolated fixture",
+    "onCreated": "not part of tested edit/archive/delete flows"
+  },
+  "mocked_repository_or_page_callback": false,
+  "results": [
+    {
+      "scenario": "save-A-dismiss-open-new-B-release",
+      "lock_stores": [
+        "outbox"
+      ],
+      "lock_acquired": {
+        "stores": [
+          "outbox"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "while_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 已提交A",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 626,
+          "stores": [
+            "outbox"
+          ],
+          "settled": false
+        }
+      },
+      "new_B_before_release": {
+        "dialogs": [
+          {
+            "title": "新建商品",
+            "name": "C5 尚未保存B",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 4300,
+          "stores": [
+            "outbox"
+          ],
+          "settled": false
+        }
+      },
+      "new_B_after_save_attempt": {
+        "dialogs": [
+          {
+            "title": "新建商品",
+            "name": "C5 尚未保存B",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 6395,
+          "stores": [
+            "outbox"
+          ],
+          "settled": false
+        }
+      },
+      "native_lock_result": {
+        "status": "complete",
+        "requests": 6516,
+        "stores": [
+          "outbox"
+        ]
+      },
+      "after_release": {
+        "dialogs": [],
+        "listNames": [
+          "C5 已提交A"
+        ],
+        "production_toasts": [
+          {
+            "phase": "release-A",
+            "message": "已保存",
+            "tone": "success"
+          }
+        ],
+        "currentToast": "已保存",
+        "nativeWrites": [
+          {
+            "phase": "release-A",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 已提交A",
+            "archived": false,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-A",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          }
+        ],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 6516,
+          "stores": [
+            "outbox"
+          ],
+          "settled": true
+        }
+      },
+      "persisted": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 已提交A",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T08:05:11.553Z",
+            "sample": false
+          }
+        ],
+        "outbox": [
+          {
+            "id": "product:task-extra-C5-A",
+            "kind": "product",
+            "recordId": "task-extra-C5-A",
+            "op": "upsert",
+            "queuedAt": 1796717112227,
+            "revision": "7d8c3afa-c0bd-409b-9cb4-a9813c99c98a",
+            "clearEpoch": 0
+          }
+        ],
+        "batches": []
+      },
+      "observable_red": true,
+      "red_predicate": "Completing dismissed save A must not close the newer B form and lose its in-memory accepted text.",
+      "label": "minimal-save-dismiss-reopen-outbox-lock"
+    },
+    {
+      "scenario": "save-A-dismiss-open-new-B-release",
+      "lock_stores": [
+        "syncMeta"
+      ],
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "while_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 已提交A",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 539,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "new_B_before_release": {
+        "dialogs": [
+          {
+            "title": "新建商品",
+            "name": "C5 尚未保存B",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 4579,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "new_B_after_save_attempt": {
+        "dialogs": [
+          {
+            "title": "新建商品",
+            "name": "C5 尚未保存B",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 6341,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "native_lock_result": {
+        "status": "complete",
+        "requests": 6429,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "after_release": {
+        "dialogs": [],
+        "listNames": [
+          "C5 已提交A"
+        ],
+        "production_toasts": [
+          {
+            "phase": "release-A",
+            "message": "已保存",
+            "tone": "success"
+          }
+        ],
+        "currentToast": "已保存",
+        "nativeWrites": [
+          {
+            "phase": "release-A",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 已提交A",
+            "archived": false,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-A",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          }
+        ],
+        "productReads": [
+          {
+            "phase": "save-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 6429,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": true
+        }
+      },
+      "persisted": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 已提交A",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": false,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T08:05:13.720Z",
+            "sample": false
+          }
+        ],
+        "outbox": [
+          {
+            "id": "product:task-extra-C5-A",
+            "kind": "product",
+            "recordId": "task-extra-C5-A",
+            "op": "upsert",
+            "queuedAt": 1796717114393,
+            "revision": "918b8fe2-71a6-4847-8895-548af5ebb577",
+            "clearEpoch": 0
+          }
+        ],
+        "batches": []
+      },
+      "observable_red": true,
+      "red_predicate": "Completing dismissed save A must not close the newer B form and lose its in-memory accepted text.",
+      "label": "save-dismiss-reopen-syncmeta-lock"
+    },
+    {
+      "scenario": "save-A-then-delete-while-save-pending",
+      "used_product": true,
+      "lock_stores": [
+        "syncMeta"
+      ],
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "save_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 用户已保存的新名字",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 408,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "both_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 用户已保存的新名字",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          },
+          {
+            "title": "删除「C5 原始商品」？",
+            "name": null,
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": true
+              },
+              {
+                "text": "处理中…",
+                "disabled": true
+              },
+              {
+                "text": "取消",
+                "disabled": true
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          },
+          {
+            "phase": "open-delete-while-saving",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 1535,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "native_lock_result": {
+        "status": "complete",
+        "requests": 1658,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "persisted": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": true,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T08:05:15.920Z"
+          }
+        ],
+        "outbox": [
+          {
+            "id": "product:task-extra-C5-A",
+            "kind": "product",
+            "recordId": "task-extra-C5-A",
+            "op": "upsert",
+            "queuedAt": 1796717115954,
+            "revision": "9d84829b-9f7b-4012-84ea-3630500c2634",
+            "clearEpoch": 0
+          }
+        ],
+        "batches": [
+          {
+            "id": "task-extra-C5-used",
+            "productId": "task-extra-C5-A",
+            "qtyBase": 1,
+            "unitCostFen": 100,
+            "receivedAt": "2026-12-08",
+            "deviceId": "task-extra-C5-fixture",
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T00:00:00.000Z"
+          }
+        ]
+      },
+      "after_release": {
+        "dialogs": [],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [
+          {
+            "phase": "release-both",
+            "message": "已保存",
+            "tone": "success"
+          },
+          {
+            "phase": "release-both",
+            "message": "已处理",
+            "tone": "success"
+          }
+        ],
+        "currentToast": "已处理",
+        "nativeWrites": [
+          {
+            "phase": "release-both",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 用户已保存的新名字",
+            "archived": false,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": true,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          }
+        ],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          },
+          {
+            "phase": "open-delete-while-saving",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 1658,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": true
+        }
+      },
+      "observable_red": true,
+      "red_predicate": "Deleting a used product should archive it while retaining the successful preceding name edit.",
+      "label": "save-delete-used"
+    },
+    {
+      "scenario": "save-A-then-delete-while-save-pending",
+      "used_product": false,
+      "lock_stores": [
+        "syncMeta"
+      ],
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "save_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 用户已保存的新名字",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 955,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "both_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 用户已保存的新名字",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存中…",
+                "disabled": true
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          },
+          {
+            "title": "删除「C5 原始商品」？",
+            "name": null,
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": true
+              },
+              {
+                "text": "处理中…",
+                "disabled": true
+              },
+              {
+                "text": "取消",
+                "disabled": true
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 1726,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "native_lock_result": {
+        "status": "complete",
+        "requests": 1795,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "persisted": {
+        "products": [],
+        "outbox": [
+          {
+            "id": "product:task-extra-C5-A",
+            "kind": "product",
+            "recordId": "task-extra-C5-A",
+            "op": "delete",
+            "queuedAt": 1796717117163,
+            "revision": "da1ee5d1-f57e-427b-b40c-fc05aa11988b",
+            "clearEpoch": 0
+          }
+        ],
+        "batches": []
+      },
+      "after_release": {
+        "dialogs": [],
+        "listNames": [],
+        "production_toasts": [
+          {
+            "phase": "release-both",
+            "message": "已保存",
+            "tone": "success"
+          },
+          {
+            "phase": "release-both",
+            "message": "已处理",
+            "tone": "success"
+          }
+        ],
+        "currentToast": "已处理",
+        "nativeWrites": [
+          {
+            "phase": "release-both",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 用户已保存的新名字",
+            "archived": false,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "products",
+            "method": "delete",
+            "id": "task-extra-C5-A",
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-both",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "delete",
+            "mode": "readwrite"
+          }
+        ],
+        "productReads": [
+          {
+            "phase": "save-edited-name",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 1795,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": true
+        }
+      },
+      "observable_red": false,
+      "red_predicate": "Deleting a used product should archive it while retaining the successful preceding name edit.",
+      "label": "save-delete-unused-control"
+    },
+    {
+      "scenario": "archive-A-pending-dismiss-reopen-save-B",
+      "lock_stores": [
+        "syncMeta"
+      ],
+      "lock_acquired": {
+        "stores": [
+          "syncMeta"
+        ],
+        "requests": 1,
+        "settled": false
+      },
+      "archive_pending": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 原始商品",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "archive-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 621,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "B_before_save": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 B第二次改名",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "archive-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 6164,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "B_after_save_before_release": {
+        "dialogs": [
+          {
+            "title": "编辑商品",
+            "name": "C5 B第二次改名",
+            "buttons": [
+              {
+                "text": "关闭",
+                "disabled": false
+              },
+              {
+                "text": "炮",
+                "disabled": false
+              },
+              {
+                "text": "烟花",
+                "disabled": false
+              },
+              {
+                "text": "儿童",
+                "disabled": false
+              },
+              {
+                "text": "组合",
+                "disabled": false
+              },
+              {
+                "text": "保存",
+                "disabled": false
+              },
+              {
+                "text": "停用",
+                "disabled": true
+              },
+              {
+                "text": "删除",
+                "disabled": false
+              }
+            ],
+            "alerts": []
+          }
+        ],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [],
+        "currentToast": null,
+        "nativeWrites": [],
+        "productReads": [
+          {
+            "phase": "archive-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 8242,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": false
+        }
+      },
+      "native_lock_result": {
+        "status": "complete",
+        "requests": 8330,
+        "stores": [
+          "syncMeta"
+        ]
+      },
+      "persisted": {
+        "products": [
+          {
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "category": "炮",
+            "unitBase": "挂",
+            "boxQty": 10,
+            "priceList": 100,
+            "negotiable": true,
+            "archived": true,
+            "sortOrder": 1,
+            "createdAt": "2026-12-08T00:00:00.000Z",
+            "updatedAt": "2026-12-08T08:05:18.252Z"
+          }
+        ],
+        "outbox": [
+          {
+            "id": "product:task-extra-C5-A",
+            "kind": "product",
+            "recordId": "task-extra-C5-A",
+            "op": "upsert",
+            "queuedAt": 1796717118836,
+            "revision": "e75c5f6d-b776-46d8-bc05-6df9a64e367f",
+            "clearEpoch": 0
+          }
+        ],
+        "batches": []
+      },
+      "after_release": {
+        "dialogs": [],
+        "listNames": [
+          "C5 原始商品"
+        ],
+        "production_toasts": [
+          {
+            "phase": "release-archive-A",
+            "message": "已停用",
+            "tone": "success"
+          }
+        ],
+        "currentToast": "已停用",
+        "nativeWrites": [
+          {
+            "phase": "release-archive-A",
+            "store": "products",
+            "method": "put",
+            "id": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": true,
+            "op": null,
+            "mode": "readwrite"
+          },
+          {
+            "phase": "release-archive-A",
+            "store": "outbox",
+            "method": "put",
+            "id": "product:task-extra-C5-A",
+            "name": null,
+            "archived": null,
+            "op": "upsert",
+            "mode": "readwrite"
+          }
+        ],
+        "productReads": [
+          {
+            "phase": "archive-A-pending",
+            "store": "products",
+            "key": "task-extra-C5-A",
+            "name": "C5 原始商品",
+            "archived": false
+          }
+        ],
+        "lock": {
+          "requests": 8330,
+          "stores": [
+            "syncMeta"
+          ],
+          "settled": true
+        }
+      },
+      "observable_red": true,
+      "red_predicate": "A newer reopened form should not expose a silent no-op save and then be closed by an older archive completion.",
+      "label": "archive-dismiss-reopen-save"
+    }
+  ],
+  "harness_errors": []
+}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C5-probe.py", line 374, in <module>
+    main()
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C5-probe.py", line 370, in main
+    assert not failed, 'C5 actual production path RED: ' + ', '.join(failed)
+AssertionError: C5 actual production path RED: minimal-save-dismiss-reopen-outbox-lock, save-dismiss-reopen-syncmeta-lock, save-delete-used, archive-dismiss-reopen-save

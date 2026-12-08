@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Plus, Package, ChevronRight, Power, Trash2 } from 'lucide-react';
 import type { Product } from '../../db/types';
 import { createProduct, deleteProduct, updateProduct, type ProductInput } from '../../db/repo';
@@ -48,6 +48,8 @@ export default function ProductsPage({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [delError, setDelError] = useState('');
+  const mutation = useRef(false);
+  const busy = saving || deleting;
 
   const list = useMemo(() => {
     const kw = q.trim().toLowerCase();
@@ -62,7 +64,8 @@ export default function ProductsPage({
   }, [products, q]);
 
   const save = async (input: ProductInput) => {
-    if (saving) return;
+    if (mutation.current) throw new Error('商品正在处理中，请稍后再试');
+    mutation.current = true;
     setSaving(true);
     try {
       if (editing === 'new') {
@@ -79,13 +82,15 @@ export default function ProductsPage({
       }
     } finally {
       // 失败不 catch：抛回 ProductFormModal，由表单就地显示原因（不关框）
+      mutation.current = false;
       setSaving(false);
     }
   };
 
   /** 删除/停用：失败时确认框保持打开并就地提示 */
   const doDelete = async () => {
-    if (!editing || editing === 'new' || deleting) return;
+    if (!editing || editing === 'new' || mutation.current) return;
+    mutation.current = true;
     setDeleting(true);
     setDelError('');
     try {
@@ -96,6 +101,7 @@ export default function ProductsPage({
     } catch (e) {
       setDelError(e instanceof Error ? e.message : '删除失败，稍后重试');
     } finally {
+      mutation.current = false;
       setDeleting(false);
     }
   };
@@ -124,7 +130,7 @@ export default function ProductsPage({
           placeholder="搜商品"
           label="搜商品"
         />
-        <Btn block={false} onClick={() => setEditing('new')}>
+        <Btn block={false} disabled={busy} onClick={() => { if (!mutation.current) setEditing('new'); }}>
           <span className="icon-text">
             <Plus size={18} aria-hidden="true" /> 新建
           </span>
@@ -136,7 +142,7 @@ export default function ProductsPage({
           icon={<Package size={24} />}
           text="还没有商品"
           action={
-            <Btn block={false} size="sm" onClick={() => setEditing('new')}>
+            <Btn block={false} size="sm" disabled={busy} onClick={() => { if (!mutation.current) setEditing('new'); }}>
               新建商品
             </Btn>
           }
@@ -149,7 +155,8 @@ export default function ProductsPage({
               <li
                 key={p.id}
                 className="glass-list__item glass-list__item--interactive list-item"
-                {...rowProps(() => setEditing(p))}
+                aria-disabled={busy}
+                {...rowProps(() => { if (!mutation.current) setEditing(p); })}
               >
                 <span className="glass-list__leading">
                   <Package size={22} aria-hidden="true" />
@@ -187,7 +194,9 @@ export default function ProductsPage({
       {editing ? (
         <ProductFormModal
           initial={editing === 'new' ? undefined : editing}
+          busy={busy}
           onClose={() => {
+            if (mutation.current) return;
             if (editing === 'new') onCreateCancelled?.();
             setEditing(null);
           }}
@@ -200,7 +209,8 @@ export default function ProductsPage({
                   variant="secondary"
                   size="sm"
                   onClick={async () => {
-                    if (saving) return;
+                    if (mutation.current) return;
+                    mutation.current = true;
                     setSaving(true);
                     try {
                       await updateProduct(editing.id, { archived: !editing.archived });
@@ -209,10 +219,11 @@ export default function ProductsPage({
                     } catch (e) {
                       onDone(`没改上：${e instanceof Error ? e.message : '未知错误'}`, 'error');
                     } finally {
+                      mutation.current = false;
                       setSaving(false);
                     }
                   }}
-                  disabled={saving}
+                  disabled={busy}
                 >
                   <span className="icon-text">
                     <Power size={16} aria-hidden="true" />
@@ -223,7 +234,9 @@ export default function ProductsPage({
                   block={false}
                   variant="danger"
                   size="sm"
+                  disabled={busy}
                   onClick={() => {
+                    if (mutation.current) return;
                     setDelError('');
                     setDelConfirm(true);
                   }}
@@ -259,6 +272,7 @@ export default function ProductsPage({
           busy={deleting}
           onConfirm={() => void doDelete()}
           onCancel={() => {
+            if (mutation.current) return;
             setDelConfirm(false);
             setDelError('');
           }}
