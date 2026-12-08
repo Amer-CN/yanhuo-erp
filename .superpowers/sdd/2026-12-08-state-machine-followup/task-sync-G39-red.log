@@ -1,0 +1,5 @@
+{"candidate": "sync/G39", "observedError": null, "visibleText": "NO_ERROR", "lastSync": null, "syncing": false, "configured": true}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\scripts\e2e-followup-sync-error.py", line 42, in <module>
+    assert result['observedError'] and 'fixture network failed' in result['visibleText'], 'failed sync must remain visibly failed until success or explicit state change'
+AssertionError: failed sync must remain visibly failed until success or explicit state change

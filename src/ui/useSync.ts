@@ -197,6 +197,8 @@ export function useSync(showToast?: Done): SyncApi {
   const toastRef = useRef<Done | undefined>(showToast);
   toastRef.current = showToast;
   const busy = useRef(false);
+  // Runtime failures have no persistent marker; retain them through finally/refresh until a successful run.
+  const runtimeError = useRef<string | null>(null);
   const backoff = useRef(0);
   const retryTimer = useRef<number | undefined>(undefined);
   const syncRef = useRef<(silent?: boolean) => Promise<void>>(async () => undefined);
@@ -206,7 +208,7 @@ export function useSync(showToast?: Done): SyncApi {
     setConfigured(!!getSyncConfig() && !control.paused);
     setPending(await syncPending());
     setLast(lastSyncAt());
-    setError(control.paused ? control.reason : lastSyncError());
+    setError(control.paused ? control.reason : runtimeError.current ?? lastSyncError());
   }, []);
 
   const clearRemoteChanges = useCallback(() => {
@@ -301,6 +303,7 @@ export function useSync(showToast?: Done): SyncApi {
       }
       try {
         const result = await runSync(cfg, isInitial ? (n) => setPulledCount(n) : undefined);
+        runtimeError.current = null;
         setError(null);
         setDeferredLines(result.deferredLines);
         setHasMore(result.hasMore);
@@ -336,7 +339,9 @@ export function useSync(showToast?: Done): SyncApi {
           }
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        const message = e instanceof Error ? e.message : String(e);
+        if (!(e instanceof SyncControlError)) runtimeError.current = message;
+        setError(message);
         // 首轮失败：退回 idle（顶栏不再停在「正在下载历史」），下次重试会重新进入 running
         if (isInitial) setInitialSync('idle');
         // 失败后按 1s→2s→4s…→60s 退避重试；网络恢复由 online 事件另触发
@@ -375,6 +380,7 @@ export function useSync(showToast?: Done): SyncApi {
       if (document.visibilityState === 'visible') void syncNow(true);
     };
     const onConfig = () => {
+      runtimeError.current = null;
       if (retryTimer.current) window.clearTimeout(retryTimer.current);
       retryTimer.current = undefined;
       initialPending.current = initialSyncPending();

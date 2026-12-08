@@ -1,0 +1,65 @@
+
+ RUN  v3.2.7 F:/AIXM/烟花爆竹/.agents/worktrees/state-machine-followup
+
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > incomplete or expired order snapshots expose review instead of automatic undo 2ms
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > explicit void/restore semantics remain available for legacy orders 0ms
+ ✓ tests/sync-ui-state.test.ts > sync UI safety decisions > persistent pause and lost/busy leases never schedule automatic network retry 1ms
+ ✓ tests/sync-control.test.ts > 生产 facade 的事务边界 > 首次 assertWritable 必须复用调用方事务，不可因 lazy await 提前提交 88ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 新库返回 state 默认值；callback 在事务外，租约持有 30 秒且 finally 释放 13ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 两个独立连接竞争只让一个 callback 进入，另一个抛 typed busy 8ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > pause 先提交 generation/暂停原因并释放 owner，再 abort 本机 callback 12ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > pause 经连接关闭、重新构造 coordinator 后仍然保持 9ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 另实例 pause 后旧 lease 即便未 abort 也不能通过 assert，resume 也不能复活旧 lease 46ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > resume 用 expectedGeneration 做 CAS，陈旧请求不能覆盖更新的暂停 11ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 generation，拒绝不再匹配的 lease 8ms
+ ✓ tests/sync-generation.test.ts > 旧GET在pause、新同步开始之后才返回，不能借用新租约写账或推进水位 241ms
+ ✓ tests/sync-generation.test.ts > pause使扣住的POST确认失效，队列不会被迟到ACK清除 76ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 ownerId，拒绝不再匹配的 lease 25ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 fence，拒绝不再匹配的 lease 7ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 expiresAt，拒绝不再匹配的 lease 25ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent 校验 paused，拒绝不再匹配的 lease 14ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 租期恰好过期可接管；旧 finally 不会释放新 owner，fence 单调递增 7ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > callback 抛错仍释放租约，保留原错误，另一实例随后可取得锁 6ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > assertCurrent/assertWritable 在含 syncMeta 的调用方事务内复用同一事务 3ms
+ ✓ tests/sync-control.test.ts > 持久化同步租约 > 事务内尚未提交的失效修改也必须被 assertCurrent 读到 3ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 维护先使旧同步失效，锁住写入和恢复；结束仍保持 paused 7ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 维护 callback 抛错也清 maintenance，继续暂停并可离线写入 60ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 普通 paused 允许离线写入；同事务未提交的 maintenance 必须挡住写入 7ms
+ ✓ tests/sync-control.test.ts > 维护独占与写入守门 > 过期维护可由新维护接管，旧维护 finally 不能清新维护标记或 owner 12ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 10 秒心跳续至当前时间加 30 秒，新的实例仍不能抢占 18ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 另实例使 generation 失效后心跳 CAS 失败，旧 signal abort 且不复活租约 10ms
+ ✓ tests/sync-control.test.ts > 心跳 CAS 与中止 > 心跳遇到真实 IDB 关闭也 abort，释放不能清掉另一实例的 owner 25ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > confirmed same-scope rebind invalidates scan tails atomically and preserves other obligations 348ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > copies confirmed choices before network work so caller mutation cannot skip a conflict 209ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > isolates two selected ledger scopes and invalidates the earlier preview 108ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > supports the explicit missing-capability legacy protocol without posting business rows 96ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > invalidates the old memory token when a later preview is prepared, and never stores credentials or snapshots 95ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a changed clear marker even when every business row is unchanged 86ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for offline and preserves the persistent pause 20ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-page and preserves the persistent pause 23ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > fails closed for invalid-record and preserves the persistent pause 15ms
+stdout | tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices
+{"candidate":"sync/G33","resumeCasFailed":true,"oldTokenRejected":true,"freshChoicesRequired":true,"freshConfirmResumed":true}
+
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > repreviews and confirms fresh choices after config storage fails following the atomic commit 158ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > resume CAS failure after union retires old token and permits fresh preview/choices 62ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects changed generation and modified preview scope before applying anything 91ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: missing-header 32ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: incomplete-lines 14ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects unsafe order grouping: shared-line 36ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > ignores device settings while retaining legacy complete order groups 74ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > previews a paginated ledger snapshot without applying or queuing records 73ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps remote-only rows, uploads local-only with a fresh business time, and never queues same rows 45ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > requires an explicit choice for local-live versus remote tombstone and never pushes a delete 50ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > groups each order with its complete lines and applies a selected local version together 32ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale local snapshot and keeps the ledger paused 27ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rejects a stale remote snapshot and keeps the ledger paused 27ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > retains the persistent pause across coordinator reconstruction and clears only the matching scope marker on success 52ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > rolls back updated timestamps, queue, baseline, and recovery clearing when outbox fails 18ms
+ ✓ tests/sync-reconnect.test.ts > sync reconnect > keeps equal raw ids in different kinds and scopes requests to the selected ledger 16ms
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  16:14:50
+   Duration  12.31s (transform 8.85s, setup 22.76s, collect 3.77s, tests 2.58s, environment 3ms, prepare 1.47s)
+

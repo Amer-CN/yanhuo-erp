@@ -1,0 +1,5 @@
+{"candidate": "sync/G39", "failure": {"error": "fixture network failed", "visibleText": "fixture network failed", "lastSync": null}, "busyProjection": {"error": null, "visibleText": "NO_ERROR"}, "pausedProjection": {"error": "restore", "control": "restore"}, "successProjection": {"error": null, "visibleText": "NO_ERROR", "lastSync": 1796716500532, "syncing": false}}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\scripts\e2e-followup-sync-error.py", line 67, in <module>
+    assert result['busyProjection']['error'] and 'fixture network failed' in result['busyProjection']['visibleText'], 'a busy lease is not a successful sync'
+AssertionError: a busy lease is not a successful sync
