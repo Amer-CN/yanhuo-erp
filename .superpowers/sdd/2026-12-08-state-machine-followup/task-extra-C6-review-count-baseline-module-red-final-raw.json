@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "harnessError": "Page.wait_for_function: Timeout 30000ms exceeded.",
+  "errorType": "TimeoutError"
+}

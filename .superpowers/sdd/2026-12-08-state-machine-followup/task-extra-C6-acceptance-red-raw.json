@@ -1,0 +1,424 @@
+{
+  "case": "C6 native failure/disclosure/retry acceptance",
+  "checks": [
+    {
+      "name": "snapshot failed read shows explicit unavailable state",
+      "passed": false,
+      "actual": {
+        "text": "本地备份\n\n收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。\n\n立即备份\n\n还没有本地备份。",
+        "readFailure": false,
+        "cannotConfirmEmpty": false,
+        "emptyState": true,
+        "retryButtons": 0
+      }
+    },
+    {
+      "name": "snapshot failed read never shows empty state",
+      "passed": false,
+      "actual": true
+    },
+    {
+      "name": "snapshot failed read offers retry",
+      "passed": false,
+      "actual": 0
+    },
+    {
+      "name": "snapshot retry runs native loader and shows original one row",
+      "passed": false,
+      "actual": "not executed: current UI has no retry control"
+    },
+    {
+      "name": "conflict failed read shows explicit unavailable state",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n0 条\n\n没有冲突，已经全部处理完了。",
+        "readFailure": false,
+        "cannotConfirmEmpty": false,
+        "emptyState": true,
+        "retryButtons": 0
+      }
+    },
+    {
+      "name": "conflict failed read never shows empty state",
+      "passed": false,
+      "actual": true
+    },
+    {
+      "name": "conflict failed read offers retry",
+      "passed": false,
+      "actual": 0
+    },
+    {
+      "name": "conflict retry runs native loader and shows original one row",
+      "passed": false,
+      "actual": "not executed: current UI has no retry control"
+    },
+    {
+      "name": "read failures and retry never delete persisted original rows",
+      "passed": true,
+      "actual": {
+        "snapshots": 1,
+        "conflicts": 1,
+        "syncDisabled": "1",
+        "nativeReads": [
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp-backup",
+            "store": "snapshots",
+            "method": "count",
+            "success": true,
+            "requestedAbort": false,
+            "actualAbort": false,
+            "requestError": null,
+            "resultCount": 1
+          },
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestedAbort": false,
+            "actualAbort": false,
+            "requestError": null,
+            "resultCount": 1
+          },
+          {
+            "stage": "mount",
+            "db": "yanhuo-erp-backup",
+            "store": "snapshots",
+            "method": "getAll",
+            "success": false,
+            "requestedAbort": true,
+            "actualAbort": true,
+            "requestError": "AbortError",
+            "resultCount": null
+          },
+          {
+            "stage": "mount",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestedAbort": false,
+            "actualAbort": false,
+            "requestError": null,
+            "resultCount": 1
+          },
+          {
+            "stage": "open-conflicts",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "getAll",
+            "success": false,
+            "requestedAbort": true,
+            "actualAbort": true,
+            "requestError": "AbortError",
+            "resultCount": null
+          },
+          {
+            "stage": "open-conflicts",
+            "db": "yanhuo-erp-backup",
+            "store": "snapshots",
+            "method": "count",
+            "success": true,
+            "requestedAbort": false,
+            "actualAbort": false,
+            "requestError": null,
+            "resultCount": 1
+          },
+          {
+            "stage": "open-conflicts",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestedAbort": false,
+            "actualAbort": false,
+            "requestError": null,
+            "resultCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "native abort fixture actually hit both real list reads",
+      "passed": true,
+      "actual": [
+        {
+          "stage": "seed",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 1
+        },
+        {
+          "stage": "seed",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 1
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "getAll",
+          "success": false,
+          "requestedAbort": true,
+          "actualAbort": true,
+          "requestError": "AbortError",
+          "resultCount": null
+        },
+        {
+          "stage": "mount",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 1
+        },
+        {
+          "stage": "open-conflicts",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "getAll",
+          "success": false,
+          "requestedAbort": true,
+          "actualAbort": true,
+          "requestError": "AbortError",
+          "resultCount": null
+        },
+        {
+          "stage": "open-conflicts",
+          "db": "yanhuo-erp-backup",
+          "store": "snapshots",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 1
+        },
+        {
+          "stage": "open-conflicts",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestedAbort": false,
+          "actualAbort": false,
+          "requestError": null,
+          "resultCount": 1
+        }
+      ]
+    },
+    {
+      "name": "successful empty snapshot list keeps empty message",
+      "passed": true,
+      "actual": "本地备份\n\n收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。\n\n立即备份\n\n还没有本地备份。"
+    },
+    {
+      "name": "successful empty conflict store keeps empty message",
+      "passed": true,
+      "actual": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。"
+    }
+  ],
+  "sourceHashesBefore": {
+    "src\\ui\\pages\\SettingsPage.tsx": "2f9b97a19b827dd986290bedb828472d83dc29736fb59d05edef8422be4107ba",
+    "src\\db\\backup.ts": "db53d2cd007cf550c4158c3c8b705e6d27c5a92b05374644eee8b9adde951306",
+    "src\\db\\sync.ts": "d6618bc7b95ec4105423ebbb54be258b003601b0d2e9ab7ae2cb4fcd2a87daab"
+  },
+  "expectedPolicy": "failed list reads are unavailable, never empty; retry reads original stored rows",
+  "seeded": {
+    "snapshots": 1,
+    "conflicts": 1,
+    "syncDisabled": "1"
+  },
+  "snapshotFailureState": {
+    "text": "本地备份\n\n收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。\n\n立即备份\n\n还没有本地备份。",
+    "readFailure": false,
+    "cannotConfirmEmpty": false,
+    "emptyState": true,
+    "retryButtons": 0
+  },
+  "conflictFailureState": {
+    "text": "同步冲突\n0 条\n\n没有冲突，已经全部处理完了。",
+    "readFailure": false,
+    "cannotConfirmEmpty": false,
+    "emptyState": true,
+    "retryButtons": 0
+  },
+  "retainedRows": {
+    "snapshots": 1,
+    "conflicts": 1,
+    "syncDisabled": "1",
+    "nativeReads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 1
+      },
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 1
+      },
+      {
+        "stage": "mount",
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "getAll",
+        "success": false,
+        "requestedAbort": true,
+        "actualAbort": true,
+        "requestError": "AbortError",
+        "resultCount": null
+      },
+      {
+        "stage": "mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 1
+      },
+      {
+        "stage": "open-conflicts",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "getAll",
+        "success": false,
+        "requestedAbort": true,
+        "actualAbort": true,
+        "requestError": "AbortError",
+        "resultCount": null
+      },
+      {
+        "stage": "open-conflicts",
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 1
+      },
+      {
+        "stage": "open-conflicts",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 1
+      }
+    ]
+  },
+  "failureContextPageErrors": [],
+  "failureContextBlockedRequests": [],
+  "successfulEmptyContext": {
+    "seeded": {
+      "snapshots": 0,
+      "conflicts": 0,
+      "syncDisabled": "1"
+    },
+    "snapshotText": "本地备份\n\n收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。\n\n立即备份\n\n还没有本地备份。",
+    "conflictText": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+    "nativeReads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 0
+      },
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 0
+      },
+      {
+        "stage": "mount",
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "getAll",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 0
+      },
+      {
+        "stage": "mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestedAbort": false,
+        "actualAbort": false,
+        "requestError": null,
+        "resultCount": 0
+      }
+    ]
+  },
+  "emptyContextPageErrors": [],
+  "emptyContextBlockedRequests": [],
+  "sourceHashesAfter": {
+    "src\\ui\\pages\\SettingsPage.tsx": "2f9b97a19b827dd986290bedb828472d83dc29736fb59d05edef8422be4107ba",
+    "src\\db\\backup.ts": "db53d2cd007cf550c4158c3c8b705e6d27c5a92b05374644eee8b9adde951306",
+    "src\\db\\sync.ts": "d6618bc7b95ec4105423ebbb54be258b003601b0d2e9ab7ae2cb4fcd2a87daab"
+  },
+  "failedChecks": [
+    "snapshot failed read shows explicit unavailable state",
+    "snapshot failed read never shows empty state",
+    "snapshot failed read offers retry",
+    "snapshot retry runs native loader and shows original one row",
+    "conflict failed read shows explicit unavailable state",
+    "conflict failed read never shows empty state",
+    "conflict failed read offers retry",
+    "conflict retry runs native loader and shows original one row"
+  ],
+  "passedChecks": 4,
+  "totalChecks": 12,
+  "passed": false
+}

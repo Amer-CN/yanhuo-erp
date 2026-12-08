@@ -1,0 +1,19 @@
+{
+  "passed": false,
+  "passedChecks": 4,
+  "totalChecks": 11,
+  "failedChecks": [
+    "pending count does not present successful empty summary",
+    "pending count clearly remains loading, not empty",
+    "optional proposed rule: pending count has an action",
+    "failed count does not present successful empty summary",
+    "failed count leaves a view or retry action available",
+    "count retry calls real native count and shows one stored conflict",
+    "allowed count still reaches existing native list-abort UI"
+  ],
+  "raw": "F:\\AIXM\\烟花爆竹\\.agents\\worktrees\\state-machine-followup\\.superpowers\\sdd\\2026-12-08-state-machine-followup\\task-extra-C6-review-count-baseline-source-red-raw.json"
+}
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C6-review-count.py", line 302, in <module>
+    raise AssertionError("C6 review count RED: "+"; ".join(result["failedChecks"]))
+AssertionError: C6 review count RED: pending count does not present successful empty summary; pending count clearly remains loading, not empty; optional proposed rule: pending count has an action; failed count does not present successful empty summary; failed count leaves a view or retry action available; count retry calls real native count and shows one stored conflict; allowed count still reaches existing native list-abort UI

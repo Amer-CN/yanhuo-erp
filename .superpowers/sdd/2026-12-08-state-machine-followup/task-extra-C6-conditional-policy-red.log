@@ -1,0 +1,71 @@
+{
+  "probe": "task-extra-C6",
+  "browser": "Chromium non-persistent context",
+  "allowedOrigin": "http://127.0.0.1:5181",
+  "actualComponent": "SettingsPage default + AppUpdateProvider; real SnapshotSection/SyncPanel/Sheet",
+  "nativeFailure": "actual readonly IndexedDB transactions aborted on native list requests; live conflict count allowed",
+  "seededBeforeFailure": {
+    "snapshotRowsStored": 1,
+    "conflictRowsStored": 1,
+    "snapshotId": 1,
+    "conflictId": 1,
+    "syncDisabled": "1"
+  },
+  "visibleStateWhileFailed": {
+    "snapshotEmptyText": true,
+    "conflictCountStillShowsOne": true,
+    "conflictEmptyText": true,
+    "storageErrorVisible": false,
+Traceback (most recent call last):
+  File "F:\AIXM\烟花爆竹\.agents\worktrees\state-machine-followup\.superpowers\sdd\2026-12-08-state-machine-followup\task-extra-C6-probe.py", line 162, in <module>
+    raise AssertionError(
+AssertionError: C6 conditional-policy RED: a native list-read failure was rendered with successful-empty-state copy
+    "bodyText": "本机与操作人\n这台设备叫什么（两台设备别重名）\n本机操作人编号这台手机记账时记在谁名下。另一台手机设成 002。留空会退回设备名（两台都留空就都叫「本机」，历史单分不出谁卖的）。只影响本机，不会同步。\n临期预警提前几天\n\n本机编号：task-ext（合并数据时用来区分来源）\n\n外观\n外观：深色\n\n点一下在深色 / 浅色之间切换。摊位强光下用浅色，晚上收摊用深色。\n\n应用更新\n\n当前构建：dev\n\n开发环境未启用应用更新，请在正式版本中检查。\n\n检查更新\n备份与合并\n\n两台设备各自开单，收摊后：一台点「导出」发微信，另一台点「导入合并」。同一条记录不会重复计入。\n\n导出备份（发微信）\n导入并合并\n上次导出：还没导出过\n上次导入：还没导入过\n本地备份\n\n收摊结账后自动存一份在本机，保留最近 3 个日期。清缓存或换机前，先从这里导出一份发微信。\n\n立即备份\n\n还没有本地备份。\n\n云同步\n未开启\n\n两台手机填同一个同步码。数据存在你自己的 Supabase 项目里，离线照常开单，联网自动推拉。\n\nProject URL\nanon public key\n同步码（两台手机必须一样）\n生成\n复制生成后复制给另一台手机\n保存并启用\n测试连接\n怎么配置？看步骤\n同步冲突\n\n待核对 1 条。两台设备改过同一条记录时会出现；本地记录已保留，没有自动覆盖。\n\n查看\n装到手机桌面\n\n安卓 Chrome / 苹果 Safari 打开本页 → 菜单「添加到主屏幕」。装好后像 App 一样全屏，断网也能开单。\n苹果的 Safari 长期不打开可能清缓存，所以每天收摊点一次「导出备份」。\n\n看详细步骤\n同步冲突\n0 条\n\n没有冲突，已经全部处理完了。\n\n危险操作\n清空全部数据\n\n烟花账 v0.4 · 本地优先 · 云同步已内置"
+  },
+  "afterFailure": {
+    "readFailureEvents": [
+      {
+        "db": "yanhuo-erp-backup",
+        "store": "snapshots",
+        "method": "getAll",
+        "mode": "readonly",
+        "requestedAbort": true,
+        "actualAbortEvent": true,
+        "requestError": "AbortError"
+      },
+      {
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "getAll",
+        "mode": "readonly",
+        "requestedAbort": true,
+        "actualAbortEvent": true,
+        "requestError": "AbortError"
+      }
+    ],
+    "snapshotRowsStillStored": 1,
+    "conflictRowsStillStored": 1,
+    "actualListSnapshotsAfterFaultRemoved": [
+      {
+        "id": 1,
+        "reason": "manual"
+      }
+    ],
+    "actualLoadConflictsAfterFaultRemoved": [
+      {
+        "id": 1,
+        "at": "2026-12-08T09:01:00.000Z",
+        "kind": "product",
+        "recordId": "task-extra-c6-product",
+        "title": "商品 本地商品",
+        "localText": "本地商品 · 标价 ¥10.00",
+        "remoteText": "云端商品 · 标价 ¥12.00"
+      }
+    ],
+    "toastCalls": [],
+    "syncDisabled": "1"
+  },
+  "blockedExternalRequests": [],
+  "browserConsoleErrors": [],
+  "pageErrors": []
+}

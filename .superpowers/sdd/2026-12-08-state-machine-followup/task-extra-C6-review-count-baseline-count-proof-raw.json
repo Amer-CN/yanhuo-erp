@@ -1,0 +1,377 @@
+{
+  "case": "C6 conflict-count pending/error gate review",
+  "checks": [
+    {
+      "name": "real conflicts.count remains pending behind native readwrite lock",
+      "passed": true,
+      "actual": {
+        "event": {
+          "stage": "count-pending",
+          "success": false,
+          "requestError": null,
+          "actualAbort": false
+        },
+        "lockAcquired": true,
+        "lockDone": false,
+        "ui": {
+          "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+          "claimsNoConflicts": true,
+          "hasAvailableAction": false,
+          "availableActions": []
+        }
+      }
+    },
+    {
+      "name": "pending count does not present successful empty summary",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+        "claimsNoConflicts": true,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "pending count clearly remains loading, not empty",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+        "claimsNoConflicts": true,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "count request really aborts with native AbortError",
+      "passed": true,
+      "actual": {
+        "ui": {
+          "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+          "claimsNoConflicts": true,
+          "hasAvailableAction": false,
+          "availableActions": []
+        },
+        "native": {
+          "success": false,
+          "requestError": "AbortError",
+          "actualAbort": true,
+          "transactionComplete": false,
+          "abortRequested": null
+        },
+        "abortCall": {
+          "called": true
+        }
+      }
+    },
+    {
+      "name": "failed count does not present successful empty summary",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+        "claimsNoConflicts": true,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "failed count leaves a view or retry action available",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+        "claimsNoConflicts": true,
+        "hasAvailableAction": false,
+        "availableActions": []
+      }
+    },
+    {
+      "name": "failed count did not delete the stored conflict",
+      "passed": true,
+      "actual": {
+        "conflicts": 1,
+        "syncDisabled": "1",
+        "reads": [
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "count-pending",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": false,
+            "requestError": "AbortError",
+            "actualAbort": true,
+            "resultCount": null,
+            "transactionComplete": false
+          },
+          {
+            "stage": "count-pending",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "count retry calls real native count and shows one stored conflict",
+      "passed": false,
+      "actual": "not executed: retry unavailable"
+    },
+    {
+      "name": "existing list-abort fixture permits real successful conflict count",
+      "passed": true,
+      "actual": [
+        {
+          "stage": "seed",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestError": null,
+          "actualAbort": false,
+          "resultCount": 1,
+          "transactionComplete": true
+        },
+        {
+          "stage": "list-abort-mount",
+          "db": "yanhuo-erp",
+          "store": "conflicts",
+          "method": "count",
+          "success": true,
+          "requestError": null,
+          "actualAbort": false,
+          "resultCount": 1,
+          "transactionComplete": true
+        }
+      ]
+    },
+    {
+      "name": "allowed count still reaches existing native list-abort UI",
+      "passed": false,
+      "actual": {
+        "text": "同步冲突\n0 条\n\n没有冲突，已经全部处理完了。",
+        "actualReads": [
+          {
+            "stage": "seed",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "list-abort-mount",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "count",
+            "success": true,
+            "requestError": null,
+            "actualAbort": false,
+            "resultCount": 1,
+            "transactionComplete": true
+          },
+          {
+            "stage": "list-abort-mount",
+            "db": "yanhuo-erp",
+            "store": "conflicts",
+            "method": "getAll",
+            "success": false,
+            "requestError": "AbortError",
+            "actualAbort": true,
+            "resultCount": null,
+            "transactionComplete": false,
+            "abortRequested": true
+          }
+        ]
+      }
+    }
+  ],
+  "resolvedSettingsModule": "/.superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-baseline-settings.tsx",
+  "sourceHashBefore": "83effbc8fc96dd2ad2f84ee305a7d8877147d79b5b8616ac8d1ad211077ad7ea",
+  "expectedPolicy": "pending/failed conflict count must not claim no conflicts and must offer retry or viewing conflicts",
+  "fixture": "actual SettingsPage, real Dexie loaders, native IndexedDB only; no loader stubs",
+  "countCaseSeeded": {
+    "conflicts": 1,
+    "syncDisabled": "1"
+  },
+  "nativeCountPending": {
+    "event": {
+      "stage": "count-pending",
+      "success": false,
+      "requestError": null,
+      "actualAbort": false
+    },
+    "lockAcquired": true,
+    "lockDone": false,
+    "ui": {
+      "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+      "claimsNoConflicts": true,
+      "hasAvailableAction": false,
+      "availableActions": []
+    }
+  },
+  "abortCall": {
+    "called": true
+  },
+  "lockRelease": {
+    "done": true,
+    "error": null
+  },
+  "nativeCountFailure": {
+    "ui": {
+      "text": "同步冲突\n\n没有冲突。两台手机改过同一条记录时，会在这里列出来。",
+      "claimsNoConflicts": true,
+      "hasAvailableAction": false,
+      "availableActions": []
+    },
+    "native": {
+      "success": false,
+      "requestError": "AbortError",
+      "actualAbort": true,
+      "transactionComplete": false,
+      "abortRequested": null
+    },
+    "abortCall": {
+      "called": true
+    }
+  },
+  "countCaseRetained": {
+    "conflicts": 1,
+    "syncDisabled": "1",
+    "reads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "count-pending",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": false,
+        "requestError": "AbortError",
+        "actualAbort": true,
+        "resultCount": null,
+        "transactionComplete": false
+      },
+      {
+        "stage": "count-pending",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": false
+      }
+    ]
+  },
+  "countCasePageErrors": [],
+  "countCaseBlockedRequests": [],
+  "listAbortSeeded": {
+    "conflicts": 1,
+    "syncDisabled": "1"
+  },
+  "listAbortNativeCount": [
+    {
+      "stage": "seed",
+      "db": "yanhuo-erp",
+      "store": "conflicts",
+      "method": "count",
+      "success": true,
+      "requestError": null,
+      "actualAbort": false,
+      "resultCount": 1,
+      "transactionComplete": true
+    },
+    {
+      "stage": "list-abort-mount",
+      "db": "yanhuo-erp",
+      "store": "conflicts",
+      "method": "count",
+      "success": true,
+      "requestError": null,
+      "actualAbort": false,
+      "resultCount": 1,
+      "transactionComplete": true
+    }
+  ],
+  "listAbortState": {
+    "text": "同步冲突\n0 条\n\n没有冲突，已经全部处理完了。",
+    "actualReads": [
+      {
+        "stage": "seed",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "list-abort-mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "count",
+        "success": true,
+        "requestError": null,
+        "actualAbort": false,
+        "resultCount": 1,
+        "transactionComplete": true
+      },
+      {
+        "stage": "list-abort-mount",
+        "db": "yanhuo-erp",
+        "store": "conflicts",
+        "method": "getAll",
+        "success": false,
+        "requestError": "AbortError",
+        "actualAbort": true,
+        "resultCount": null,
+        "transactionComplete": false,
+        "abortRequested": true
+      }
+    ]
+  },
+  "listAbortPageErrors": [],
+  "listAbortBlockedRequests": [],
+  "sourceHashAfter": "83effbc8fc96dd2ad2f84ee305a7d8877147d79b5b8616ac8d1ad211077ad7ea",
+  "failedChecks": [
+    "pending count does not present successful empty summary",
+    "pending count clearly remains loading, not empty",
+    "failed count does not present successful empty summary",
+    "failed count leaves a view or retry action available",
+    "count retry calls real native count and shows one stored conflict",
+    "allowed count still reaches existing native list-abort UI"
+  ],
+  "passedChecks": 4,
+  "totalChecks": 10,
+  "passed": false
+}
