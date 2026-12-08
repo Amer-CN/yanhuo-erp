@@ -1,8 +1,18 @@
 {
-  "recordedHead": "304df67971d35dbaaccab6057e80b61b22571ffc",
-  "currentHead": "304df67971d35dbaaccab6057e80b61b22571ffc",
-  "runtimeInputCount": 108,
-  "missingOrUncommitted": [],
-  "hashMismatches": [],
-  "allBoundInputsMatchCurrentHEAD": true
+  "currentHead": "d1d4e449664c25609dfd2e11e2e5197ef1ba2aaa",
+  "gateHead": "304df67971d35dbaaccab6057e80b61b22571ffc",
+  "inputCount": 108,
+  "missing": [],
+  "mismatched": [],
+  "inputsMatchCurrentHeadAndManifest": true,
+  "classificationRows": 73,
+  "classificationCounts": {
+    "accepted-policy": 24,
+    "confirmed-fixed": 29,
+    "source-refuted": 14,
+    "unverified-external": 4,
+    "unverified-candidate": 2
+  },
+  "linksChecked": 479,
+  "brokenLinks": []
 }
