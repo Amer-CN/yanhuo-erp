@@ -110,6 +110,8 @@ export interface SalesOrder {
   updatedAt?: string;
   /** 新格式订单的完整明细清单；旧订单缺失时只能查看，不能自动整单撤销。 */
   lineIds?: string[];
+  /** 本机提交命令的规范指纹；重试时以相同订单 ID 和指纹返回原单。 */
+  submissionFingerprint?: string;
 }
 
 /** 销售明细 */

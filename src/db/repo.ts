@@ -539,6 +539,8 @@ export interface RecordLineInput {
 }
 
 export interface RecordInput {
+  /** Stable per-draft retry identity for a new sale or patch. */
+  commandId?: string;
   deviceId: string;
   operator: string;
   payMethod: PayMethod;
@@ -586,8 +588,37 @@ function buildLines(orderId: string, input: RecordLineInput[], updatedAt: string
   });
 }
 
+function submissionFingerprint(input: RecordInput, lines: SaleLine[]): string {
+  return canonicalJson({
+    deviceId: input.deviceId,
+    operator: input.operator,
+    payMethod: input.payMethod,
+    sessionId: input.sessionId ?? null,
+    note: input.note?.trim() || null,
+    lines: lines.map((line) => ({
+      productId: line.productId,
+      qtyBase: line.qtyBase,
+      unit: line.unit,
+      qty: line.qty,
+      listUnitPriceFen: line.listUnitPriceFen,
+      unitPriceFen: line.unitPriceFen,
+      amountFen: line.amountFen,
+      discountFen: line.discountFen,
+      gift: Boolean(line.gift)
+    }))
+  });
+}
+
+function existingSubmission(order: SalesOrder, fingerprint: string): SalesOrder {
+  if (order.submissionFingerprint !== fingerprint) {
+    throw new Error('这个提交编号已用于不同内容，请核对已保存单据后重新开单');
+  }
+  return order;
+}
+
 interface BuildOrderArgs {
   orderId: string;
+  submissionFingerprint: string;
   deviceId: string;
   operator: string;
   createdAt: string;
@@ -601,6 +632,7 @@ interface BuildOrderArgs {
 function buildOrder(args: BuildOrderArgs): SalesOrder {
   return {
     id: args.orderId,
+    submissionFingerprint: args.submissionFingerprint,
     deviceId: args.deviceId,
     operator: args.operator,
     createdAt: args.createdAt,
@@ -616,10 +648,14 @@ function buildOrder(args: BuildOrderArgs): SalesOrder {
 /** 保存一单：事务内写 order + lines；自动挂到本机 open 场次 */
 export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
   const generation = await captureWriteGeneration();
-  const orderId = uuid();
+  const orderId = input.commandId ?? uuid();
   const at = nowIso();
   const lines = buildLines(orderId, input.lines, at);
   orderTotal(lines); // Pure validation must precede ensureOpenSession's independent write.
+  const fingerprint = submissionFingerprint(input, lines);
+  const existing = await db.orders.get(orderId);
+  if (existing) return existingSubmission(existing, fingerprint);
+
   const session = input.sessionId
     ? await getSession(input.sessionId)
     : await ensureOpenSession(input.deviceId, input.operator, generation);
@@ -630,6 +666,7 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
 
   const order = buildOrder({
     orderId,
+    submissionFingerprint: fingerprint,
     deviceId: input.deviceId,
     operator: input.operator,
     createdAt: at,
@@ -638,24 +675,36 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
     note: input.note,
     lines
   });
+  const items: OutboxItem[] = [
+    { kind: 'order', recordId: order.id },
+    ...lines.map((line) => ({ kind: 'line' as const, recordId: line.id }))
+  ];
+  let result = order;
+  let created = false;
 
   await writeWithOutbox(
     [db.sessions, db.orders, db.lines],
     async () => {
+      // The preflight read handles ordinary retries. This transaction-local read handles
+      // two tabs that both passed preflight before either one committed.
+      const prior = await db.orders.get(orderId);
+      if (prior) {
+        result = existingSubmission(prior, fingerprint);
+        items.length = 0;
+        return;
+      }
       const current = await db.sessions.get(session.id);
       if (!current) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
       if (current.status !== 'open') throw new RecordError('SESSION_CLOSED', '这一场已结账，用补记');
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
+      created = true;
     },
-    [
-      { kind: 'order', recordId: order.id },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id }))
-    ],
+    items,
     generation
   );
-  await refreshClosedSummariesAfterOrderChange(lines, undefined, generation);
-  return order;
+  if (created) await refreshClosedSummariesAfterOrderChange(lines, undefined, generation);
+  return result;
 }
 
 /** 编辑进行中的单（仅本场 open）。明细整组替换。 */
@@ -810,17 +859,35 @@ export async function reopenSession(sessionId: string): Promise<Session> {
 /** 补记到已结账场次：写单 + patchedCount +1 + 重算快照 */
 export async function addPatchedRecord(input: RecordInput & { sessionId: string }): Promise<SalesOrder> {
   const generation = await captureWriteGeneration();
-  const orderId = uuid();
+  const orderId = input.commandId ?? uuid();
   const createdAt = nowIso();
   const lines = buildLines(orderId, input.lines, createdAt);
+  const fingerprint = submissionFingerprint(input, lines);
+  const existing = await db.orders.get(orderId);
+  if (existing) return existingSubmission(existing, fingerprint);
+
   const order = buildOrder({
-    orderId, deviceId: input.deviceId, operator: input.operator, createdAt,
+    orderId, submissionFingerprint: fingerprint,
+    deviceId: input.deviceId, operator: input.operator, createdAt,
     payMethod: input.payMethod, sessionId: input.sessionId, note: input.note, lines
   });
+  const items: OutboxItem[] = [
+    { kind: 'order', recordId: order.id },
+    ...lines.map((line) => ({ kind: 'line' as const, recordId: line.id })),
+    { kind: 'session', recordId: input.sessionId }
+  ];
+  let result = order;
+  let created = false;
 
   await writeWithOutbox(
     [db.sessions, db.orders, db.lines, db.batches],
     async () => {
+      const prior = await db.orders.get(orderId);
+      if (prior) {
+        result = existingSubmission(prior, fingerprint);
+        items.length = 0;
+        return;
+      }
       const session = await db.sessions.get(input.sessionId);
       if (!session) throw new RecordError('SESSION_NOT_FOUND', SESSION_GONE_MSG);
       if (session.status !== 'closed') throw new RecordError('NOT_CLOSED', '这一场还在进行中，直接记一笔就行');
@@ -832,16 +899,13 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
       await db.orders.put(order);
       await db.lines.bulkPut(lines);
       await db.sessions.put(nextSession);
+      created = true;
     },
-    [
-      { kind: 'order', recordId: order.id },
-      ...lines.map((l) => ({ kind: 'line' as const, recordId: l.id })),
-      { kind: 'session', recordId: input.sessionId }
-    ],
+    items,
     generation
   );
-  await refreshClosedSummariesAfterOrderChange(lines, input.sessionId, generation);
-  return order;
+  if (created) await refreshClosedSummariesAfterOrderChange(lines, input.sessionId, generation);
+  return result;
 }
 
 /**

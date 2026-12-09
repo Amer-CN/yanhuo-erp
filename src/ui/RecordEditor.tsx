@@ -14,7 +14,7 @@ import { fenToStr } from '../db/util';
 import { Btn, ConfirmSheet, Empty, Field, type Done } from './kit';
 import ProductPicker from './ProductPicker';
 import RecordLineCard from './RecordLineCard';
-import { writeLastPay, type RecordDraft } from './recordDraft';
+import { newCommandId, writeLastPay, type RecordDraft } from './recordDraft';
 import { useRecordDraft } from './useRecordDraft';
 
 const PAY_ICON: Record<PayMethod, typeof Banknote> = {
@@ -256,6 +256,7 @@ export default function RecordEditor({
     submittingRef.current = true;
     setBusy(true);
     try {
+      if (mode !== 'edit') persistDraftNow();
       writeLastPay(draft.payMethod);
       let order: SalesOrder;
       if (mode === 'edit' && orderId) order = await updateRecord(orderId, buildInput());
@@ -281,7 +282,7 @@ export default function RecordEditor({
         // 用 discardDraft（含 debounce 队列）：只清 storage 会在卸载 flush 时把
         // 刚保存的这一单又写回草稿箱，下次开单冒出「继续上次没记完的单？」（L-11）
         discardDraft();
-        setDraft((d) => ({ ...d, note: '', lines: [] }));
+        setDraft((d) => ({ ...d, commandId: newCommandId(), note: '', lines: [] }));
         setErrorIndex(null);
         window.setTimeout(() => addBtnRef.current?.focus(), 30);
         /*

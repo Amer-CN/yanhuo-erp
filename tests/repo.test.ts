@@ -80,6 +80,60 @@ describe('saveRecord', () => {
     ).rejects.toMatchObject({ code: 'SESSION_CLOSED' });
   });
 
+  it('同一 commandId 并发提交只落一单与一组 outbox 记录', async () => {
+    const command = { ...input([line(1800)]), commandId: 'sale-command-concurrent' };
+
+    const [first, retry] = await Promise.all([saveRecord(command), saveRecord(command)]);
+    const queueAfterConcurrentSubmit = await db.outbox.toArray();
+    const stableRetry = await saveRecord(command);
+
+    expect(stableRetry.id).toBe(first.id);
+    expect(await db.outbox.toArray()).toEqual(queueAfterConcurrentSubmit);
+    expect(first.id).toBe('sale-command-concurrent');
+    expect(retry.id).toBe(first.id);
+    expect(await db.orders.count()).toBe(1);
+    const persistedLines = await db.lines.where('orderId').equals(first.id).toArray();
+    expect(persistedLines).toHaveLength(1);
+    const orderAndLineIds = new Set([first.id, ...persistedLines.map((line) => line.id)]);
+    expect((await db.outbox.toArray()).filter((row) => orderAndLineIds.has(row.recordId))).toHaveLength(2);
+  });
+
+  it('相同 commandId 的不同销售内容被拒绝且账本与发件箱保持原样', async () => {
+    const original = { ...input([line(1800)]), commandId: 'sale-command-changed' };
+    const saved = await saveRecord(original);
+    const before = {
+      orders: await db.orders.toArray(),
+      lines: await db.lines.toArray(),
+      sessions: await db.sessions.toArray(),
+      outbox: await db.outbox.toArray()
+    };
+
+    await expect(saveRecord({ ...original, lines: [line(2400)] })).rejects.toThrow(/command|提交|内容/);
+
+    expect(await db.orders.toArray()).toEqual(before.orders);
+    expect(await db.lines.toArray()).toEqual(before.lines);
+    expect(await db.sessions.toArray()).toEqual(before.sessions);
+    expect(await db.outbox.toArray()).toEqual(before.outbox);
+    expect((await db.orders.get(saved.id))?.totalFen).toBe(1800);
+  });
+
+  it('补记用同一 commandId 重试不重复订单或 patchedCount', async () => {
+    const firstOrder = await saveRecord(input([line(500)]));
+    const sessionId = firstOrder.sessionId as string;
+    await closeSession(sessionId, '我');
+    const command: RecordInput & { sessionId: string; commandId: string } = {
+      ...input([line(700)]), sessionId, commandId: 'patch-command-retry'
+    };
+
+    const first = await addPatchedRecord(command);
+    const retry = await addPatchedRecord(command);
+
+    expect(retry.id).toBe(first.id);
+    expect(await db.orders.where('id').equals(first.id).count()).toBe(1);
+    expect(await db.lines.where('orderId').equals(first.id).count()).toBe(1);
+    expect((await db.sessions.get(sessionId))?.patchedCount).toBe(1);
+  });
+
   it('空明细 / 数量 / 金额 / 0 元非赠品各有明确错误码', async () => {
     await expect(saveRecord(input([]))).rejects.toMatchObject({ code: 'EMPTY_LINES' });
     await expect(saveRecord(input([line(100, { qtyBase: 0 })]))).rejects.toMatchObject({

@@ -4,7 +4,7 @@
 // 金额一律整数分；输入框保留文本，避免受控输入跳光标。
 
 import type { PayMethod, SalesOrder } from '../db/types';
-import { fenToStr, strToFen } from '../db/util';
+import { fenToStr, strToFen, uuid } from '../db/util';
 
 export interface RecordLineDraft {
   /** 稳定行标识：删行后不让后面所有卡片重挂载（输入框失焦） */
@@ -25,6 +25,8 @@ export interface RecordLineDraft {
 }
 
 export interface RecordDraft {
+  /** 新单 / 补记的持久命令 ID；重试必须沿用同一个值。 */
+  commandId?: string;
   /** 补记时固定；新建/编辑为空 */
   sessionId?: string;
   /** 编辑时记录目标单据，恢复草稿前用于校验，避免串单 */
@@ -39,6 +41,16 @@ export const DRAFT_KEY = 'yh-record-draft';
 export const LAST_PAY_KEY = 'yh-last-pay';
 
 export type DraftMode = 'new' | 'edit' | 'patch';
+
+export function newCommandId(): string {
+  return uuid();
+}
+
+export function ensureCommandId(draft: RecordDraft): RecordDraft {
+  return typeof draft.commandId === 'string' && draft.commandId
+    ? draft
+    : { ...draft, commandId: newCommandId() };
+}
 
 /** 仅目标核验失败时写入；与普通空草稿的自动恢复语义隔离。 */
 export interface RecoveryDraft {
@@ -159,7 +171,8 @@ export function loadDraft(key: string = DRAFT_KEY): RecordDraft | null {
     const hasLines = d.lines.length > 0;
     const hasNote = typeof d.note === 'string' && d.note.trim().length > 0;
     if (!hasLines && !hasNote) return null;
-    return {
+    const normalized: RecordDraft = {
+      commandId: typeof d.commandId === 'string' && d.commandId ? d.commandId : newCommandId(),
       sessionId: typeof d.sessionId === 'string' ? d.sessionId : undefined,
       orderId: typeof d.orderId === 'string' ? d.orderId : undefined,
       payMethod: d.payMethod === 'wechat' || d.payMethod === 'alipay' ? d.payMethod : 'cash',
@@ -179,6 +192,14 @@ export function loadDraft(key: string = DRAFT_KEY): RecordDraft | null {
         gift: Boolean(l.gift)
       }))
     };
+    if (typeof d.commandId !== 'string' || !d.commandId) {
+      try {
+        localStorage.setItem(key, JSON.stringify(normalized));
+      } catch {
+        /* The submit path also flushes the current command id before writing. */
+      }
+    }
+    return normalized;
   } catch {
     return null;
   }

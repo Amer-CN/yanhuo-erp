@@ -820,7 +820,7 @@ interface KindSchema {
 const REMOTE_SCHEMAS: Record<Kind, KindSchema> = {
   order: {
     required: { deviceId: 'str', operator: 'str', createdAt: 'str', payMethod: 'str', totalFen: 'num' },
-    optional: { sessionId: 'str', note: 'str', updatedAt: 'str', voided: 'bool', lineIds: 'array' }
+    optional: { sessionId: 'str', note: 'str', updatedAt: 'str', voided: 'bool', lineIds: 'array', submissionFingerprint: 'str' }
   },
   line: {
     required: { orderId: 'str', productId: 'str', qtyBase: 'num', amountFen: 'num' },

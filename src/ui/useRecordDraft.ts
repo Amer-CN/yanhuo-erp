@@ -10,7 +10,9 @@ import {
   releaseDraftOwner,
   draftKey,
   draftLineAmount,
+  ensureCommandId,
   loadDraft,
+  newCommandId,
   newLineKey,
   readLastPay,
   saveDraft,
@@ -80,10 +82,10 @@ export function useRecordDraft({
     // 本次跨页返回优先于长期草稿和 DB 原值，允许空行；不产生「继续上次」提示。
     if (resumeDraft) {
       return {
-        draft: {
+        draft: ensureCommandId({
           ...resumeDraft,
           operator: operators.includes(resumeDraft.operator) ? resumeDraft.operator : operators[0] || '我'
-        },
+        }),
         restored: false
       };
     }
@@ -96,10 +98,10 @@ export function useRecordDraft({
     if (saved && matched) {
       return {
         // 改了本机编号后，旧草稿里的「我/老婆」已不在当前 operators 里，统一回落到本机编号
-        draft: {
+        draft: ensureCommandId({
           ...saved,
           operator: operators.includes(saved.operator) ? saved.operator : operators[0] || '我'
-        },
+        }),
         restored: true
       };
     }
@@ -110,20 +112,21 @@ export function useRecordDraft({
        * 按人统计直接失效。统一走与新建草稿同一个口径（不在当前 operators 里就回落本机编号）。
        */
       return {
-        draft: {
+        draft: ensureCommandId({
           ...initial,
           operator: operators.includes(initial.operator) ? initial.operator : operators[0] || '我'
-        },
+        }),
         restored: false
       };
     }
     return {
-      draft: {
+      draft: ensureCommandId({
+        commandId: newCommandId(),
         payMethod: readLastPay(),
         operator: operators[0] || '我',
         note: '',
         lines: []
-      },
+      }),
       restored: false
     };
   });
@@ -449,6 +452,7 @@ export function useRecordDraft({
 
   const buildInputFrom = (d: RecordDraft): RecordInput => ({
     deviceId,
+    commandId: mode === 'edit' ? undefined : d.commandId,
     operator: d.operator || operators[0] || '我',
     payMethod: d.payMethod,
     sessionId: mode === 'patch' ? sessionId : undefined,
@@ -484,12 +488,13 @@ export function useRecordDraft({
 
   /** 「丢弃草稿」：恢复到 initial / 上次支付方式，并把挂载基线一起更新 */
   const resetDraft = () => {
-    const reset = initial ?? {
+    const base = initial ?? {
       payMethod: readLastPay(),
       operator: operators[0] || '我',
       note: '',
       lines: []
     };
+    const reset = mode === 'edit' ? base : { ...base, commandId: newCommandId() };
     // 用 discardDraft 而不是 clearDraft：要把 debounce 队列一起清掉，否则 200ms 内
     // 切页 / 卸载会触发一次 flush，把刚被「丢弃」的草稿又写回去
     discardDraft();

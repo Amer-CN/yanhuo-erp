@@ -33,6 +33,30 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('record draft persistence identity', () => {
+  it('upgrades a legacy persisted draft with a stable command id', () => {
+    const key = draftKey('new');
+    localStorage.setItem(key, JSON.stringify(draft({ note: 'unfinished sale' })));
+
+    const upgraded = loadDraft(key);
+    expect(upgraded?.commandId).toEqual(expect.any(String));
+
+    saveDraft(upgraded!, key);
+    expect(loadDraft(key)?.commandId).toBe(upgraded?.commandId);
+  });
+
+  it('assigns distinct command ids to independent legacy drafts and preserves an existing id', () => {
+    const patchA = draftKey('patch', undefined, 'session-a');
+    const patchB = draftKey('patch', undefined, 'session-b');
+    localStorage.setItem(patchA, JSON.stringify(draft({ sessionId: 'session-a', note: 'A' })));
+    localStorage.setItem(patchB, JSON.stringify(draft({ sessionId: 'session-b', note: 'B' })));
+
+    const a = loadDraft(patchA)!;
+    const b = loadDraft(patchB)!;
+    expect(a.commandId).toEqual(expect.any(String));
+    expect(b.commandId).toEqual(expect.any(String));
+    expect(a.commandId).not.toBe(b.commandId);
+    expect(loadDraft(patchA)?.commandId).toBe(a.commandId);
+  });
   it('saving new, edit and two patch targets never overwrites another mode or target', () => {
     saveDraft(draft({ note: 'new' }), draftKey('new'));
     saveDraft(draft({ orderId: 'a', note: 'edit' }), draftKey('edit', 'a'));
