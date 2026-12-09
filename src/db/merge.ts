@@ -42,23 +42,29 @@ export interface BackupFile {
 }
 
 export async function exportBackup(deviceId: string): Promise<BackupFile> {
-  const [products, batches, orders, lines, adjustments, sessions, settings] = await Promise.all([
-    db.products.toArray(),
-    db.batches.toArray(),
-    db.orders.toArray(),
-    db.lines.toArray(),
-    db.adjustments.toArray(),
-    db.sessions.toArray(),
-    db.settings.toArray()
-  ]);
-  return {
-    app: 'yanhuo-erp',
-    version: 2,
-    exportedAt: nowIso(),
-    deviceId,
-    capabilities: { completeOrderManifest: true },
-    data: { products, batches, orders, lines, adjustments, sessions, settings }
-  };
+  // One read transaction prevents a concurrent edit from mixing an old header with new children.
+  return db.transaction('r', [db.products, db.batches, db.orders, db.lines, db.adjustments, db.sessions, db.settings], async () => {
+    const [products, batches, orders, lines, adjustments, sessions, settings] = await Promise.all([
+      db.products.toArray(),
+      db.batches.toArray(),
+      db.orders.toArray(),
+      db.lines.toArray(),
+      db.adjustments.toArray(),
+      db.sessions.toArray(),
+      db.settings.toArray()
+    ]);
+    const file: BackupFile = {
+      app: 'yanhuo-erp',
+      version: 2,
+      exportedAt: nowIso(),
+      deviceId,
+      // Legacy orders are preserved without inventing a manifest or promising completeness.
+      ...(orders.every((order) => order.lineIds !== undefined) ? { capabilities: { completeOrderManifest: true } } : {}),
+      data: { products, batches, orders, lines, adjustments, sessions, settings }
+    };
+    validateBackup(file);
+    return file;
+  });
 }
 
 export interface MergeResult {

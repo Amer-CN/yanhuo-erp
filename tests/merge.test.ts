@@ -222,7 +222,7 @@ describe('importMerge', () => {
       if (shape === 'missing-parent') incoming.data.lines = [makeLine('orphan', 'absent', 'p1', 1, 500)];
       if (shape === 'duplicate-manifest') incoming.data = { ...incoming.data, orders: [makeOrder('new-order', 500, 's1', { lineIds: ['new', 'new'] })], lines: [makeLine('new', 'new-order', 'p1', 1, 500)] };
       const before = await mergeState();
-      await expect(importMerge(parseBackup(JSON.stringify(incoming)))).rejects.toThrow(/订单|父单/);
+      await expect((async () => importMerge(parseBackup(JSON.stringify(incoming))))()).rejects.toThrow(/订单|父单/);
       expect(await mergeState()).toEqual(before);
     }
   );

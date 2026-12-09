@@ -106,7 +106,7 @@ function validateRows(data: Row, table: TableName): void {
         }
         break;
       case 'orders':
-        str('deviceId'); str('operator'); str('sessionId', true); str('note', true); str('payMethod');
+        str('deviceId'); str('operator'); str('sessionId', true); str('note', true); str('payMethod'); str('submissionFingerprint', true);
         bool('voided', true); ints(['totalFen']);
         date('createdAt'); date('updatedAt', true);
         if (row.lineIds !== undefined && (!Array.isArray(row.lineIds) || row.lineIds.some((x) => typeof x !== 'string'))) {
@@ -151,6 +151,61 @@ function validateRows(data: Row, table: TableName): void {
   });
 }
 
+/** Row checks above establish the field types; this gate checks relationships without rewriting legacy rows. */
+function validateOrderGroups(data: Row, requireManifest: boolean): void {
+  const orders = data.orders as Row[];
+  const lines = (data.lines ?? []) as Row[];
+  // Old files can contain partial/add-only material. A declared manifest is a promise
+  // of a complete group even when its surrounding envelope predates capabilities.
+  if (!requireManifest && !orders.some((order) => order.lineIds !== undefined)) return;
+
+  const byId = new Map<string, Row>();
+  for (const order of orders) {
+    const id = order.id as string;
+    if (byId.has(id)) fail('orders', id, 'id', '包含重复订单');
+    byId.set(id, order);
+  }
+  const lineIds = new Set<string>();
+  const byOrder = new Map<string, Row[]>();
+  for (const line of lines) {
+    const id = line.id as string;
+    if (lineIds.has(id)) fail('lines', id, 'id', '包含重复明细');
+    lineIds.add(id);
+    const parent = line.orderId as string;
+    if (requireManifest && !byId.has(parent)) fail('lines', id, 'orderId', '明细找不到父单订单');
+    const group = byOrder.get(parent) ?? [];
+    group.push(line);
+    byOrder.set(parent, group);
+  }
+  for (const order of orders) {
+    const manifest = order.lineIds as string[] | undefined;
+    const id = order.id as string;
+    const children = byOrder.get(id) ?? [];
+    if (manifest === undefined && !requireManifest) continue;
+    if ((order.totalFen as number) < 0) fail('orders', id, 'totalFen', '订单金额不能为负数');
+    if (!manifest || manifest.length === 0 || manifest.some((lineId) => !lineId) ||
+      new Set(manifest).size !== manifest.length) {
+      fail('orders', id, 'lineIds', '订单的完整明细清单不能为空或包含重复编号');
+    }
+    const expected = new Set(manifest);
+    if (children.length !== expected.size || children.some((line) => !expected.has(line.id as string))) {
+      fail('orders', id, 'lineIds', '订单的明细清单与备份明细不一致');
+    }
+    let total = 0;
+    for (const line of children) {
+      const lineId = line.id as string;
+      const displayQty = line.qty as number | undefined;
+      if ((line.qtyBase as number) <= 0 || (displayQty !== undefined && displayQty <= 0)) {
+        fail('lines', lineId, 'qtyBase/qty', '订单明细数量必须为正数');
+      }
+      if ((line.amountFen as number) < 0) fail('lines', lineId, 'amountFen', '订单明细金额不能为负数');
+      total += line.amountFen as number;
+      if (!Number.isSafeInteger(total)) fail('orders', id, 'totalFen', '订单的明细合计超出安全整数范围');
+    }
+    if (total !== order.totalFen) fail('orders', id, 'totalFen', '订单的金额与明细合计不一致');
+  }
+}
+
 /** Pure whole-file gate: validate every included collection, preserving the original rows and extra fields. */
 export function validateBackup(input: unknown): void {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('backup', '', 'root', '必须是对象');
@@ -162,4 +217,8 @@ export function validateBackup(input: unknown): void {
     fail('backup', '', 'products/orders', '备份文件结构不完整');
   }
   for (const table of TABLES) validateRows(data as Row, table);
+  const capabilities = backup.capabilities;
+  const requireManifest = !!capabilities && typeof capabilities === 'object' &&
+    (capabilities as Row).completeOrderManifest === true;
+  validateOrderGroups(data as Row, requireManifest);
 }

@@ -83,7 +83,7 @@
   - Run: `pnpm exec vitest run tests/recordDraft.test.ts tests/repo.test.ts`
   - Expected: both files pass; all existing save/edit/patch behavior remains intact.
 
-- [ ] **Step 7: Commit Task 1**
+- [x] **Step 7: Commit Task 1**
   - Commit the passing draft identity, repository idempotency, and focused tests as `fix: make sale draft submissions idempotent`.
 
 ## Task 2: Enforce complete modern order groups at backup boundaries
@@ -99,26 +99,26 @@
 - Any included line must reference an included parent order; duplicate line IDs and cross-parent membership are rejected.
 - Legacy files without the capability may omit manifests; their existing import policy is preserved.
 
-- [ ] **Step 1: Add failing whole-file gate tests**
+- [x] **Step 1: Add failing whole-file gate tests**
   - Modern missing-child, extra-child, duplicate-ID, wrong-parent, and wrong-total fixtures are refused by `parseBackup` and direct `restoreLocalBackup`.
   - Assert restore refusal leaves every current Dexie table/control row byte-for-byte equivalent.
   - Exporting an incomplete local modern order refuses instead of returning `completeOrderManifest: true`.
-  - A valid modern group and an existing legacy file without the capability remain accepted.
+  - A valid modern group and an existing legacy file without the capability remain accepted; a malformed submission fingerprint is refused.
 
-- [ ] **Step 2: Run backup validation tests to verify RED**
+- [x] **Step 2: Run backup validation tests to verify RED**
   - Run: `pnpm exec vitest run tests/backup-validation.test.ts`
   - Expected: incomplete modern groups are currently accepted by parse/restore/export.
 
-- [ ] **Step 3: Implement the shared group validator and export gate**
+- [x] **Step 3: Implement the shared group validator and export gate**
   - Build order/line ID maps once and validate parent presence, unique IDs, exact manifest membership, and safe-integer totals.
   - Route every rejection through the current backup error wrapper so users are told no import/replacement occurred and local data remains.
   - Validate the assembled `exportBackup` result before returning it; do not change recovery snapshots or legacy capability semantics.
 
-- [ ] **Step 4: Run focused backup/merge/recovery tests**
+- [x] **Step 4: Run focused backup/merge/recovery tests**
   - Run: `pnpm exec vitest run tests/backup-validation.test.ts tests/data-recovery.test.ts tests/merge.test.ts`
   - Expected: valid and legacy backup behavior remains; malformed modern order groups are rejected before mutation.
 
-- [ ] **Step 5: Commit Task 2**
+- [x] **Step 5: Commit Task 2**
   - Commit the passing whole-order gate and tests as `fix: reject incomplete modern order backups`.
 
 ## Final Verification

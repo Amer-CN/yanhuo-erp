@@ -5,11 +5,95 @@ import { restoreLocalBackup } from '../src/db/dataRecovery';
 import { EMPTY_DATA } from '../src/db/types';
 import { DEVICE, T0, makeAdjustment, makeBatch, makeLine, makeOrder, makeProduct, makeSession, resetDb } from './helpers';
 
+function envelope(data: Record<string, unknown>, capabilities?: { completeOrderManifest: boolean }) {
+  return { app: 'yanhuo-erp', version: 2, exportedAt: T0, deviceId: DEVICE,
+    ...(capabilities ? { capabilities } : {}), data: { ...structuredClone(EMPTY_DATA), ...data } };
+}
 function raw(data: Record<string, unknown>) {
-  return JSON.stringify({ app: 'yanhuo-erp', version: 2, exportedAt: T0, deviceId: DEVICE,
-    data: { ...structuredClone(EMPTY_DATA), ...data } });
+  return JSON.stringify(envelope(data));
+}
+function modern(data: Record<string, unknown>) {
+  return envelope(data, { completeOrderManifest: true });
 }
 beforeEach(resetDb);
+
+const completeOrder = () => makeOrder('o', 500, 's', { lineIds: ['l'] });
+const completeLine = () => makeLine('l', 'o', 'p', 1, 500);
+const malformedGroups: [string, Record<string, unknown>][] = [
+  ['missing child', { orders: [completeOrder()], lines: [] }],
+  ['extra child', { orders: [completeOrder()], lines: [completeLine(), makeLine('extra', 'o', 'p', 1, 1)] }],
+  ['duplicate line', { orders: [completeOrder()], lines: [completeLine(), completeLine()] }],
+  ['wrong parent', { orders: [completeOrder()], lines: [{ ...completeLine(), orderId: 'other' }] }],
+  ['wrong total', { orders: [{ ...completeOrder(), totalFen: 501 }], lines: [completeLine()] }],
+  ['missing manifest', { orders: [makeOrder('o', 500)], lines: [completeLine()] }],
+  ['duplicate order', { orders: [completeOrder(), completeOrder()], lines: [completeLine()] }],
+  ['nonpositive quantity', { orders: [completeOrder()], lines: [{ ...completeLine(), qtyBase: 0 }] }],
+  ['negative line amount', { orders: [makeOrder('o', -1, 's', { lineIds: ['l'] })], lines: [{ ...completeLine(), amountFen: -1 }] }]
+];
+
+it.each(malformedGroups)('modern parse rejects an order group with %s', (_name, data) => {
+  expect(() => parseBackup(JSON.stringify(modern(data)))).toThrow(/明细|订单/);
+});
+
+it.each(malformedGroups)('modern restore rejects %s before changing any local table or control row', async (_name, data) => {
+  await db.products.put(makeProduct('original'));
+  await db.outbox.put({ id: 'product:original', recordId: 'original', kind: 'product', op: 'upsert', queuedAt: 1 });
+  const before = await Promise.all(db.tables.map((table) => table.toArray()));
+  const invalid = modern(data) as unknown as BackupFile;
+
+  await expect(restoreLocalBackup(invalid)).rejects.toThrow(/明细|订单/);
+
+  expect(await Promise.all(db.tables.map((table) => table.toArray()))).toEqual(before);
+});
+
+it('export refuses incomplete order manifests and succeeds once the missing child arrives', async () => {
+  await db.orders.put(completeOrder());
+
+  await expect(exportBackup(DEVICE)).rejects.toThrow(/明细|订单/);
+
+  await db.lines.put(completeLine());
+  const file = await exportBackup(DEVICE);
+  expect(file.data.orders).toHaveLength(1);
+  expect(file.data.lines).toHaveLength(1);
+  expect(parseBackup(JSON.stringify(file)).data.orders[0].lineIds).toEqual(['l']);
+});
+
+it('a complete modern order survives parse and restore with its exact children', async () => {
+  const file = parseBackup(JSON.stringify(modern({ orders: [completeOrder()], lines: [completeLine()] })));
+
+  await restoreLocalBackup(file);
+
+  expect(await db.orders.get('o')).toEqual(completeOrder());
+  expect(await db.lines.get('l')).toEqual(completeLine());
+});
+
+it('a declared manifest is validated even when an old envelope has no capability', () => {
+  expect(() => parseBackup(raw({ orders: [completeOrder()], lines: [] }))).toThrow(/明细|订单/);
+});
+
+it('modern importMerge rejects a direct typed incomplete backup before changing local data', async () => {
+  await db.products.put(makeProduct('original'));
+  const before = await Promise.all(db.tables.map((table) => table.toArray()));
+
+  await expect(importMerge(modern({ orders: [completeOrder()], lines: [] }) as unknown as BackupFile))
+    .rejects.toThrow(/明细|订单/);
+
+  expect(await Promise.all(db.tables.map((table) => table.toArray()))).toEqual(before);
+});
+
+it('rejects a malformed submission fingerprint instead of preserving unusable retry metadata', () => {
+  expect(() => parseBackup(raw({ orders: [makeOrder('fingerprint', 500, 's', { submissionFingerprint: [] as unknown as string })] })))
+    .toThrow(/submissionFingerprint/);
+});
+
+it('a legacy order without a manifest retains the existing parse and restore compatibility', async () => {
+  const legacy = parseBackup(raw({ orders: [makeOrder('legacy', 500)], lines: [makeLine('legacy-line', 'legacy', 'p', 1, 500)] }));
+
+  await restoreLocalBackup(legacy);
+
+  expect(await db.orders.get('legacy')).toEqual(makeOrder('legacy', 500));
+  expect(await db.lines.count()).toBe(1);
+});
 
 // Removing any whole-row gate must make at least the corresponding malformed fixture fail.
 it.each([
