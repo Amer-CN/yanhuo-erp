@@ -152,13 +152,13 @@ function validateRows(data: Row, table: TableName): void {
 }
 
 /** Row checks above establish the field types; this gate checks relationships without rewriting legacy rows. */
-function validateOrderGroups(data: Row, requireManifest: boolean): void {
+function validateOrderGroups(data: Row, requireManifest: boolean, requireKnownParents: boolean): void {
   const orders = data.orders as Row[];
   const lines = (data.lines ?? []) as Row[];
-  // Old files can contain partial/add-only material. A declared manifest is a promise
-  // of a complete group even when its surrounding envelope predates capabilities.
-  if (!requireManifest && !orders.some((order) => order.lineIds !== undefined)) return;
-
+  // Old add-only import files can contain lines whose parents are already local.
+  // A declared manifest or full replacement operation makes parent references checkable.
+  const hasManifest = orders.some((order) => order.lineIds !== undefined);
+  const checkParents = requireKnownParents || requireManifest || hasManifest;
   const byId = new Map<string, Row>();
   for (const order of orders) {
     const id = order.id as string;
@@ -172,7 +172,7 @@ function validateOrderGroups(data: Row, requireManifest: boolean): void {
     if (lineIds.has(id)) fail('lines', id, 'id', '包含重复明细');
     lineIds.add(id);
     const parent = line.orderId as string;
-    if (requireManifest && !byId.has(parent)) fail('lines', id, 'orderId', '明细找不到父单订单');
+    if (checkParents && !byId.has(parent)) fail('lines', id, 'orderId', '明细找不到父单订单');
     const group = byOrder.get(parent) ?? [];
     group.push(line);
     byOrder.set(parent, group);
@@ -181,8 +181,27 @@ function validateOrderGroups(data: Row, requireManifest: boolean): void {
     const manifest = order.lineIds as string[] | undefined;
     const id = order.id as string;
     const children = byOrder.get(id) ?? [];
-    if (manifest === undefined && !requireManifest) continue;
     if ((order.totalFen as number) < 0) fail('orders', id, 'totalFen', '订单金额不能为负数');
+    if (manifest === undefined) {
+      if (!requireManifest) continue;
+      // Old exports set the capability before every historical order had a manifest.
+      // Reconcile the visible group by parent + total; identity completeness cannot be
+      // proven for this legacy shape, but a missing nonempty group or mismatched total is rejected.
+      if (children.length === 0) fail('orders', id, 'lineIds', '旧订单缺少可核对的明细');
+      let legacyTotal = 0;
+      for (const line of children) {
+        const lineId = line.id as string;
+        const displayQty = line.qty as number | undefined;
+        if ((line.qtyBase as number) <= 0 || (displayQty !== undefined && displayQty <= 0)) {
+          fail('lines', lineId, 'qtyBase/qty', '订单明细数量必须为正数');
+        }
+        if ((line.amountFen as number) < 0) fail('lines', lineId, 'amountFen', '订单明细金额不能为负数');
+        legacyTotal += line.amountFen as number;
+        if (!Number.isSafeInteger(legacyTotal)) fail('orders', id, 'totalFen', '订单的明细合计超出安全整数范围');
+      }
+      if (legacyTotal !== order.totalFen) fail('orders', id, 'totalFen', '旧订单的金额与现有明细合计不一致');
+      continue;
+    }
     if (!manifest || manifest.length === 0 || manifest.some((lineId) => !lineId) ||
       new Set(manifest).size !== manifest.length) {
       fail('orders', id, 'lineIds', '订单的完整明细清单不能为空或包含重复编号');
@@ -207,7 +226,7 @@ function validateOrderGroups(data: Row, requireManifest: boolean): void {
 }
 
 /** Pure whole-file gate: validate every included collection, preserving the original rows and extra fields. */
-export function validateBackup(input: unknown): void {
+export function validateBackup(input: unknown, requireKnownParents = false): void {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('backup', '', 'root', '必须是对象');
   const backup = input as Row;
   if (backup.app !== 'yanhuo-erp') fail('backup', '', 'app', '不受支持');
@@ -220,5 +239,5 @@ export function validateBackup(input: unknown): void {
   const capabilities = backup.capabilities;
   const requireManifest = !!capabilities && typeof capabilities === 'object' &&
     (capabilities as Row).completeOrderManifest === true;
-  validateOrderGroups(data as Row, requireManifest);
+  validateOrderGroups(data as Row, requireManifest, requireKnownParents);
 }

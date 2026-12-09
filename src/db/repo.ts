@@ -654,7 +654,10 @@ export async function saveRecord(input: RecordInput): Promise<SalesOrder> {
   orderTotal(lines); // Pure validation must precede ensureOpenSession's independent write.
   const fingerprint = submissionFingerprint(input, lines);
   const existing = await db.orders.get(orderId);
-  if (existing) return existingSubmission(existing, fingerprint);
+  if (existing) {
+    await assertWriteGeneration(generation);
+    return existingSubmission(existing, fingerprint);
+  }
 
   const session = input.sessionId
     ? await getSession(input.sessionId)
@@ -864,7 +867,10 @@ export async function addPatchedRecord(input: RecordInput & { sessionId: string 
   const lines = buildLines(orderId, input.lines, createdAt);
   const fingerprint = submissionFingerprint(input, lines);
   const existing = await db.orders.get(orderId);
-  if (existing) return existingSubmission(existing, fingerprint);
+  if (existing) {
+    await assertWriteGeneration(generation);
+    return existingSubmission(existing, fingerprint);
+  }
 
   const order = buildOrder({
     orderId, submissionFingerprint: fingerprint,

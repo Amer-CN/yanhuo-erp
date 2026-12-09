@@ -15,7 +15,8 @@
 - Sale write and outbox enqueue stay in the same IndexedDB transaction.
 - A retry with an unchanged `commandId` and payload never creates a second order or line set.
 - Reusing a `commandId` with changed payload fails visibly and leaves order, lines, session summary, and outbox unchanged.
-- Current backup files that declare `completeOrderManifest: true` contain every declared child exactly once, with the matching total.
+- If the command ID cannot be confirmed in durable browser storage, the UI refuses to commit that new/patch sale and never claims it was recorded.
+- Current backups freshly exported with `completeOrderManifest: true` contain every declared child exactly once with matching totals. Historical capability-marked backups whose individual old orders lack `lineIds` remain importable only when their visible child group is nonempty, valid, parent-linked, and total-matching; because an old header has no child IDs, an omitted zero-amount gift line cannot be independently detected.
 - Backup validation happens before recovery snapshot/mutation; refusal preserves all local tables and sync control.
 - Legacy backups without the modern capability remain importable under their existing no-manifest policy.
 - No production SQL, remote sync, real ledger, push, or deployment.
@@ -25,8 +26,12 @@
 - Two retries overlap before the first transaction commits: the second writer must read the first committed order inside its own transaction and enqueue nothing new. Test in `repo.test.ts` with real fake-indexeddb transactions.
 - The same command ID is reused with a changed amount or payment method: reject and preserve exact local state. Test in `repo.test.ts`.
 - An old persisted draft has no command ID: loading upgrades it once, and subsequent reloads preserve the generated ID. Test in `recordDraft.test.ts`.
-- A modern manifest is missing a child, has an extra child, duplicate child ID, wrong parent, or wrong total: reject before export/import/recovery mutation. Cover representative missing child and wrong total cases in `backup-validation.test.ts`; the shared validator handles the other malformed forms.
-- A legacy backup without the capability/manifest remains accepted. Test in `backup-validation.test.ts`.
+- Browser storage rejects the command-ID write: refuse the sale before the business/outbox transaction and show an actionable error. Test in `scripts/e2e-stability.py` against real UI and IndexedDB.
+- A modern manifest is missing a child, has an extra child, duplicate child ID, wrong parent, or wrong total: reject before export/import/recovery mutation. Cover representative cases in `backup-validation.test.ts`; the shared validator handles the other malformed forms.
+- A mixed legacy/modern backup contains an orphan line: reject before restore mutation. Test in `backup-validation.test.ts`.
+- A legacy backup without the capability/manifest remains accepted, and a historical file with the capability accidentally set but a no-manifest header plus matching children remains restorable. Test both in `backup-validation.test.ts`.
+- Storage rejects a command-ID write: the UI must not persist a sale or announce success. Test in `scripts/e2e-stability.py` and `recordDraft.test.ts`.
+- Recovery interposes after a prior command-order read: the retry must not report the now-restored-away order as saved. Test with native fake-indexeddb transactions in `repo-concurrency.test.ts`.
 
 ---
 
@@ -36,7 +41,7 @@
 - Modify `src/ui/useRecordDraft.ts` and `src/ui/RecordEditor.tsx`: guarantee a new/patch draft has an ID before save, pass it to the repository, and allocate a new ID after “save and next”.
 - Modify `src/db/types.ts`, `src/db/repo.ts`, and `src/db/sync.ts`: store the submission fingerprint on the order, make new and patched sale writes idempotent, and permit the optional fingerprint through validated remote projection.
 - Modify `src/db/backupValidation.ts` and `src/db/merge.ts`: check whole-order parent/manifest/total consistency and validate freshly exported backups before setting the modern capability.
-- Modify `tests/recordDraft.test.ts`, `tests/repo.test.ts`, and `tests/backup-validation.test.ts`: persist the regressions at the behavior boundaries.
+- Modify `tests/recordDraft.test.ts`, `tests/repo.test.ts`, `tests/repo-concurrency.test.ts`, `tests/backup-validation.test.ts`, and `scripts/e2e-stability.py`: persist the storage-failure, command retry, recovery fence, and complete-group regressions at the behavior boundaries.
 
 ## Task 1: Persist and enforce sale command identity
 
@@ -49,6 +54,7 @@
 - Modify `src/db/sync.ts`
 - Test `tests/recordDraft.test.ts`
 - Test `tests/repo.test.ts`
+- Test `scripts/e2e-stability.py`
 
 **Interfaces:**
 - `RecordDraft.commandId?: string` accepts old drafts; normalized new/patch drafts always receive a UUID before persistence/submission.
@@ -73,7 +79,7 @@
   - Expected: duplicate orders/patch counts or missing API behavior before implementation.
 
 - [x] **Step 5: Implement draft identity and repository idempotency**
-  - Generate a UUID for each new/patch draft, persist it through load/save and draft reset, and pass it only to new/patch repository writes.
+  - Generate a UUID for each new/patch draft, persist it through load/save and draft reset, and pass it only to new/patch repository writes. If the storage write cannot be confirmed, refuse to record that sale and show a visible explanation rather than committing an unrecoverable command ID.
   - Compute a canonical fingerprint from normalized operator, payment method, note, explicit target session (if any), and ordered normalized lines.
   - For an existing order at the command ID, return it only when the fingerprint matches; reject mismatches.
   - Recheck inside the transaction before checking session status/writing. On a matching concurrent retry, clear its pending outbox item list and skip all business/session writes and derived-summary refresh.
@@ -103,7 +109,7 @@
   - Modern missing-child, extra-child, duplicate-ID, wrong-parent, and wrong-total fixtures are refused by `parseBackup` and direct `restoreLocalBackup`.
   - Assert restore refusal leaves every current Dexie table/control row byte-for-byte equivalent.
   - Exporting an incomplete local modern order refuses instead of returning `completeOrderManifest: true`.
-  - A valid modern group and an existing legacy file without the capability remain accepted; a malformed submission fingerprint is refused.
+  - A valid modern group, a historical capability-marked file with a legacy header and matching children, and an existing pure-legacy file remain accepted; a malformed fingerprint or mismatched legacy visible total is refused.
 
 - [x] **Step 2: Run backup validation tests to verify RED**
   - Run: `pnpm exec vitest run tests/backup-validation.test.ts`
@@ -121,11 +127,41 @@
 - [x] **Step 5: Commit Task 2**
   - Commit the passing whole-order gate and tests as `fix: reject incomplete modern order backups`.
 
+## Task 3: Close independent review findings
+
+**Files:**
+- Modify `src/ui/recordDraft.ts`, `src/ui/useRecordDraft.ts`, `src/ui/RecordEditor.tsx`
+- Modify `src/db/repo.ts` and `src/db/backupValidation.ts`
+- Test `tests/recordDraft.test.ts`, `tests/repo.test.ts`, `tests/repo-concurrency.test.ts`, `tests/backup-validation.test.ts`
+- Test `scripts/e2e-stability.py`
+
+- [x] **Step 1: Persist the new preflight and browser regressions, verify RED**
+  - Test a retry whose preflight read returns an order but a coordinated restore completes before the reader returns; it must reject stale generation rather than announce a removed order as saved.
+  - Test a mixed manifest/legacy backup containing an orphan child; parse remains add-only compatible, while restore rejects it with zero local or safety-snapshot mutation. Pure legacy add-only merge input may reference a pre-existing local order; historical capability-marked exports with missing per-order manifests but matching children remain restorable.
+  - Payment-method-only command mismatch is covered in `repo.test.ts`; the implementation already included payment method in the fingerprint, so this is a regression lock rather than a newly failing behavior.
+  - Test browser localStorage write failure; the sale must not be persisted and the UI must show “尚未记账”.
+  - Observed RED before the fixes: preflight race resolved an order the recovery had removed; mixed/restore orphan backup was accepted; `saveDraft()` swallowed storage failure; the browser rendered “已记 1 单” and had one persisted order. Fixed `bb5ec1d` also rejected historical capability-marked backups with no per-order manifest; a dedicated compatibility regression failed before the fallback was added.
+
+- [x] **Step 2: Implement the minimum fixes**
+  - Validate every line's parent for modern exports and all restore replacements, including mixed legacy/manifest files; retain add-only parsing for pure legacy backup merges where a line may legitimately reference an existing local order. Pure legacy restores may keep no-manifest orders and only their matching children; historical capability-marked files with no per-order manifests receive parent/quantity/amount-total checks instead of being categorically rejected.
+  - Return a boolean from `saveDraft`, read it back, expose persistence status from `persistDraftNow`, and gate new/patch writes on successful durable draft storage. Build the repository input from that exact persisted draft snapshot.
+  - Recheck the write generation before returning an existing command/order found by the preflight read.
+  - Add a payment-method-only fingerprint mismatch assertion; the existing fingerprint implementation already covers this field.
+
+- [x] **Step 3: Run the review-fix focused suite and browser checks**
+  - Run: `pnpm exec vitest run tests/recordDraft.test.ts tests/repo.test.ts tests/repo-concurrency.test.ts tests/backup-validation.test.ts tests/data-recovery.test.ts tests/merge.test.ts`
+  - Run the storage failure case and then all cases: `python scripts/e2e-stability.py --base http://127.0.0.1:4187/ --case draft-storage-failure` and full `e2e-stability.py`.
+  - Expected: no duplicate/removed sale, no order on storage failure, mixed orphan refusal, 250+ focused tests green, and browser 17/17.
+
+- [x] **Step 4: Commit the review-fix pass**
+  - Commit as `fix: fail closed on sale identity persistence errors`.
+
 ## Final Verification
 
-- [ ] Run the full test suite: `pnpm test` (report any timeout separately; baseline had one `fifo-exhaustive` timeout under concurrent full-suite load, and its isolated rerun passed 4/4).
-- [ ] Run production build: `pnpm build`.
-- [ ] Review `git diff --check`, the complete diff, and `git status`; confirm no production/remote operations occurred and pre-existing root worktree files remain untouched.
+- [x] Run the full test suite: `pnpm test` — 41 files / 780 tests passed.
+- [x] Run production build: `pnpm build` (tsc + Vite + PWA generation passed).
+- [x] Run `pnpm lint` — 0 errors, 32 repository warnings. Run `git diff --check`, review the complete final branch diff, and verify the isolated worktree; no production/remote operations occurred and pre-existing root-worktree files remain untouched.
+- [x] Run final browser stability acceptance on loopback preview with sync disabled: 17/17 passed, including injected localStorage write failure refusal.
 
 ## Self-Review
 
@@ -133,4 +169,4 @@
 - The fingerprint is included in the existing order JSON schema whitelist; no server SQL migration is needed.
 - The order ID remains the idempotency key, so current outbox and sync uniqueness stay aligned.
 - The backup capability gate covers the exact unsafe route: exported modern backup → parser/import/recovery validation.
-- Legacy files lacking manifests retain current compatibility rather than being silently reclassified as malformed modern files.
+- Legacy files lacking manifests retain current import compatibility rather than being silently reclassified as malformed modern files; full restore still requires every child to reference an included parent. Historical capability-marked rows without per-order IDs are only verifiable by visible child group and total (zero-amount omitted children cannot be inferred).

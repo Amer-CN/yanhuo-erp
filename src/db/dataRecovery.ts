@@ -65,7 +65,8 @@ async function captureCurrent(lease: SyncLease): Promise<BackupFile> {
 
 /** 恢复 / 撤销合并只替换本机数据；完成或失败均保持同步暂停。 */
 export async function restoreLocalBackup(file: BackupFile, reason = 'restore'): Promise<RecoveryResult> {
-  validateBackup(file);
+  // Replacement has no local parent rows to satisfy orphan references, but legacy headers may still lack manifests.
+  validateBackup(file, true);
   return recoverLocal(() => file, reason);
 }
 

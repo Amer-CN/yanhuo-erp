@@ -213,12 +213,13 @@ export function useRecordDraft({
       sessionId: mode === 'patch' ? sessionId : current.sessionId,
       orderId: mode === 'edit' ? orderId : undefined
     };
+    let persisted = false;
     if (current.lines.length === 0 && !current.note.trim()) {
-      clearDraftForOwner(draftStorageKey, draftOwner);
+      persisted = clearDraftForOwner(draftStorageKey, draftOwner);
     } else if (ownsDraft()) {
-      saveDraft(snapshot, draftStorageKey);
+      persisted = saveDraft(snapshot, draftStorageKey);
     }
-    return snapshot;
+    return { draft: snapshot, persisted };
   }, [draftStorageKey, draftOwner, ownsDraft, mode, orderId, sessionId]);
 
   /**

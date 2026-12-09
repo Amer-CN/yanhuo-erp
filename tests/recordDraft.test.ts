@@ -19,20 +19,31 @@ const draft = (overrides: Partial<RecordDraft> = {}): RecordDraft => ({
 });
 
 const storage = new Map<string, string>();
+let failSetItem = false;
 const localStore = {
   getItem: (key: string) => storage.get(key) ?? null,
-  setItem: (key: string, value: string) => { storage.set(key, String(value)); },
+  setItem: (key: string, value: string) => {
+    if (failSetItem) throw new Error('storage full');
+    storage.set(key, String(value));
+  },
   removeItem: (key: string) => { storage.delete(key); },
   clear: () => storage.clear()
 };
 
 beforeEach(() => {
   storage.clear();
+  failSetItem = false;
   vi.stubGlobal('localStorage', localStore);
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('record draft persistence identity', () => {
+  it('reports when the durable draft write fails', () => {
+    failSetItem = true;
+
+    expect(saveDraft(draft({ commandId: 'unpersisted-command', note: 'sale' }), draftKey('new'))).toBe(false);
+  });
+
   it('upgrades a legacy persisted draft with a stable command id', () => {
     const key = draftKey('new');
     localStorage.setItem(key, JSON.stringify(draft({ note: 'unfinished sale' })));

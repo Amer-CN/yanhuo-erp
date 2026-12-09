@@ -151,11 +151,13 @@ export function writeLastPay(pay: PayMethod): void {
   }
 }
 
-export function saveDraft(draft: RecordDraft, key: string = DRAFT_KEY): void {
+export function saveDraft(draft: RecordDraft, key: string = DRAFT_KEY): boolean {
   try {
-    localStorage.setItem(key, JSON.stringify(draft));
+    const serialized = JSON.stringify(draft);
+    localStorage.setItem(key, serialized);
+    return localStorage.getItem(key) === serialized;
   } catch {
-    /* 存不下就只留在内存 */
+    return false;
   }
 }
 
@@ -192,13 +194,7 @@ export function loadDraft(key: string = DRAFT_KEY): RecordDraft | null {
         gift: Boolean(l.gift)
       }))
     };
-    if (typeof d.commandId !== 'string' || !d.commandId) {
-      try {
-        localStorage.setItem(key, JSON.stringify(normalized));
-      } catch {
-        /* The submit path also flushes the current command id before writing. */
-      }
-    }
+    if (typeof d.commandId !== 'string' || !d.commandId) saveDraft(normalized, key);
     return normalized;
   } catch {
     return null;

@@ -117,6 +117,24 @@ describe('saveRecord', () => {
     expect((await db.orders.get(saved.id))?.totalFen).toBe(1800);
   });
 
+  it('相同 commandId 的支付方式变更也被拒绝且保留账本状态', async () => {
+    const original = { ...input([line(1800)]), commandId: 'sale-command-payment' };
+    await saveRecord(original);
+    const before = {
+      orders: await db.orders.toArray(),
+      lines: await db.lines.toArray(),
+      sessions: await db.sessions.toArray(),
+      outbox: await db.outbox.toArray()
+    };
+
+    await expect(saveRecord({ ...original, payMethod: 'wechat' })).rejects.toThrow(/command|提交|内容/);
+
+    expect(await db.orders.toArray()).toEqual(before.orders);
+    expect(await db.lines.toArray()).toEqual(before.lines);
+    expect(await db.sessions.toArray()).toEqual(before.sessions);
+    expect(await db.outbox.toArray()).toEqual(before.outbox);
+  });
+
   it('补记用同一 commandId 重试不重复订单或 patchedCount', async () => {
     const firstOrder = await saveRecord(input([line(500)]));
     const sessionId = firstOrder.sessionId as string;

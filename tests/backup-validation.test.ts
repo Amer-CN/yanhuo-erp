@@ -1,5 +1,6 @@
 import { beforeEach, expect, it } from 'vitest';
 import { db } from '../src/db/db';
+import { backupDb } from '../src/db/backup';
 import { exportBackup, importMerge, parseBackup, type BackupFile } from '../src/db/merge';
 import { restoreLocalBackup } from '../src/db/dataRecovery';
 import { EMPTY_DATA } from '../src/db/types';
@@ -15,7 +16,10 @@ function raw(data: Record<string, unknown>) {
 function modern(data: Record<string, unknown>) {
   return envelope(data, { completeOrderManifest: true });
 }
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  await backupDb.snapshots.clear();
+});
 
 const completeOrder = () => makeOrder('o', 500, 's', { lineIds: ['l'] });
 const completeLine = () => makeLine('l', 'o', 'p', 1, 500);
@@ -25,7 +29,7 @@ const malformedGroups: [string, Record<string, unknown>][] = [
   ['duplicate line', { orders: [completeOrder()], lines: [completeLine(), completeLine()] }],
   ['wrong parent', { orders: [completeOrder()], lines: [{ ...completeLine(), orderId: 'other' }] }],
   ['wrong total', { orders: [{ ...completeOrder(), totalFen: 501 }], lines: [completeLine()] }],
-  ['missing manifest', { orders: [makeOrder('o', 500)], lines: [completeLine()] }],
+  ['missing manifest and children', { orders: [makeOrder('o', 500)], lines: [] }],
   ['duplicate order', { orders: [completeOrder(), completeOrder()], lines: [completeLine()] }],
   ['nonpositive quantity', { orders: [completeOrder()], lines: [{ ...completeLine(), qtyBase: 0 }] }],
   ['negative line amount', { orders: [makeOrder('o', -1, 's', { lineIds: ['l'] })], lines: [{ ...completeLine(), amountFen: -1 }] }]
@@ -39,11 +43,13 @@ it.each(malformedGroups)('modern restore rejects %s before changing any local ta
   await db.products.put(makeProduct('original'));
   await db.outbox.put({ id: 'product:original', recordId: 'original', kind: 'product', op: 'upsert', queuedAt: 1 });
   const before = await Promise.all(db.tables.map((table) => table.toArray()));
+  const snapshotsBefore = await backupDb.snapshots.toArray();
   const invalid = modern(data) as unknown as BackupFile;
 
   await expect(restoreLocalBackup(invalid)).rejects.toThrow(/明细|订单/);
 
   expect(await Promise.all(db.tables.map((table) => table.toArray()))).toEqual(before);
+  expect(await backupDb.snapshots.toArray()).toEqual(snapshotsBefore);
 });
 
 it('export refuses incomplete order manifests and succeeds once the missing child arrives', async () => {
@@ -71,6 +77,27 @@ it('a declared manifest is validated even when an old envelope has no capability
   expect(() => parseBackup(raw({ orders: [completeOrder()], lines: [] }))).toThrow(/明细|订单/);
 });
 
+it('legacy add-only imports may reference a local order, but replacement restore rejects an orphan', async () => {
+  const legacy = parseBackup(raw({ orders: [], lines: [makeLine('orphan', 'existing-order', 'p', 1, 500)] }));
+  expect(legacy.data.lines).toHaveLength(1);
+  await expect(restoreLocalBackup(legacy)).rejects.toThrow(/父单/);
+  expect(await backupDb.snapshots.count()).toBe(0);
+});
+
+it('mixed legacy and manifested backups reject orphan lines before restore mutation', async () => {
+  await db.products.put(makeProduct('original'));
+  const before = await Promise.all(db.tables.map((table) => table.toArray()));
+  const mixed = envelope({
+    orders: [completeOrder(), makeOrder('legacy', 500)],
+    lines: [completeLine(), makeLine('orphan', 'missing-order', 'p', 1, 500)]
+  }) as unknown as BackupFile;
+
+  expect(() => parseBackup(JSON.stringify(mixed))).toThrow(/父单/);
+  await expect(restoreLocalBackup(mixed)).rejects.toThrow(/父单/);
+  expect(await Promise.all(db.tables.map((table) => table.toArray()))).toEqual(before);
+  expect(await backupDb.snapshots.count()).toBe(0);
+});
+
 it('modern importMerge rejects a direct typed incomplete backup before changing local data', async () => {
   await db.products.put(makeProduct('original'));
   const before = await Promise.all(db.tables.map((table) => table.toArray()));
@@ -84,6 +111,25 @@ it('modern importMerge rejects a direct typed incomplete backup before changing 
 it('rejects a malformed submission fingerprint instead of preserving unusable retry metadata', () => {
   expect(() => parseBackup(raw({ orders: [makeOrder('fingerprint', 500, 's', { submissionFingerprint: [] as unknown as string })] })))
     .toThrow(/submissionFingerprint/);
+});
+
+it('restores an old capability-marked export when legacy headers have complete matching children', async () => {
+  const legacyOrder = makeOrder('legacy-capability-order', 500);
+  const legacyLine = makeLine('legacy-capability-line', legacyOrder.id, 'p', 1, 500);
+  const oldExport = modern({ orders: [legacyOrder], lines: [legacyLine] });
+  const parsed = parseBackup(JSON.stringify(oldExport));
+
+  await restoreLocalBackup(parsed);
+
+  expect(await db.orders.get(legacyOrder.id)).toEqual(legacyOrder);
+  expect(await db.lines.get(legacyLine.id)).toEqual(legacyLine);
+});
+
+it('rejects an old capability-marked legacy header whose visible child total does not match', () => {
+  const legacyOrder = makeOrder('legacy-capability-mismatch', 600);
+  const legacyLine = makeLine('legacy-capability-line-mismatch', legacyOrder.id, 'p', 1, 500);
+  expect(() => parseBackup(JSON.stringify(modern({ orders: [legacyOrder], lines: [legacyLine] }))))
+    .toThrow(/totalFen|明细合计/);
 });
 
 it('a legacy order without a manifest retains the existing parse and restore compatibility', async () => {
@@ -180,7 +226,8 @@ it('nonfinite and unsafe-magnitude sortOrder reject', () => {
 it('safe integer boundaries and omitted legacy display qty survive without filling fields', () => {
   const line = JSON.parse(JSON.stringify(makeLine('l', 'o', 'p', 1, 10)));
   delete line.qty;
-  const parsed = parseBackup(raw({ products: [makeProduct('p', { priceList: Number.MAX_SAFE_INTEGER, sortOrder: -Number.MAX_SAFE_INTEGER })], lines: [line] }));
+  const parsed = parseBackup(raw({ products: [makeProduct('p', { priceList: Number.MAX_SAFE_INTEGER, sortOrder: -Number.MAX_SAFE_INTEGER })],
+    orders: [makeOrder('o', 10)], lines: [line] }));
   expect(parsed.data.products[0].priceList).toBe(Number.MAX_SAFE_INTEGER);
   expect(parsed.data.products[0].sortOrder).toBe(-Number.MAX_SAFE_INTEGER);
   expect(parsed.data.lines[0]).toEqual(line);

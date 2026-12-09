@@ -125,7 +125,6 @@ export default function RecordEditor({
     lineError,
     validate,
     buildInputFrom,
-    buildInput,
     totals,
     resetDraft,
     discardDraft,
@@ -133,6 +132,7 @@ export default function RecordEditor({
     persistDraftNow
   } = useRecordDraft({ mode, products, avgCost, operators, deviceId, sessionId, orderId, initial, resumeDraft });
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
   /** 弹层入场锁（P1）：只有「保存后自动弹」的那一层会短时上锁 */
   const [pickArmed, setPickArmed] = useState(false);
@@ -255,13 +255,25 @@ export default function RecordEditor({
       return;
     submittingRef.current = true;
     setBusy(true);
+    setSubmitError(null);
     try {
-      if (mode !== 'edit') persistDraftNow();
-      writeLastPay(draft.payMethod);
+      let submissionDraft = draft;
+      if (mode !== 'edit') {
+        const savedDraft = persistDraftNow();
+        if (!savedDraft.persisted && (savedDraft.draft.lines.length > 0 || savedDraft.draft.note.trim())) {
+          const message = '草稿无法可靠保存，尚未记账。请检查设备存储后重试。';
+          setSubmitError(message);
+          onDone(message, 'error');
+          return;
+        }
+        submissionDraft = savedDraft.draft;
+      }
+      const submissionInput = buildInputFrom(submissionDraft);
+      writeLastPay(submissionDraft.payMethod);
       let order: SalesOrder;
-      if (mode === 'edit' && orderId) order = await updateRecord(orderId, buildInput());
-      else if (mode === 'patch' && sessionId) order = await addPatchedRecord({ ...buildInput(), sessionId });
-      else order = await saveRecord(buildInput());
+      if (mode === 'edit' && orderId) order = await updateRecord(orderId, submissionInput);
+      else if (mode === 'patch' && sessionId) order = await addPatchedRecord({ ...submissionInput, sessionId });
+      else order = await saveRecord(submissionInput);
 
       // The durable write still counts after leaving. Only its originating live
       // editor may clear a draft or publish callbacks that can close an editor.
@@ -386,6 +398,7 @@ export default function RecordEditor({
             {saveBlockedReason}。这里只供核对保留草稿，无法保存到原单。
           </div>
         ) : null}
+        {submitError ? <div className="glass-hint glass-hint--error" role="alert">{submitError}</div> : null}
         {showDraftHint ? (
           <div className="first-run-card">
             <div>
@@ -626,9 +639,15 @@ export default function RecordEditor({
           onAdd={addProduct}
           onDone={closePicker}
           onCreate={() => {
-            const snapshot = persistDraftNow();
+            const savedDraft = persistDraftNow();
+            if (!savedDraft.persisted && (savedDraft.draft.lines.length > 0 || savedDraft.draft.note.trim())) {
+              const message = '草稿无法可靠保存，未离开当前单据。请检查设备存储后重试。';
+              setSubmitError(message);
+              onDone(message, 'error');
+              return;
+            }
             closePicker();
-            onCreateProduct(snapshot);
+            onCreateProduct(savedDraft.draft);
           }}
         />
       ) : null}

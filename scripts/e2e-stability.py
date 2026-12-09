@@ -426,6 +426,23 @@ def case_empty_target_invalid(page: Page, out: Path) -> None:
     expect(page.get_by_role("button", name="核对保留草稿", exact=True)).to_have_count(0)
 
 
+def case_draft_storage_failure(page: Page, out: Path) -> None:
+    start_new(page)
+    add_product(page, "大地红 1000 响")
+    page.evaluate("""() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key.startsWith('yh-record-draft')) throw new DOMException('quota full', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    }""")
+    page.get_by_role("button", name="只保存", exact=True).click()
+    expect(page.locator(".record-page__body .glass-hint--error")).to_contain_text("尚未记账")
+    state = evidence(page, out, "draft-storage-failure")
+    assert state["orders"] == [], state
+    assert state["lines"] == [], state
+
+
 def case_closed_edit_target(page: Page, out: Path) -> None:
     original = create_x(page)
     edit_x(page)
@@ -465,6 +482,7 @@ CASES = {
     "empty-patch-payment": lambda p, out: case_empty_payment_return(p, out, "patch"),
     "cancel-sheet-intent": case_cancel_sheet_intent,
     "closed-edit-target": case_closed_edit_target,
+    "draft-storage-failure": case_draft_storage_failure,
     "empty-target-invalid": case_empty_target_invalid,
 }
 

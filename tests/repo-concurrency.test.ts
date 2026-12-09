@@ -1,6 +1,8 @@
 import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/db';
+import { restoreLocalBackup } from '../src/db/dataRecovery';
+import { EMPTY_DATA } from '../src/db/types';
 import {
   addPatchedRecord, closeSession, deleteBatch, deleteRecord, ensureOpenSession,
   saveRecord, undoPatchedRecord, updateRecord, type RecordInput
@@ -34,6 +36,67 @@ describe('repository transaction boundaries', () => {
     expect(await db.sessions.where('deviceId').equals(DEVICE).count()).toBe(1);
     expect(await db.outbox.count()).toBe(1);
     expect((await ensureOpenSession('other-device', '乙')).id).not.toBe(first.id);
+  });
+
+  it('does not report an existing retry as saved if recovery wins during its preflight read', async () => {
+    const command = { ...input(), commandId: 'preflight-recovery-command' };
+    const original = await saveRecord(command);
+    const values = new Map<string, string>([['yh-sync-disabled', '1']]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, String(value)); },
+      removeItem: (key: string) => { values.delete(key); }
+    });
+    const readOrder = db.orders.get.bind(db.orders);
+    vi.spyOn(db.orders, 'get').mockImplementationOnce((key) =>
+      Dexie.Promise.resolve(readOrder(key)).then(async (existing) => {
+        await restoreLocalBackup({ app: 'yanhuo-erp', version: 2, exportedAt: '2026-12-09T10:00:00.000Z',
+          deviceId: DEVICE, data: structuredClone(EMPTY_DATA) });
+        return existing;
+      })
+    );
+
+    await expect(saveRecord(command)).rejects.toMatchObject({ code: 'SYNC_GENERATION_MISMATCH' });
+
+    expect(await db.orders.get(original.id)).toBeUndefined();
+    expect(await db.lines.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('fences a sale when recovery completes after open-session creation but before order commit', async () => {
+    const values = new Map<string, string>([['yh-sync-disabled', '1']]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, String(value)); },
+      removeItem: (key: string) => { values.delete(key); }
+    });
+    const original = db.transaction.bind(db);
+    let injected = false;
+    vi.spyOn(db, 'transaction').mockImplementation((...args) => {
+      const [mode, tables] = args;
+      if (!injected && mode === 'rw' && Array.isArray(tables) &&
+        tables.includes(db.orders) && tables.includes(db.lines)) {
+        injected = true;
+        const replacement = {
+          app: 'yanhuo-erp' as const,
+          version: 2 as const,
+          exportedAt: new Date().toISOString(),
+          deviceId: DEVICE,
+          data: structuredClone(EMPTY_DATA)
+        };
+        return Dexie.Promise.resolve(restoreLocalBackup(replacement))
+          .then(() => Reflect.apply(original, db, args));
+      }
+      return Reflect.apply(original, db, args);
+    });
+
+    await expect(saveRecord(input())).rejects.toMatchObject({ code: 'SYNC_GENERATION_MISMATCH' });
+
+    expect(injected).toBe(true);
+    expect(await db.sessions.count()).toBe(0);
+    expect(await db.orders.count()).toBe(0);
+    expect(await db.lines.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
   });
 
   it('concurrent first sales share one reachable open session', async () => {

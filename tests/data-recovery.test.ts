@@ -268,7 +268,7 @@ describe('local recovery boundary', () => {
     const hook = () => { throw failure; };
     db.lines.hook('creating', hook);
     try {
-      await expect(replaceAll(file({ products: [makeProduct('new-product')],
+      await expect(replaceAll(file({ products: [makeProduct('new-product')], orders: [makeOrder('new-order', 10)],
         lines: [makeLine('new-line', 'new-order', 'new-product', 1, 10)] }))).rejects.toThrow('restore write failed');
     } finally { db.lines.hook('creating').unsubscribe(hook); }
     expect(await localState()).toEqual(before);

@@ -62,7 +62,7 @@ export async function exportBackup(deviceId: string): Promise<BackupFile> {
       ...(orders.every((order) => order.lineIds !== undefined) ? { capabilities: { completeOrderManifest: true } } : {}),
       data: { products, batches, orders, lines, adjustments, sessions, settings }
     };
-    validateBackup(file);
+    validateBackup(file, true);
     return file;
   });
 }
