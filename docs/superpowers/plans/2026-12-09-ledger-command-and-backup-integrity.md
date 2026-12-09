@@ -158,7 +158,7 @@
 
 ## Final Verification
 
-- [x] Run the full test suite: `pnpm test` — 41 files / 780 tests passed.
+- [x] Run the full test suite: `pnpm test` — 41 files / 781 tests passed after the export-orphan regression was added.
 - [x] Run production build: `pnpm build` (tsc + Vite + PWA generation passed).
 - [x] Run `pnpm lint` — 0 errors, 32 repository warnings. Run `git diff --check`, review the complete final branch diff, and verify the isolated worktree; no production/remote operations occurred and pre-existing root-worktree files remain untouched.
 - [x] Run final browser stability acceptance on loopback preview with sync disabled: 17/17 passed, including injected localStorage write failure refusal.

@@ -52,6 +52,12 @@ it.each(malformedGroups)('modern restore rejects %s before changing any local ta
   expect(await backupDb.snapshots.toArray()).toEqual(snapshotsBefore);
 });
 
+it('export rejects orphan legacy lines even when no complete-manifest capability can be declared', async () => {
+  await db.lines.put(makeLine('orphan-export', 'absent-order', 'p', 1, 500));
+
+  await expect(exportBackup(DEVICE)).rejects.toThrow(/父单/);
+});
+
 it('export refuses incomplete order manifests and succeeds once the missing child arrives', async () => {
   await db.orders.put(completeOrder());
 
