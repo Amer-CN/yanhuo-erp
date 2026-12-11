@@ -379,6 +379,10 @@ body {
 }
 
 /* ---------------------------------------------------------- 单品直接盘点 */
+.stocktake-form-shell.is-hidden {
+  display: none;
+}
+
 .stocktake-form {
   gap: var(--yh-space-3);
 }

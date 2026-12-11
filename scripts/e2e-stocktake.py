@@ -153,6 +153,20 @@ def update_product_box_in_ui(context, base: str, product_name: str, old_unit: st
         editor.close()
 
 
+def update_product_price_in_ui(context, base: str, product_name: str, unit: str, price: str) -> None:
+    editor = context.new_page()
+    try:
+        editor.goto(base, wait_until="networkidle")
+        editor.get_by_role("button", name="更多", exact=True).click()
+        editor.locator(".list-item").filter(has_text="商品管理").click()
+        editor.locator(".list-item").filter(has_text=product_name).click()
+        editor.get_by_label(f"零售标价（元 / {unit}）", exact=True).fill(price)
+        editor.get_by_role("button", name="保存", exact=True).click()
+        expect(editor.locator(".toast").filter(has_text="已保存").first).to_be_visible()
+    finally:
+        editor.close()
+
+
 def archive_product_in_ui(context, base: str, product_name: str) -> None:
     editor = context.new_page()
     try:
@@ -272,7 +286,8 @@ def main() -> int:
             dialog = page.get_by_role("dialog", name=PRODUCT, exact=True)
             fill_count(page, "1", "2")
             bump_recovery_generation(page)
-            dialog.get_by_role("button", name="保存盘点", exact=True).click()
+            # A normal Dexie product write wakes the live query after the simulated data-generation change.
+            update_product_price_in_ui(context, args.base, PRODUCT, "挂", "25.01")
             expect(dialog).to_contain_text("账本已恢复或更换")
             expect(dialog.get_by_label("整箱（箱）", exact=True)).to_have_value("1")
             expect(dialog.get_by_label("散件（挂）", exact=True)).to_have_value("2")

@@ -436,15 +436,17 @@ export default function StockPage({
       {open ? (
         <Sheet title={openingEntry ? '录入结转库存' : open.name} onClose={closeStockSheet} dismissible={!saving}>
           <div className="page-stack">
-            <StocktakeForm
-              key={open.id}
-              productId={open.id}
-              deviceId={deviceId}
-              busy={saving}
-              runMutation={runStocktakeMutation}
-              onSaved={closeAdjustment}
-              onDone={onDone}
-            />
+            <div className={`stocktake-form-shell${openingEntry ? ' is-hidden' : ''}`} aria-hidden={openingEntry}>
+              <StocktakeForm
+                key={open.id}
+                productId={open.id}
+                deviceId={deviceId}
+                busy={saving}
+                runMutation={runStocktakeMutation}
+                onSaved={closeAdjustment}
+                onDone={onDone}
+              />
+            </div>
 
             {expirySummary ? (
               <p className="stock-expiry-summary" role="status">

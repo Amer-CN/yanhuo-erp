@@ -100,8 +100,17 @@ def open_stock(page: Page, name: str) -> None:
     expect(page.get_by_role("dialog", name=name, exact=True)).to_be_visible()
 
 
+def open_more_operations(page: Page) -> None:
+    dialog = page.get_by_role("dialog")
+    more = dialog.locator("details").filter(has_text="更多操作")
+    if not more.evaluate("element => element.open"):
+        more.locator("summary").click()
+    expect(more).to_have_attribute("open", "")
+
+
 def draft(page: Page) -> dict:
     dialog = page.get_by_role("dialog")
+    open_more_operations(page)
     return {
         "product": dialog.get_by_role("heading").first.inner_text(),
         "quantity": dialog.get_by_label("调整数量", exact=False).input_value(),
@@ -113,6 +122,7 @@ def draft(page: Page) -> dict:
 
 def fill_adjustment(page: Page, quantity: str, reason: str, more: bool = False) -> None:
     dialog = page.get_by_role("dialog")
+    open_more_operations(page)
     dialog.get_by_role("button", name="多了（盘盈）" if more else "少了（盘亏 / 摔坏）", exact=True).click()
     dialog.get_by_label("调整数量", exact=False).fill(quantity)
     dialog.get_by_label("原因（可空）", exact=True).fill(reason)
@@ -159,17 +169,20 @@ def case_stock_cancel(page: Page, out: Path, method: str) -> None:
 def case_stock_hint(page: Page, out: Path) -> None:
     stock(page)
     open_stock(page, A)
+    open_more_operations(page)
     page.get_by_label("调整数量", exact=False).fill("1.5")
     expect(page.get_by_role("dialog")).to_contain_text("整数")
     assert page.evaluate("() => window.__f05HintTimers.size") == 1
     close_stock(page)
     open_stock(page, B)
+    open_more_operations(page)
     timers = page.evaluate("() => window.__f05HintTimers.size")
     text = page.get_by_role("dialog").inner_text()
     cleared = page.evaluate("() => window.__f05ClearedHints")
     evidence(page, out, "stock-hint-cleared", {"active_hint_timers": timers, "explicitly_cleared": cleared, "dialog_text": text})
     assert cleared >= 1, "旧商品 hint timer 自然到期掩盖了漏清理，未观察到 clearTimeout"
-    assert timers == 0, f"关闭后仍有旧商品的 hint timer：{timers}"
+    assert timers == 0, f"关闭后仍有旧商品 hint timer：{timers}"
+    assert "数量填非负整数" not in text, text
     assert "填正数就行，方向上面已经选了" in text, text
 
 
