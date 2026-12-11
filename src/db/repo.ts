@@ -16,7 +16,7 @@ import type {
   Setting
 } from './types';
 import { SETTING_KEYS, SESSIONS_MIGRATED_VALUE } from './types';
-import { activeOrderIds, batchOrderKey, fifoAllocate, isBatchEffectiveAt, sessionReport } from './calc';
+import { activeOrderIds, batchOrderKey, fifoAllocate, isBatchEffectiveAt, sessionReport, sessionReports } from './calc';
 import { groupOrdersBySession, pickOpenSession } from './sessionLogic';
 import { localDate, nowIso, uuid } from './util';
 import { enqueueInTx, syncWanted, type OutboxItem } from './outbox';
@@ -474,29 +474,33 @@ async function loadLedger(): Promise<LedgerTables> {
   return { orders, lines, batches };
 }
 
-/** 单商品口径的账本切片：批次增删的判定与快照重算只需要这一个商品的数据 */
+/** 单商品口径账本：供批次增删/结转重算使用。 */
 interface ProductLedger {
   batches: Batch[];
   lines: SaleLine[];
-  /** 这些明细所属的订单（已过滤找不到的脏引用） */
   orders: SalesOrder[];
 }
-
-/**
- * 按 productId 取批次 + 明细 + 明细所属订单。
- * `fifoAllocate` 内部按商品独立排队（byProduct / queueIdx / 兜底均价都按商品分组），
- * 所以单商品口径算出的 batchRemaining 与三张全表重放等价，代价是 O(该商品明细)。
- */
 async function loadProductLedger(productId: string): Promise<ProductLedger> {
   const [batches, lines] = await Promise.all([
     db.batches.where('productId').equals(productId).toArray(),
     db.lines.where('productId').equals(productId).toArray()
   ]);
-  const orderIds = [...new Set(lines.map((l) => l.orderId))];
-  const orders = (await db.orders.bulkGet(orderIds)).filter((o): o is SalesOrder =>
-    Boolean(o)
-  );
+  const orderIds = [...new Set(lines.map((line) => line.orderId))];
+  const orders = (await db.orders.bulkGet(orderIds)).filter((order): order is SalesOrder => Boolean(order));
   return { batches, lines, orders };
+}
+
+/** Find every session with an affected product line in one product-index query. */
+async function loadSessionsForProducts(productIds: string[]): Promise<string[]> {
+  const uniqueProducts = [...new Set(productIds)];
+  if (uniqueProducts.length === 0) return [];
+  const lineGroups = await Promise.all(uniqueProducts.map((productId) =>
+    db.lines.where('productId').equals(productId).toArray()
+  ));
+  const orderIds = [...new Set(lineGroups.flatMap((lines) => lines.map((line) => line.orderId)))];
+  if (orderIds.length === 0) return [];
+  const orders = await db.orders.bulkGet(orderIds);
+  return [...new Set(orders.flatMap((order) => order?.sessionId ? [order.sessionId] : []))];
 }
 
 /** 用给定集合重算某场次快照：FIFO 在内部完成，不对外暴露 FifoResult */
@@ -951,15 +955,15 @@ async function writeClosedSummaries(sessionIds: string[], expectedGeneration?: n
   // Best-effort may omit a failed secondary repair, but must never resurrect a concurrently reopened session.
   await db.transaction('rw', [db.sessions, db.orders, db.lines, db.batches, db.outbox, db.syncMeta], async () => {
     await assertWriteGeneration(generation);
-    const [rows, { orders, lines, batches }] = await Promise.all([
-      db.sessions.bulkGet(ids), loadLedger()
-    ]);
+    const rows = await db.sessions.bulkGet(ids);
     const targets = rows.filter((s): s is Session => s?.status === 'closed');
     if (targets.length === 0) return;
+    const { orders, lines, batches } = await loadLedger();
     const fifo = fifoAllocate(batches, orders, lines);
+    const summaries = sessionReports(targets.map((session) => session.id), orders, lines, fifo);
     // Re-compare within the same readwrite transaction; unchanged rows do not touch updatedAt/outbox.
     const changed = targets.flatMap((session) => {
-      const summary = safeSummary(sessionReport(session.id, orders, lines, fifo));
+      const summary = safeSummary(summaries.get(session.id)!);
       return canonicalJson(session.summary) === canonicalJson(summary) ? [] : [{ session, summary }];
     });
     if (changed.length === 0) return;
@@ -982,10 +986,8 @@ async function refreshClosedSummariesAfterOrderChange(lines: readonly SaleLine[]
     const generation = expectedGeneration ?? await captureWriteGeneration();
     await assertWriteGeneration(generation);
     const ids = new Set<string>(ownSessionId ? [ownSessionId] : []);
-    for (const productId of new Set(lines.map((line) => line.productId))) {
-      const ledger = await loadProductLedger(productId);
-      for (const order of ledger.orders) if (order.sessionId) ids.add(order.sessionId);
-    }
+    const affectedSessions = await loadSessionsForProducts(lines.map((line) => line.productId));
+    for (const sessionId of affectedSessions) ids.add(sessionId);
     await writeClosedSummaries([...ids], generation);
   });
 }
