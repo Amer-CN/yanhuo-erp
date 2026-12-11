@@ -23,11 +23,24 @@ describe('single-product stocktake command', () => {
 
     const result = await saveStocktake({ expected, actualQtyBase: 23 }, DEVICE);
 
-    expect(result).toMatchObject({ status: 'saved', qtyBase: 24, adjustment: { productId: 'p1', qtyBase: -1, type: 'loss', reason: '盘点：账面 24，实物 23' } });
+    expect(result).toMatchObject({
+      status: 'saved',
+      qtyBase: 24,
+      adjustment: { productId: 'p1', qtyBase: -1, type: 'loss', reason: '盘点：账面 24，实物 23' }
+    });
     expect(await db.adjustments.count()).toBe(1);
     const adjustment = (await db.adjustments.toArray())[0];
-    expect(await db.outbox.get(`adjustment:${adjustment.id}`)).toMatchObject({ kind: 'adjustment', recordId: adjustment.id, op: 'upsert' });
-    const stock = inventoryMap(await db.batches.toArray(), await db.orders.toArray(), await db.lines.toArray(), await db.adjustments.toArray());
+    expect(await db.outbox.get(`adjustment:${adjustment.id}`)).toMatchObject({
+      kind: 'adjustment',
+      recordId: adjustment.id,
+      op: 'upsert'
+    });
+    const stock = inventoryMap(
+      await db.batches.toArray(),
+      await db.orders.toArray(),
+      await db.lines.toArray(),
+      await db.adjustments.toArray()
+    );
     expect(stock.get('p1')).toBe(23);
   });
 
@@ -109,7 +122,8 @@ describe('single-product stocktake command', () => {
     const expected = await readStocktakeSnapshot('p1');
 
     const { voidOrder, restoreOrder } = await import('../src/db/repo');
-    const timestamps = vi.spyOn(Date.prototype, 'toISOString')
+    const timestamps = vi
+      .spyOn(Date.prototype, 'toISOString')
       .mockReturnValueOnce('2026-11-02T10:00:00.000Z')
       .mockReturnValueOnce('2026-11-02T10:01:00.000Z');
     await voidOrder(order.id);

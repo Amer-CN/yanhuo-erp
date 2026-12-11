@@ -16,13 +16,15 @@ export interface StocktakeSnapshot {
 }
 
 export type StocktakeResult =
-  | { status: 'unchanged'; qtyBase: number }
-  | { status: 'saved'; qtyBase: number; adjustment: Adjustment };
+  { status: 'unchanged'; qtyBase: number } | { status: 'saved'; qtyBase: number; adjustment: Adjustment };
 
 export type StocktakeErrorCode = 'STOCK_CHANGED' | 'PRODUCT_UNAVAILABLE' | 'INVALID_QTY';
 
 export class StocktakeError extends Error {
-  constructor(readonly code: StocktakeErrorCode, message: string) {
+  constructor(
+    readonly code: StocktakeErrorCode,
+    message: string
+  ) {
     super(message);
     this.name = 'StocktakeError';
   }
@@ -46,7 +48,12 @@ function validateProduct(product: Product | undefined, productId: string): Produ
   if (!product || product.id !== productId || product.archived) {
     throw new StocktakeError('PRODUCT_UNAVAILABLE', '商品已不存在或已停用，请刷新库存列表');
   }
-  if (!validSafeInteger(product.boxQty) || product.boxQty < 0 || typeof product.unitBase !== 'string' || !product.unitBase.trim()) {
+  if (
+    !validSafeInteger(product.boxQty) ||
+    product.boxQty < 0 ||
+    typeof product.unitBase !== 'string' ||
+    !product.unitBase.trim()
+  ) {
     throw new StocktakeError('INVALID_QTY', '商品单位或整箱规格无效，请先到商品管理核对');
   }
   return product;
@@ -92,7 +99,15 @@ function buildSnapshot(rows: StockRows, productId: string, dataGeneration: numbe
   const lineMovements: [string, string, string, number, string | null, boolean | null, string | null][] = lines
     .map((line): [string, string, string, number, string | null, boolean | null, string | null] => {
       const order = orderById.get(line.orderId);
-      return [line.id, line.productId, line.orderId, line.qtyBase, order?.id ?? null, order ? Boolean(order.voided) : null, order?.updatedAt ?? null];
+      return [
+        line.id,
+        line.productId,
+        line.orderId,
+        line.qtyBase,
+        order?.id ?? null,
+        order ? Boolean(order.voided) : null,
+        order?.updatedAt ?? null
+      ];
     })
     .sort(([left], [right]) => left.localeCompare(right));
   const adjustmentMovements: [string, string, number][] = adjustments
@@ -127,10 +142,8 @@ async function currentDataGeneration(): Promise<number> {
 }
 
 export async function readStocktakeSnapshot(productId: string): Promise<StocktakeSnapshot> {
-  return db.transaction(
-    'r',
-    [db.products, db.batches, db.orders, db.lines, db.adjustments, db.syncMeta],
-    async () => buildSnapshot(await readRows(productId), productId, await currentDataGeneration())
+  return db.transaction('r', [db.products, db.batches, db.orders, db.lines, db.adjustments, db.syncMeta], async () =>
+    buildSnapshot(await readRows(productId), productId, await currentDataGeneration())
   );
 }
 
@@ -142,7 +155,11 @@ export async function saveStocktake(
     throw new StocktakeError('INVALID_QTY', '实物数量要填非负整数');
   }
   const { expected } = input;
-  if (!validSafeInteger(expected.qtyBase) || !validSafeInteger(expected.dataGeneration) || expected.dataGeneration < 0) {
+  if (
+    !validSafeInteger(expected.qtyBase) ||
+    !validSafeInteger(expected.dataGeneration) ||
+    expected.dataGeneration < 0
+  ) {
     throw new StocktakeError('INVALID_QTY', '盘点基线无效，请重新核对');
   }
 
@@ -151,7 +168,11 @@ export async function saveStocktake(
   await writeWithOutbox(
     [db.products, db.batches, db.orders, db.lines, db.adjustments],
     async () => {
-      const current = buildSnapshot(await readRows(expected.productId), expected.productId, await currentDataGeneration());
+      const current = buildSnapshot(
+        await readRows(expected.productId),
+        expected.productId,
+        await currentDataGeneration()
+      );
       if (
         current.fingerprint !== expected.fingerprint ||
         current.qtyBase !== expected.qtyBase ||
