@@ -75,6 +75,7 @@
   | `ignores unrelated product movement`                      | 只改变p2                                                            | p1旧快照仍可用                                                    |
   | `rejects missing archived or repacked product`            | 删除/停用/改 boxQty 或 unitBase                                     | unavailable或changed；不写调整                                    |
   | `rejects unsafe quantities`                               | NaN、Infinity、-1、1.5、MAX_SAFE_INTEGER+1；不安全差额/已有贡献数量 | INVALID_QTY，不写库                                               |
+| `rejects physical count that overflows projected contribution magnitude` | 已抵消的正/负流水保持合法净数，盘点后加入MAX_SAFE实物数 | INVALID_QTY；调整/outbox均不落，库存仍保持原净数 |
   | `fences identical data restored in new generation`        | 快照后 runMaintenance 空操作，数据不变                              | SYNC_GENERATION_MISMATCH；普通 pause 不阻止新盘点                 |
   | `serializes competing saves and rolls back queue failure` | 同 expected 并发两次；另一次 spy outbox.bulkPut 抛错                | 前者最多1调整/1队列，后者两者均回滚                               |
 
@@ -129,6 +130,6 @@
 
 覆盖映射：交互及折叠/效期→Task 2；数量及安全整数→Tasks 1–2；原子性/陈旧快照/恢复/并发→Task 1；旧能力/CI/说明/本地证据→Task 3。三任务串行依赖，不允许并行改 StockPage 或共享CSS。
 
-计划自查：五项Review Focus均已对应到测试或 E2E；新接口无schema迁移。已用隔离worktree实现本地候选，具体通过/未验证结果记于 `.superpowers/sdd/2026-12-12-single-product-stocktake/progress.md`。首次安全整数及满箱散件解析是实施者的技术决定，不代表扩大商品管理需求。目标手机/iOS键盘、生产云和双设备未同步并发仍未验收。
+计划自查：五项Review Focus均已对应到测试或 E2E；新接口无schema迁移。首次独立审查的两项Important均按失败回归修复并通过；没有做第二次独立复审，复审后本地候选未合并。已用隔离worktree实现本地候选，具体通过/未验证结果记于 `.superpowers/sdd/2026-12-12-single-product-stocktake/progress.md`。首次安全整数及满箱散件解析是实施者的技术决定，不代表扩大商品管理需求。目标手机/iOS键盘、生产云和双设备未同步并发仍未验收。
 
 交付只是本地候选。目标手机/iOS键盘、实际两设备同步及未同步同商品同时销售/盘点仍须另行验收；浏览器多页与fake-indexeddb不能证明这些外部边界。不得据本计划push或部署。

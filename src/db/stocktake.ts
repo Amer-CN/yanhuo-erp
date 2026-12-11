@@ -59,7 +59,7 @@ function validateProduct(product: Product | undefined, productId: string): Produ
   return product;
 }
 
-function validateContributions(rows: Omit<StockRows, 'product'>): void {
+function contributionMagnitude(rows: Omit<StockRows, 'product'>): bigint {
   let absoluteTotal = 0n;
   const add = (value: unknown) => {
     if (!validSafeInteger(value)) throw new StocktakeError('INVALID_QTY', '库存流水数量超出安全范围，无法盘点');
@@ -71,6 +71,7 @@ function validateContributions(rows: Omit<StockRows, 'product'>): void {
   for (const batch of rows.batches) add(batch.qtyBase);
   for (const line of rows.lines) add(line.qtyBase);
   for (const adjustment of rows.adjustments) add(adjustment.qtyBase);
+  return absoluteTotal;
 }
 
 async function readRows(productId: string): Promise<StockRows> {
@@ -87,7 +88,7 @@ async function readRows(productId: string): Promise<StockRows> {
 
 function buildSnapshot(rows: StockRows, productId: string, dataGeneration: number): StocktakeSnapshot {
   const { product, batches, lines, orders, adjustments } = rows;
-  validateContributions({ batches, lines, orders, adjustments });
+  contributionMagnitude({ batches, lines, orders, adjustments });
 
   const stock = inventoryMap(batches, orders, lines, adjustments).get(productId) ?? 0;
   if (!validSafeInteger(stock)) throw new StocktakeError('INVALID_QTY', '当前库存超出安全范围，无法盘点');
@@ -168,11 +169,8 @@ export async function saveStocktake(
   await writeWithOutbox(
     [db.products, db.batches, db.orders, db.lines, db.adjustments],
     async () => {
-      const current = buildSnapshot(
-        await readRows(expected.productId),
-        expected.productId,
-        await currentDataGeneration()
-      );
+      const currentRows = await readRows(expected.productId);
+      const current = buildSnapshot(currentRows, expected.productId, await currentDataGeneration());
       if (
         current.fingerprint !== expected.fingerprint ||
         current.qtyBase !== expected.qtyBase ||
@@ -191,6 +189,11 @@ export async function saveStocktake(
         return;
       }
 
+      const currentMagnitude = contributionMagnitude(currentRows);
+      const deltaMagnitude = delta < 0n ? -delta : delta;
+      if (currentMagnitude + deltaMagnitude > MAX_SAFE_BIGINT) {
+        throw new StocktakeError('INVALID_QTY', '盘点后库存流水合计超出安全范围，无法保存');
+      }
       const qtyBase = Number(delta);
       const createdAt = nowIso();
       const adjustment: Adjustment = {

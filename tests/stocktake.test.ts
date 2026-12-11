@@ -198,6 +198,39 @@ describe('single-product stocktake command', () => {
     await expectStocktakeError(readStocktakeSnapshot('p1'), 'INVALID_QTY');
   });
 
+  it('rejects a physical count when its adjustment would overflow the future stock ledger', async () => {
+    await seed();
+    await db.batches.put(makeBatch('b-positive-cancelled', 'p1', 2, 125));
+    await db.adjustments.put(makeAdjustment('a-cancel-positive', 'p1', -2));
+    const expected = await readStocktakeSnapshot('p1');
+    expect(expected.qtyBase).toBe(24);
+    expect(expected.fingerprint).toContain('b-positive-cancelled');
+    const before = inventoryMap(
+      await db.batches.toArray(),
+      await db.orders.toArray(),
+      await db.lines.toArray(),
+      await db.adjustments.toArray()
+    );
+    expect(before.get('p1')).toBe(24);
+
+    await expectStocktakeError(
+      saveStocktake({ expected, actualQtyBase: Number.MAX_SAFE_INTEGER }, DEVICE),
+      'INVALID_QTY'
+    );
+
+    const after = inventoryMap(
+      await db.batches.toArray(),
+      await db.orders.toArray(),
+      await db.lines.toArray(),
+      await db.adjustments.toArray()
+    );
+    expect(after.get('p1')).toBe(24);
+    expect(await db.adjustments.count()).toBe(1);
+    expect(await db.outbox.count()).toBe(0);
+    const rows = await db.adjustments.toArray();
+    expect(rows[0].id).toBe('a-cancel-positive');
+  });
+
   it('rejects a baseline after restore increments the data generation', async () => {
     await seed();
     const expected = await readStocktakeSnapshot('p1');

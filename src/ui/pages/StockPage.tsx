@@ -174,6 +174,9 @@ export default function StockPage({
   }, [products, batches, inv, fifo]);
 
   const open = products.find((p) => p.id === openId) ?? (openedProduct?.id === openId ? openedProduct : undefined);
+  const openProductAvailable = Boolean(
+    openId && products.some((product) => product.id === openId && !product.archived)
+  );
 
   // 一次算好批次行（原来同一次渲染里调两遍 batchStock）
   const rows = useMemo(() => (open ? batchStock(batches, open.id, fifo) : []), [batches, open, fifo]);
@@ -206,7 +209,7 @@ export default function StockPage({
   }, [rows, warnDays]);
 
   const submitAdjust = async () => {
-    if (!open || submitting.current) return;
+    if (!open || !openProductAvailable || submitting.current) return;
     const n = Number(adjust);
     if (!Number.isFinite(n) || n === 0) {
       onDone('填个非 0 的数，方向点上面「少了 / 多了」', 'error');
@@ -239,7 +242,7 @@ export default function StockPage({
   };
 
   const submitOpeningStock = async () => {
-    if (!open || submitting.current) return;
+    if (!open || !openProductAvailable || submitting.current) return;
     if (openingInputInvalid) return;
     const qty = Number(openingQty);
     if (!Number.isSafeInteger(qty) || qty <= 0) {
@@ -441,7 +444,7 @@ export default function StockPage({
                 key={open.id}
                 productId={open.id}
                 deviceId={deviceId}
-                busy={saving}
+                busy={saving || !openProductAvailable}
                 runMutation={runStocktakeMutation}
                 onSaved={closeAdjustment}
                 onDone={onDone}
@@ -466,7 +469,7 @@ export default function StockPage({
                       type="button"
                       className="glass-segmented__item"
                       aria-pressed={openingUnit === 'base'}
-                      disabled={saving}
+                      disabled={saving || !openProductAvailable}
                       onClick={() => setOpeningUnit('base')}
                     >
                       按{open.unitBase}
@@ -475,7 +478,7 @@ export default function StockPage({
                       type="button"
                       className="glass-segmented__item"
                       aria-pressed={openingUnit === 'box'}
-                      disabled={saving}
+                      disabled={saving || !openProductAvailable}
                       onClick={() => setOpeningUnit('box')}
                     >
                       按箱（1箱={open.boxQty}
@@ -492,7 +495,7 @@ export default function StockPage({
                     className="glass-input"
                     inputMode="numeric"
                     value={openingQty}
-                    disabled={saving}
+                    disabled={saving || !openProductAvailable}
                     onChange={(e) => {
                       const parsed = normalizeQtyText(e.target.value);
                       if (!parsed) {
@@ -517,7 +520,7 @@ export default function StockPage({
                   上年结转库存按零成本录入，成本固定为 0，不可修改。
                 </p>
                 <div className="stack-sm">
-                  <Btn block onClick={submitOpeningStock} disabled={saving}>
+                  <Btn block onClick={submitOpeningStock} disabled={saving || !openProductAvailable}>
                     {saving ? '保存中…' : '保存结转库存'}
                   </Btn>
                   <Btn block variant="secondary" onClick={backFromOpeningEntry} disabled={saving}>
@@ -598,7 +601,12 @@ export default function StockPage({
                     <section className="stock-operation-panel">
                       <h2 className="section-title">录入结转库存</h2>
                       <p className="tiny-text">只用于记入上年剩货，按零成本计算，不会计入今天进货。</p>
-                      <Btn block variant="secondary" onClick={openOpeningEntry} disabled={saving}>
+                      <Btn
+                        block
+                        variant="secondary"
+                        onClick={openOpeningEntry}
+                        disabled={saving || !openProductAvailable}
+                      >
                         录入结转库存
                       </Btn>
                     </section>
@@ -612,7 +620,7 @@ export default function StockPage({
                             type="button"
                             className="glass-segmented__item"
                             aria-pressed={dir === 'loss'}
-                            disabled={saving}
+                            disabled={saving || !openProductAvailable}
                             onClick={() => setDir('loss')}
                           >
                             少了（盘亏 / 摔坏）
@@ -621,7 +629,7 @@ export default function StockPage({
                             type="button"
                             className="glass-segmented__item"
                             aria-pressed={dir === 'more'}
-                            disabled={saving}
+                            disabled={saving || !openProductAvailable}
                             onClick={() => setDir('more')}
                           >
                             多了（盘盈）
@@ -635,7 +643,7 @@ export default function StockPage({
                             className="glass-input"
                             inputMode="numeric"
                             value={adjust}
-                            disabled={saving}
+                            disabled={saving || !openProductAvailable}
                             onChange={(e) => {
                               const parsed = normalizeQtyText(e.target.value);
                               if (!parsed) {
@@ -653,12 +661,17 @@ export default function StockPage({
                           <input
                             className="glass-input"
                             value={reason}
-                            disabled={saving}
+                            disabled={saving || !openProductAvailable}
                             onChange={(e) => setReason(e.target.value)}
                             placeholder="摔坏 / 数错"
                           />
                         </Field>
-                        <Btn block variant="secondary" onClick={submitAdjust} disabled={saving}>
+                        <Btn
+                          block
+                          variant="secondary"
+                          onClick={submitAdjust}
+                          disabled={saving || !openProductAvailable}
+                        >
                           记一笔调整
                         </Btn>
                       </div>

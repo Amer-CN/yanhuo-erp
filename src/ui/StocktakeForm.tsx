@@ -327,7 +327,7 @@ export default function StocktakeForm({
 
       <p className="tiny-text stocktake-guidance">新买的货请记进货，这样成本才算得准。</p>
       <Btn block onClick={() => void submit()} disabled={!canSubmit}>
-        {pending || busy ? '保存中…' : '保存盘点'}
+        {unavailable ? '商品不可用' : pending || busy ? '保存中…' : '保存盘点'}
       </Btn>
     </div>
   );

@@ -167,6 +167,20 @@ def update_product_price_in_ui(context, base: str, product_name: str, unit: str,
         editor.close()
 
 
+def delete_product_in_ui(context, base: str, product_name: str) -> None:
+    editor = context.new_page()
+    try:
+        editor.goto(base, wait_until="networkidle")
+        editor.get_by_role("button", name="更多", exact=True).click()
+        editor.locator(".list-item").filter(has_text="商品管理").click()
+        editor.locator(".list-item").filter(has_text=product_name).click()
+        editor.get_by_role("button", name="删除", exact=True).click()
+        editor.get_by_role("dialog").last.get_by_role("button", name="删除", exact=True).click()
+        expect(editor.locator(".toast").filter(has_text="已处理").first).to_be_visible()
+    finally:
+        editor.close()
+
+
 def archive_product_in_ui(context, base: str, product_name: str) -> None:
     editor = context.new_page()
     try:
@@ -298,10 +312,26 @@ def main() -> int:
             page.locator(".stock-page li").filter(has_text="二踢脚").click()
             dialog = page.get_by_role("dialog", name="二踢脚", exact=True)
             dialog.get_by_label("实际数量（个）", exact=True).fill("0")
-            archive_product_in_ui(context, args.base, "二踢脚")
+            delete_product_in_ui(context, args.base, "二踢脚")
             expect(dialog).to_contain_text("这个商品已删除或停用")
             expect(dialog.get_by_label("实际数量（个）", exact=True)).to_have_value("0")
-            expect(dialog.get_by_role("button", name="保存盘点", exact=True)).to_be_disabled()
+            expect(dialog.get_by_role("button", name="商品不可用", exact=True)).to_be_disabled()
+            deleted_operations = dialog.locator("details").filter(has_text="更多操作")
+            deleted_operations.locator("summary").click()
+            expect(dialog.get_by_role("button", name="记一笔调整", exact=True)).to_be_disabled()
+            expect(dialog.get_by_role("button", name="录入结转库存", exact=True)).to_be_disabled()
+            dialog.get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
+
+            page.locator(".stock-page li").filter(has_text="加特林").click()
+            dialog = page.get_by_role("dialog", name="加特林", exact=True)
+            dialog.get_by_label("整箱（箱）", exact=True).fill("0")
+            archive_product_in_ui(context, args.base, "加特林")
+            expect(dialog).to_contain_text("这个商品已删除或停用")
+            expect(dialog.get_by_label("整箱（箱）", exact=True)).to_have_value("0")
+            operations_toggle = dialog.locator("details").filter(has_text="更多操作")
+            operations_toggle.locator("summary").evaluate("summary => summary.click()")
+            expect(dialog.get_by_role("button", name="记一笔调整", exact=True)).to_be_disabled()
+            expect(dialog.get_by_role("button", name="录入结转库存", exact=True)).to_be_disabled()
             dialog.get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
 
             open_product(page)
