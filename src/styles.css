@@ -123,8 +123,6 @@ body {
   -webkit-backdrop-filter: blur(var(--gl-blur-light));
 }
 
-
-
 .app-nav .glass-title {
   flex: 1;
   margin: 0;
@@ -328,7 +326,9 @@ body {
   background: var(--gl-surface-1);
   backdrop-filter: blur(var(--gl-blur-light));
   -webkit-backdrop-filter: blur(var(--gl-blur-light));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), var(--gl-inset-subtle);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    var(--gl-inset-subtle);
 }
 
 /* 里层列表：圆角/背景/描边/投影全部由上面的滚动容器负责，自己归零 */
@@ -376,6 +376,163 @@ body {
 .stock-page .stock-flag {
   color: var(--gl-color-error);
   font-weight: var(--yh-weight-semibold);
+}
+
+/* ---------------------------------------------------------- 单品直接盘点 */
+.stocktake-form {
+  gap: var(--yh-space-3);
+}
+
+.stocktake-book {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--yh-space-3);
+  padding-bottom: var(--yh-space-3);
+  border-bottom: 1px solid var(--gl-border-subtle);
+}
+
+.stocktake-book strong {
+  font-size: var(--yh-text-lg);
+  font-weight: var(--yh-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.stocktake-count-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--yh-gap-inline);
+}
+
+.stocktake-count-input {
+  font-size: var(--yh-text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS Safari zooms the page when an input is under 16px; keep only these new count fields native-sized on touch devices. */
+@media (pointer: coarse) {
+  .stocktake-count-input {
+    font-size: 16px;
+  }
+}
+
+.stocktake-difference {
+  margin: 0;
+  font-weight: var(--yh-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stocktake-difference--loss {
+  color: var(--gl-color-error);
+}
+
+.stocktake-difference--more {
+  color: var(--gl-color-warning-on-surface, var(--gl-color-warning));
+}
+
+.stocktake-difference--same {
+  color: var(--gl-color-text);
+}
+
+.stocktake-guidance {
+  margin: 0;
+}
+
+.stocktake-stale,
+.stock-expiry-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--yh-space-2);
+  padding: var(--yh-space-3);
+  border: 1px solid color-mix(in srgb, var(--gl-color-warning) 42%, transparent);
+  border-radius: var(--yh-radius-sm);
+  background: color-mix(in srgb, var(--gl-color-warning) 14%, transparent);
+  color: var(--gl-color-warning-on-surface, var(--gl-color-warning));
+}
+
+.stocktake-stale .grow {
+  min-width: 0;
+}
+
+.stocktake-stale .tiny-text {
+  margin: var(--yh-space-1) 0 0;
+  color: var(--gl-color-text-muted);
+}
+
+.stock-expiry-summary {
+  align-items: center;
+  margin: 0;
+  font-size: var(--yh-text-sm);
+}
+
+.stock-details {
+  border-top: 1px solid var(--gl-border-subtle);
+  padding-top: var(--yh-space-2);
+}
+
+.stock-details > summary {
+  display: flex;
+  min-height: var(--yh-touch-min);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yh-space-2);
+  color: var(--gl-color-text);
+  font-size: var(--yh-text-md);
+  font-weight: var(--yh-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+
+.stock-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.stock-details > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 2px solid var(--gl-color-text-muted);
+  border-bottom: 2px solid var(--gl-color-text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--yh-dur-fast) var(--yh-ease-standard);
+}
+
+.stock-details[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.stock-details__body {
+  padding-top: var(--yh-space-3);
+}
+
+.stock-details__body > .section-title {
+  margin: 0;
+}
+
+.stock-operation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yh-space-2);
+}
+
+.stock-operation-panel .section-title,
+.stock-operation-panel .tiny-text {
+  margin: 0;
+}
+
+@media (max-width: 360px) {
+  .stocktake-count-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-details > summary::after {
+    transition: none;
+  }
 }
 
 /* 极窄屏（iPhone SE / 分屏）：连「1箱=N个」都省掉，名字优先；装箱信息在详情里还有 */
