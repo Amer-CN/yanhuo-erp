@@ -2304,8 +2304,11 @@ async function lookupMissingParents(
     const line = parseRemoteRecord('line', row.data);
     if (line) candidates.add(line.orderId as string);
   }
-  const waiting = await db.remotePendingLines.orderBy('orderId').uniqueKeys();
-  waiting.forEach((id) => candidates.add(String(id)));
+  // Safari/WebKit may reject unique index key cursors (including on an empty table).
+  // The pending table is capped at 10,000 rows, so read values without an index cursor
+  // and deduplicate parent ids in memory.
+  const waiting = await db.remotePendingLines.toArray();
+  waiting.forEach(({ orderId }) => candidates.add(orderId));
   const ids = [...candidates].filter((id) => !pageParents.has(id) &&
     !context.tombstones.has(id) && !context.attempted.has(id)).sort();
   if (ids.length === 0) return [];

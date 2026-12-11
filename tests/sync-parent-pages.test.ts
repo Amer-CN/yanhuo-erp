@@ -29,6 +29,8 @@ let lookupFailure: string | null;
 let lookupMissingColumn: boolean;
 let onLookup: (() => Promise<void>) | undefined;
 let onPost: (() => Promise<void>) | undefined;
+let failPendingUniqueCursor = false;
+const nativeOpenKeyCursor = IDBIndex.prototype.openKeyCursor;
 
 function remote(kind: Kind, id: string, data: object, updated = BASE, deleted = false): CloudRow {
   return { id: `${kind}:${id}`, record_id: id, kind, data: { ...data }, updated_at: updated,
@@ -99,6 +101,7 @@ beforeEach(async () => {
   await db.open();
   await resetDb();
   store.clear();
+  store.set('yh-sync-disabled', '1');
   cloud = [];
   requests = [];
   lookups = [];
@@ -106,6 +109,7 @@ beforeEach(async () => {
   lookupMissingColumn = false;
   onLookup = undefined;
   onPost = undefined;
+  failPendingUniqueCursor = false;
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, String(value)),
@@ -137,6 +141,62 @@ afterEach(async () => {
   await resetDb();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+// Native request boundary injection models the reported Safari failure; this is not a real iPhone run.
+// Reintroducing uniqueKeys() must break sync here; swallowing the error must lose pending children below.
+describe('Safari 待决父单游标兼容', () => {
+  beforeEach(() => {
+    vi.spyOn(IDBIndex.prototype, 'openKeyCursor').mockImplementation(function (
+      this: IDBIndex, query?: IDBValidKey | IDBKeyRange | null, direction?: IDBCursorDirection
+    ) {
+      if (failPendingUniqueCursor && this.objectStore.name === 'remotePendingLines' &&
+          this.name === 'orderId' && direction === 'nextunique') {
+        throw new DOMException('Unable to open cursor', 'UnknownError');
+      }
+      return nativeOpenKeyCursor.call(this, query, direction);
+    });
+  });
+
+  it('空待决表的 unique cursor 失败不阻断同步，已有订单与明细保留', async () => {
+    failPendingUniqueCursor = true;
+    const order = makeOrder('kept-local', 500);
+    const line = makeLine('kept-line', 'kept-local', 'p1', 1, 500);
+    await db.orders.put(order);
+    await db.lines.put(line);
+
+    await expect(syncNow(CFG)).resolves.toMatchObject({ pulled: 0, deferredLines: 0, hasMore: false });
+
+    expect(await db.orders.get('kept-local')).toEqual(order);
+    expect(await db.lines.get('kept-line')).toEqual(line);
+    expect(await db.remotePendingLines.count()).toBe(0);
+    expect(lookups).toHaveLength(0);
+    expect(store.get('yh-sync-last-sync')).toBeDefined();
+  });
+
+  it('unique cursor 失败时仍从持久待决去重补查旧水位父单并接回全部明细', async () => {
+    failPendingUniqueCursor = true;
+    store.set('yh-sync-last-pull', String(BASE + 1_000_000));
+    store.set('yh-sync-last-replay', localDate());
+    const pending = Array.from({ length: 101 }, (_, i) => ({
+      id: `waiting-a-${i}`, orderId: 'a-parent', row: lineRow(`waiting-a-${i}`, 'a-parent'), receivedAt: BASE
+    }));
+    pending.push({ id: 'waiting-z', orderId: 'z-parent', row: lineRow('waiting-z', 'z-parent'), receivedAt: BASE });
+    await db.remotePendingLines.bulkPut(pending);
+    cloud = [remote('order', 'a-parent', makeOrder('a-parent', 50_500), BASE), orderRow('z-parent', BASE)];
+
+    await expect(syncNow(CFG)).resolves.toMatchObject({ deferredLines: 0, hasMore: false });
+
+    expect(lookups.map((url) => inValues(url.searchParams.get('record_id')!))).toEqual([['a-parent', 'z-parent']]);
+    expect(await db.orders.get('a-parent')).toMatchObject({ totalFen: 50_500 });
+    expect(await db.orders.get('z-parent')).toMatchObject({ totalFen: 500 });
+    expect(await db.lines.count()).toBe(102);
+    expect(await db.lines.get('waiting-a-100')).toMatchObject({ orderId: 'a-parent', amountFen: 500 });
+    expect(await db.lines.get('waiting-z')).toMatchObject({ orderId: 'z-parent', amountFen: 500 });
+    expect(await db.remotePendingLines.count()).toBe(0);
+    expect(store.get('yh-sync-last-pull')).toBe(String(BASE + 1_000_000));
+    expect(store.get('yh-sync-last-sync')).toBeDefined();
+  });
 });
 
 describe('跨页父子与持久待决', () => {
