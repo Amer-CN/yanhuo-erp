@@ -3,6 +3,7 @@
 
 import type { Adjustment, Batch, SaleLine, SalesOrder, Session, SessionSummary } from './types';
 import { addDays, isoToLocalDate, localDate, MS_PER_DAY } from './util';
+import { fifoSweep } from './fifoSweep';
 
 /** 有效订单（排除整单作废） */
 export function activeOrderIds(orders: SalesOrder[]): Set<string> {
@@ -169,6 +170,10 @@ export function fifoAllocate(
   orders: SalesOrder[],
   lines: SaleLine[]
 ): FifoResult {
+  const swept = fifoSweep(batches, orders, lines, batchOrderKey);
+  if (swept) return swept;
+
+  // Preserve nonthrowing legacy arithmetic/order semantics for malformed historical rows.
   const orderTime = new Map<string, string>();
   for (const o of orders) if (!o.voided) orderTime.set(o.id, o.createdAt);
 

@@ -10,6 +10,10 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "perf": "vitest run --config vitest.perf.config.ts",
+    "perf:input": "node scripts/perf-input.mjs",
+    "perf:algorithm": "vitest run --config vitest.perf.algorithm.config.ts",
+    "test:perf-algorithm": "vitest run tests/perf-workloads.test.ts tests/fifo-performance.test.ts tests/repo-performance.test.ts",
+    "test:perf-input-launcher": "node --test scripts/perf-input-launcher.test.mjs",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },
