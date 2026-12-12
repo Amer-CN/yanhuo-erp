@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/db';
 import { addPatchedRecord, closeSession, createAdjustment, createBatch, createProduct, loadAll, saveRecord, undoPatchedRecord, updateProduct, updateRecord, type ProductInput, type RecordInput, type RecordLineInput } from '../src/db/repo';
-import { DEVICE, resetDb } from './helpers';
+import { DEVICE, makeProduct, resetDb } from './helpers';
 
 const MAX = Number.MAX_SAFE_INTEGER;
 const product: ProductInput = { name: '炮', category: '炮', unitBase: '个', boxQty: 10, priceList: 100, negotiable: true };
 const line = (patch: Partial<RecordLineInput> = {}): RecordLineInput => ({ productId: 'p1', qtyBase: 1, qty: 1, unit: 'base', listUnitPriceFen: 100, unitPriceFen: 100, amountFen: 100, ...patch });
 const input = (lines: RecordLineInput[]): RecordInput => ({ deviceId: DEVICE, operator: '我', payMethod: 'cash', lines });
 const state = async () => ({ data: await loadAll(), outbox: await db.outbox.toArray() });
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  await db.products.put(makeProduct('p1'));
+});
 
 describe('public numeric writer boundaries', () => {
   for (const field of ['boxQty', 'priceList', 'sortOrder'] as const) {

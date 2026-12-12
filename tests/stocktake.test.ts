@@ -231,6 +231,47 @@ describe('single-product stocktake command', () => {
     expect(rows[0].id).toBe('a-cancel-positive');
   });
 
+  it('allows the exact safe-integer contribution boundary', async () => {
+    const qtyBase = Number.MAX_SAFE_INTEGER - 24;
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('b1', 'p1', qtyBase, 125));
+    const expected = await readStocktakeSnapshot('p1');
+    expect(expected.qtyBase).toBe(qtyBase);
+
+    const result = await saveStocktake({ expected, actualQtyBase: Number.MAX_SAFE_INTEGER }, DEVICE);
+
+    expect(result).toMatchObject({ status: 'saved', adjustment: { qtyBase: 24, type: 'correction' } });
+    const stock = inventoryMap(
+      await db.batches.toArray(),
+      await db.orders.toArray(),
+      await db.lines.toArray(),
+      await db.adjustments.toArray()
+    );
+    expect(stock.get('p1')).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it('rejects a negative adjustment that would overflow total contribution magnitude', async () => {
+    await db.products.put(makeProduct('p1'));
+    await db.batches.put(makeBatch('b1', 'p1', Number.MAX_SAFE_INTEGER, 125));
+    const expected = await readStocktakeSnapshot('p1');
+    expect(expected.qtyBase).toBe(Number.MAX_SAFE_INTEGER);
+
+    await expectStocktakeError(saveStocktake({ expected, actualQtyBase: 0 }, DEVICE), 'INVALID_QTY');
+
+    expect(await db.adjustments.count()).toBe(0);
+    expect(await db.outbox.count()).toBe(0);
+    expect(
+      (
+        await inventoryMap(
+          await db.batches.toArray(),
+          await db.orders.toArray(),
+          await db.lines.toArray(),
+          await db.adjustments.toArray()
+        )
+      ).get('p1')
+    ).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('rejects a baseline after restore increments the data generation', async () => {
     await seed();
     const expected = await readStocktakeSnapshot('p1');

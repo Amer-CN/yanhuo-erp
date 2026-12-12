@@ -125,7 +125,7 @@ describe('recovery/write-generation race', () => {
   });
 
   it('continues accepting new offline writes after recovery leaves sync persistently paused', async () => {
-    await restoreLocalBackup(file());
+    await restoreLocalBackup(file({ products: [makeProduct('restored-product')] }));
     const adjustment = await createAdjustment({ productId: 'restored-product', qtyBase: 2, type: 'correction' }, DEVICE);
     expect(await readSyncControl()).toMatchObject({ paused: true, maintenance: false });
     expect(await db.adjustments.get(adjustment.id)).toMatchObject({ qtyBase: 2 });
@@ -150,6 +150,7 @@ describe('recovery/write-generation race', () => {
       return Reflect.apply(originalTransaction, db, args);
     }) as typeof db.transaction);
 
+    await db.products.put(makeProduct('committed-before-recovery'));
     const writing = createAdjustment({ productId: 'committed-before-recovery', qtyBase: 3, type: 'correction' }, DEVICE);
     void writing.catch(() => {});
     try {
@@ -173,13 +174,14 @@ describe('recovery/write-generation race', () => {
     let held = false;
     vi.spyOn(db, 'transaction').mockImplementation(((...args: unknown[]) => {
       const [mode, tables] = args;
-      if (!held && mode === 'rw' && Array.isArray(tables) && tables.length === 3 && tables.includes(db.adjustments)) {
+      if (!held && mode === 'rw' && Array.isArray(tables) && tables.includes(db.products) && tables.includes(db.adjustments) && tables.includes(db.outbox) && tables.includes(db.syncMeta)) {
         held = true;
         entered.resolve();
         return release.promise.then(() => Reflect.apply(originalTransaction, db, args));
       }
       return Reflect.apply(originalTransaction, db, args);
     }) as typeof db.transaction);
+    await db.products.put(makeProduct('old-product'));
     const writing = createAdjustment({ productId: 'old-product', qtyBase: 2, type: 'correction' }, DEVICE);
     void writing.catch(() => {});
     try {

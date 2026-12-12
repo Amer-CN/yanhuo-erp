@@ -36,7 +36,8 @@
 计划编写基线：`main` / `f3fe2f8576e5d1ec4cdd804deffe057b8759127b`。实施分支 `single-product-stocktake` 从此提交创建；初始HEAD已核对一致，基线 `pnpm test`：45文件/822测试通过。
 
 - Create `src/db/stocktake.ts`：只负责单品盘点快照、基线校验与原子保存。
-- Create `tests/stocktake.test.ts`：真实 fake-indexeddb 事务及竞态测试。
+- Modify `src/db/repo.ts`：仓库的 adjustment/opening/purchase 写入在同一事务内校验 active product；删除商品在事务内复核是否新增流水，并与这些库存写入共享产品表序列化。generic stock commands 也统一拒绝 absent/archived 产品；不加云 schema。销售合同不扩展。
+- Create `tests/stocktake.test.ts`、`tests/stock-write-availability.test.ts`：fake-indexeddb 原子提交、精度边界及删除/进货/结转/调整写入事务排序测试。
 - Create `src/ui/stocktakeInput.ts`、`tests/stocktake-input.test.ts`：盘点专用严格整数解析与箱散换算，不改其他流程的旧归一化规则。
 - Create `src/ui/StocktakeForm.tsx`：实数表单、基线变化提示、重新核对与错误展示。
 - Modify `src/ui/pages/StockPage.tsx`：接表单、统一 busy 门、折叠原有详情/低频操作及显示效期摘要。
@@ -64,20 +65,20 @@
 
 - [x] **Step 1: 写数据命令失败测试。** 用 `beforeEach(resetDb)` 和既有 makeProduct/makeBatch/makeOrder/makeLine/makeAdjustment，不 mock 核心计算。断言矩阵：
 
-  | 测试名                                                    | 输入/动作                                                           | 必须断言                                                          |
-  | --------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-  | `saves shortage as one loss and one outbox row`           | 商品箱规10，批次24；实数23                                          | 调整 `qtyBase=-1,type='loss'`，库存23，恰好一行 `adjustment:<id>` |
-  | `saves surplus and explicit zero`                         | 分别 24→27、24→0                                                    | 差额+3/-24，类型 correction/loss，原批次不改                      |
-  | `negative book stock can be counted`                      | 账面-3→实数0                                                        | +3 correction，库存0                                              |
-  | `matching count writes nothing`                           | 24→24                                                               | unchanged，调整/outbox 都不增                                     |
-  | `rejects stale stock inputs`                              | 快照后新增进货/销售/调整，或删除批次/作废/恢复订单                  | STOCK_CHANGED；业务表/outbox 无额外写入                           |
-  | `detects equal-net different movements`                   | 快照后新增-1/+1两条调整                                             | 净值仍24但拒绝旧快照                                              |
-  | `ignores unrelated product movement`                      | 只改变p2                                                            | p1旧快照仍可用                                                    |
-  | `rejects missing archived or repacked product`            | 删除/停用/改 boxQty 或 unitBase                                     | unavailable或changed；不写调整                                    |
-  | `rejects unsafe quantities`                               | NaN、Infinity、-1、1.5、MAX_SAFE_INTEGER+1；不安全差额/已有贡献数量 | INVALID_QTY，不写库                                               |
-| `rejects physical count that overflows projected contribution magnitude` | 已抵消的正/负流水保持合法净数，盘点后加入MAX_SAFE实物数 | INVALID_QTY；调整/outbox均不落，库存仍保持原净数 |
-  | `fences identical data restored in new generation`        | 快照后 runMaintenance 空操作，数据不变                              | SYNC_GENERATION_MISMATCH；普通 pause 不阻止新盘点                 |
-  | `serializes competing saves and rolls back queue failure` | 同 expected 并发两次；另一次 spy outbox.bulkPut 抛错                | 前者最多1调整/1队列，后者两者均回滚                               |
+  | 测试名                                                                   | 输入/动作                                                           | 必须断言                                                          |
+  | ------------------------------------------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+  | `saves shortage as one loss and one outbox row`                          | 商品箱规10，批次24；实数23                                          | 调整 `qtyBase=-1,type='loss'`，库存23，恰好一行 `adjustment:<id>` |
+  | `saves surplus and explicit zero`                                        | 分别 24→27、24→0                                                    | 差额+3/-24，类型 correction/loss，原批次不改                      |
+  | `negative book stock can be counted`                                     | 账面-3→实数0                                                        | +3 correction，库存0                                              |
+  | `matching count writes nothing`                                          | 24→24                                                               | unchanged，调整/outbox 都不增                                     |
+  | `rejects stale stock inputs`                                             | 快照后新增进货/销售/调整，或删除批次/作废/恢复订单                  | STOCK_CHANGED；业务表/outbox 无额外写入                           |
+  | `detects equal-net different movements`                                  | 快照后新增-1/+1两条调整                                             | 净值仍24但拒绝旧快照                                              |
+  | `ignores unrelated product movement`                                     | 只改变p2                                                            | p1旧快照仍可用                                                    |
+  | `rejects missing archived or repacked product`                           | 删除/停用/改 boxQty 或 unitBase                                     | unavailable或changed；不写调整                                    |
+  | `rejects unsafe quantities`                                              | NaN、Infinity、-1、1.5、MAX_SAFE_INTEGER+1；不安全差额/已有贡献数量 | INVALID_QTY，不写库                                               |
+  | `rejects physical count that overflows projected contribution magnitude` | 已抵消的正/负流水保持合法净数，盘点后加入MAX_SAFE实物数             | INVALID_QTY；调整/outbox均不落，库存仍保持原净数                  |
+  | `fences identical data restored in new generation`                       | 快照后 runMaintenance 空操作，数据不变                              | SYNC_GENERATION_MISMATCH；普通 pause 不阻止新盘点                 |
+  | `serializes competing saves and rolls back queue failure`                | 同 expected 并发两次；另一次 spy outbox.bulkPut 抛错                | 前者最多1调整/1队列，后者两者均回滚                               |
 
 - [x] **Step 2: 运行 RED。** `pnpm exec vitest run tests/stocktake.test.ts`，确认因新命令缺失失败，而非环境/夹具错误。
 - [x] **Step 3: 实现快照与保存。** 查询相关 `batches/lines/adjustments` 的 productId 索引，只 bulkGet 相关订单。对相关行按 id 稳定排序，用 canonicalJson 生成内容指纹（商品身份/箱规/基本单位/停用状态、批次 id/数量、明细 id/orderId/数量、对应订单 id/voided、调整 id/数量）；不同流水即使净值相同也要不同指纹，不用 updatedAt 单独代表版本。验证每个数量为安全整数，并以 BigInt 检查贡献绝对值总和和差额的安全边界，再复用 inventoryMap 计算，避免浮点溢出后抵消成貌似安全的数。
@@ -119,7 +120,7 @@
 
 **Interfaces:** Consumes Task 2 的“查看批次”“更多操作”和盘点入口；两份旧回归仍走原损耗/结转功能，不替换成新盘点来制造通过。
 
-- [x] **Step 1: 建立结转 E2E 安全护栏测试并运行 RED。** Create `scripts/test_e2e_opening_stock_guard.py` with cases for loopback IPv4/IPv6/localhost accept, public IP/host, userinfo and non-http scheme rejection, plus external request URL denial. Run `python scripts/test_e2e_opening_stock_guard.py`; expected failure is missing guard functions, not Playwright. 同时已先跑 `python scripts/e2e-ui-edge.py --base http://127.0.0.1:4182/` 和 `python scripts/e2e-opening-stock.py --base http://127.0.0.1:4182/` 记录折叠前置造成的 5/12 与批次标题失败；这些已留在本地执行记录，不修改既有功能断言掩盖。
+- [x] **Step 1: 建立结转 URL guard 与库存写入可用性测试并运行 RED。** 额外写入 `tests/stock-write-availability.test.ts`：删除/停用后 purchase/opening/adjustment 均原子拒绝；gate 真实 Dexie transactions，覆盖 delete-first 拒绝后续库存写、库存写-first 将 product 改停用。已验证原实现会在 delete-first 后仍创建 orphan 库存行、库存写-first 删除竞态也会物理删除，RED 均复现。销售写入原本与删除共享 `lines` 事务锁，本轮不新增销售校验合同。 Create `scripts/test_e2e_opening_stock_guard.py` with cases for loopback IPv4/IPv6/localhost accept, public IP/host, userinfo and non-http scheme rejection, plus external request URL denial. Run `python scripts/test_e2e_opening_stock_guard.py`; expected failure is missing guard functions, not Playwright. 同时已先跑 `python scripts/e2e-ui-edge.py --base http://127.0.0.1:4182/` 和 `python scripts/e2e-opening-stock.py --base http://127.0.0.1:4182/` 记录折叠前置造成的 5/12 与批次标题失败；这些已留在本地执行记录，不修改既有功能断言掩盖。
 - [x] **Step 2: 实现安全护栏并适配导航，保留原断言。** 在 `e2e-opening-stock.py` 实现 loopback base guard 与非本地 request abort，再运行 guard unittest GREEN。ui-edge 的 fill/draft/helper及直接输入位置先展开“更多操作”；结转脚本先展开“更多操作”，查看批次时展开“查看批次”，从结转返回仍验证账面实数、固定零成本标签、重复提交及与今日进货隔离。进入结转子流程时盘点表单收起、已填实际数保留且不保存；返回再显示。原草稿隔离、busy、计时器清理、失败重试与历史按钮结构断言全部保留。
 - [x] **Step 3: 加 CI 和使用说明。** action在既有结转测试后追加阻塞 `python scripts/test_e2e_opening_stock_guard.py` 与 `python scripts/e2e-stocktake.py --base http://127.0.0.1:4173/`，不新开服务器或加continue-on-error。使用说明明确“库存→商品→填实际数量→保存”、0与空白区别、同数不留盘点记录、重新核对、损耗/结转折叠位置、新货走进货、先暂停两台销售该货并同步后盘点更稳。不要顺手修其他旧文档问题。
 - [x] **Step 4: 全面本地验证。** 运行 `pnpm test`、`pnpm lint`、`pnpm build`，记录真实文件/用例数与 warning/exit code；新构建 preview 仅监听127.0.0.1并使用严格端口（CI固定4173）。在新构建上运行 guard unit、stocktake、ui-edge、opening-stock、smoke；sheet-keyboard 按 `SHEET_BASE` 重跑，确认details可键盘展开且焦点陷阱/返回行为未破坏。只跑mock同步，不设置真实SYNC_URL/SYNC_KEY/SYNC_LEDGER。按运维手册§12执行其他适用门禁，环境缺失如实记未验证。检查diff：不动数据模型/schema/真实云端；读写基线都含代际；同数无队列；旧功能未删；不全量格式化。
@@ -130,6 +131,6 @@
 
 覆盖映射：交互及折叠/效期→Task 2；数量及安全整数→Tasks 1–2；原子性/陈旧快照/恢复/并发→Task 1；旧能力/CI/说明/本地证据→Task 3。三任务串行依赖，不允许并行改 StockPage 或共享CSS。
 
-计划自查：五项Review Focus均已对应到测试或 E2E；新接口无schema迁移。首次独立审查的两项Important均按失败回归修复并通过；没有做第二次独立复审，复审后本地候选未合并。已用隔离worktree实现本地候选，具体通过/未验证结果记于 `.superpowers/sdd/2026-12-12-single-product-stocktake/progress.md`。首次安全整数及满箱散件解析是实施者的技术决定，不代表扩大商品管理需求。目标手机/iOS键盘、生产云和双设备未同步并发仍未验收。
+计划自查：五项Review Focus均已对应到测试或 E2E；新接口无schema迁移。独立审查发现的数值溢出、失效商品入口及删除/库存写入竞争均按失败回归修复；最终复审已通过，本地候选未合并。已用隔离worktree实现本地候选，具体通过/未验证结果记于 `.superpowers/sdd/2026-12-12-single-product-stocktake/progress.md`。首次安全整数及满箱散件解析是实施者的技术决定，不代表扩大商品管理需求。目标手机/iOS键盘、生产云和双设备未同步并发仍未验收。
 
-交付只是本地候选。目标手机/iOS键盘、实际两设备同步及未同步同商品同时销售/盘点仍须另行验收；浏览器多页与fake-indexeddb不能证明这些外部边界。不得据本计划push或部署。
+用户已在后续明确授权提交并部署静态前端；该授权不包含生产 SQL、切换账本或真实账本写入。目标手机/iOS键盘、实际两设备同步及未同步同商品同时销售/盘点仍须另行验收；浏览器多页与fake-indexeddb不能证明这些外部边界。

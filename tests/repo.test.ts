@@ -52,10 +52,14 @@ function input(lines: RecordLineInput[], overrides: Partial<RecordInput> = {}): 
   return { deviceId: DEVICE, operator: '我', payMethod: 'cash', lines, ...overrides };
 }
 
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  await db.products.put(makeProduct('p1'));
+});
 
 describe('saveRecord', () => {
   it('新建自动开一场，金额=明细之和，outbox 有 order + 每条 line', async () => {
+    await db.products.put(makeProduct('p2'));
     const order = await saveRecord(input([line(1800), line(500, { productId: 'p2', qtyBase: 2 })]));
 
     expect(order.sessionId).toBeTruthy();
@@ -178,6 +182,7 @@ describe('updateRecord / deleteRecord', () => {
     expect(await db.outbox.count()).toBe(0);
   });
   it('编辑整组替换明细，旧 line 入队 delete，totalFen 重算', async () => {
+    await db.products.put(makeProduct('p2'));
     const order = await saveRecord(input([line(1800)]));
     const oldLines = await db.lines.where('orderId').equals(order.id).toArray();
     expect(oldLines).toHaveLength(1);
@@ -373,6 +378,7 @@ describe('跨场次 FIFO 快照', () => {
   });
   // 删除/作废早单释放 100 分的货，后场从 300 分改扣 100 分；恢复则反向。
   it.each(['void', 'restore', 'update', 'delete', 'undo'] as const)('%s 早单后更新其他已结账场次', async (action) => {
+    await db.products.put(makeProduct('p2'));
     await db.batches.bulkPut([makeBatch('cheap', 'p1', 1, 100), makeBatch('dear', 'p1', 2, 300, '2026-11-02')]);
     await db.sessions.bulkPut([makeSession('early'), makeSession('later'), makeSession('unrelated')]);
     await db.orders.bulkPut([
