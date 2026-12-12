@@ -9,7 +9,7 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from e2e_util import wait_for_save_receipt, wait_for_toast
 
@@ -108,8 +108,16 @@ def main() -> int:
         page.wait_for_selector(".picker .prod-btn", timeout=5000)
         page.locator(".picker .prod-btn").first.click()
         page.wait_for_selector(".picker", state="detached", timeout=5000)
-        page.get_by_label("数量", exact=False).fill("3")
-        page.get_by_label("进价", exact=False).fill("12")
+        # ProductPicker intentionally focuses quantity on the next animation frame. Wait for that
+        # handoff before filling fields, or a slow CI frame can steal focus back while the next
+        # fill runs (the old selector-only sequence intermittently entered `12` into quantity).
+        qty_input = page.get_by_label("数量（挂）", exact=True)
+        cost_input = page.get_by_label("进价（元 / 挂）", exact=True)
+        expect(qty_input).to_be_focused(timeout=5000)
+        qty_input.fill("3")
+        expect(qty_input).to_have_value("3")
+        cost_input.fill("12")
+        expect(cost_input).to_have_value("12")
         shot(page, "04-进货.png")
         page.get_by_role("button", name="保存这一条").click()
         # 上一条「已记 1 单」的撤销 toast 会先被读到；等目标文案出现再断言
