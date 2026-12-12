@@ -224,23 +224,38 @@ export async function updateProduct(id: string, patch: Partial<ProductInput> & {
   );
 }
 
+async function hasProductStockUsage(id: string): Promise<boolean> {
+  return (
+    (await db.batches.where('productId').equals(id).count()) +
+      (await db.lines.where('productId').equals(id).count()) +
+      (await db.adjustments.where('productId').equals(id).count()) >
+    0
+  );
+}
+
 export async function deleteProduct(id: string): Promise<void> {
   const generation = await captureWriteGeneration();
-  // 有流水的商品不能删，只能停用
-  const used =
-    (await db.batches.where('productId').equals(id).count()) +
-    (await db.lines.where('productId').equals(id).count()) +
-    (await db.adjustments.where('productId').equals(id).count());
-  if (used > 0) {
-    await updateProduct(id, { archived: true }, generation);
-    return;
-  }
+  const items: OutboxItem[] = [];
   await writeWithOutbox(
-    [db.products],
+    [db.products, db.batches, db.lines, db.adjustments],
     async () => {
+      const current = await db.products.get(id);
+      if (!current) {
+        // Preserve the old missing-target no-op when stock/detail rows still reference the id.
+        if (!(await hasProductStockUsage(id))) items.push({ kind: 'product', recordId: id, op: 'delete' });
+        return;
+      }
+      // Inventory writers include products in their transaction. Check usage and change/delete
+      // the product in this same transaction so a concurrent stock write cannot orphan a row.
+      if (await hasProductStockUsage(id)) {
+        await db.products.put({ ...current, archived: true, updatedAt: nowIso() });
+        items.push({ kind: 'product', recordId: id });
+        return;
+      }
       await db.products.delete(id);
+      items.push({ kind: 'product', recordId: id, op: 'delete' });
     },
-    [{ kind: 'product', recordId: id, op: 'delete' }],
+    items,
     generation
   );
 }
@@ -266,6 +281,13 @@ export interface BatchInput {
 function isFifoLast(siblings: Batch[], batch: Batch): boolean {
   const key = batchOrderKey(batch);
   return siblings.every((b) => b.id === batch.id || batchOrderKey(b) < key);
+}
+
+async function assertActiveProduct(productId: string): Promise<void> {
+  const product = await db.products.get(productId);
+  if (!product || product.archived) {
+    throw new RecordError('PRODUCT_NOT_FOUND', '商品已不存在或已停用，不能继续写库存');
+  }
 }
 
 async function writeBatch(
@@ -307,8 +329,9 @@ async function writeBatch(
     updatedAt: createdAt
   };
   await writeWithOutbox(
-    [db.batches],
+    [db.products, db.batches],
     async () => {
+      await assertActiveProduct(input.productId);
       await db.batches.put(b);
     },
     [{ kind: 'batch', recordId: b.id }],
@@ -404,7 +427,8 @@ export type RecordErrorCode =
   | 'ALREADY_CLOSED'
   | 'NOT_CLOSED'
   | 'NEXT_SESSION_STARTED'
-  | 'BATCH_IN_USE';
+  | 'BATCH_IN_USE'
+  | 'PRODUCT_NOT_FOUND';
 
 export class RecordError extends Error {
   code: RecordErrorCode;
@@ -1271,8 +1295,9 @@ export async function createAdjustment(
     updatedAt: createdAt
   };
   await writeWithOutbox(
-    [db.adjustments],
+    [db.products, db.adjustments],
     async () => {
+      await assertActiveProduct(input.productId);
       await db.adjustments.put(a);
     },
     [{ kind: 'adjustment', recordId: a.id }],

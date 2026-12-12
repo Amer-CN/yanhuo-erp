@@ -4,10 +4,10 @@ description: 安装 Python/Playwright、构建并启动 dev(5173) 与 preview(41
 inputs:
   node-version:
     description: Node 版本
-    default: "22"
+    default: '22'
   pnpm-version:
     description: pnpm 版本
-    default: "12"
+    default: '12'
 
 runs:
   using: composite
@@ -138,9 +138,17 @@ runs:
       shell: bash
       run: python scripts/e2e-update.py --dist dist
 
+    - name: e2e opening stock URL guard
+      shell: bash
+      run: python scripts/test_e2e_opening_stock_guard.py
+
     - name: e2e opening stock (zero-cost carryover)
       shell: bash
       run: python scripts/e2e-opening-stock.py --base http://127.0.0.1:4173/
+
+    - name: e2e direct stocktake
+      shell: bash
+      run: python scripts/e2e-stocktake.py --base http://127.0.0.1:4173/
 
     # 实际 SQL/RLS、PostgREST HTTP、多连接并发需独立测试环境，按运维手册另行执行。
     # 此 action 不调用缺环境即失败的协议脚本，也不把环境缺失记成通过或 skip。
