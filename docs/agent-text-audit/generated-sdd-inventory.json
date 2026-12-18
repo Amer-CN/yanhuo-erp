@@ -1,0 +1,427 @@
+{
+  "scope": "Git-ignored generated SDD artifacts; not part of main inventory nor a standard loader",
+  "fileCount": 84,
+  "bytes": 625183.0,
+  "files": [
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/final-branch-review.md",
+      "bytes": 22547,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/progress.md",
+      "bytes": 28292,
+      "category": "ledger"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-1-brief.md",
+      "bytes": 4162,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-1-report.md",
+      "bytes": 9735,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2-brief.md",
+      "bytes": 2907,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2-integration-notes.md",
+      "bytes": 4005,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2a-brief.md",
+      "bytes": 4619,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2a-report.md",
+      "bytes": 9571,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2b-brief.md",
+      "bytes": 6187,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2b-report.md",
+      "bytes": 21189,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-2b-review.md",
+      "bytes": 6017,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3-brief.md",
+      "bytes": 2237,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3-integration-notes.md",
+      "bytes": 5805,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3a-brief.md",
+      "bytes": 4614,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3a-final-review.md",
+      "bytes": 12112,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3a-fix-1-brief.md",
+      "bytes": 6644,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3a-report.md",
+      "bytes": 14566,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3a-review.md",
+      "bytes": 10082,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3b-brief.md",
+      "bytes": 5717,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3b-final-review.md",
+      "bytes": 4077,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3b-report.md",
+      "bytes": 15112,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-3b-review.md",
+      "bytes": 5718,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4-brief.md",
+      "bytes": 2716,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4-remaining-boundaries.md",
+      "bytes": 3845,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4a-brief.md",
+      "bytes": 3715,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4a-report.md",
+      "bytes": 4112,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4a-review.md",
+      "bytes": 4009,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4b-brief.md",
+      "bytes": 3073,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4b-report.md",
+      "bytes": 6774,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4b-rereview.md",
+      "bytes": 3082,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4b-review.md",
+      "bytes": 4984,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4c-final-review.md",
+      "bytes": 8201,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4c-import-aggregate-brief.md",
+      "bytes": 3895,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4c-report.md",
+      "bytes": 12019,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4c-review.md",
+      "bytes": 12008,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4d-control-brief.md",
+      "bytes": 4837,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4d-final-review.md",
+      "bytes": 5634,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4d-report.md",
+      "bytes": 7445,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4d-review.md",
+      "bytes": 17063,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4e-aggregate-number-brief.md",
+      "bytes": 4042,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4e-report.md",
+      "bytes": 4031,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-4e-review.md",
+      "bytes": 13738,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5-brief.md",
+      "bytes": 1969,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5a-report.md",
+      "bytes": 12012,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5a-review.md",
+      "bytes": 20844,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5a-runtime-report.md",
+      "bytes": 6585,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5a-runtime-review.md",
+      "bytes": 13270,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5b-final-review.md",
+      "bytes": 4263,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5b-numeric-brief.md",
+      "bytes": 3457,
+      "category": "brief"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5b-report.md",
+      "bytes": 6946,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5b-review.md",
+      "bytes": 7642,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5c-final-review.md",
+      "bytes": 6208,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5c-model-report.md",
+      "bytes": 13132,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-5c-review.md",
+      "bytes": 8168,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-07-formal-state-machine-audit/task-6-gate-review.md",
+      "bytes": 2377,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/final-branch-evidence-review.md",
+      "bytes": 10915,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/final-branch-source-review.md",
+      "bytes": 7735,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/progress.md",
+      "bytes": 7674,
+      "category": "ledger"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C3-report.md",
+      "bytes": 8593,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C4-report.md",
+      "bytes": 6748,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-acceptance-readme.md",
+      "bytes": 4138,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-acceptance-result.md",
+      "bytes": 4222,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-final-review.md",
+      "bytes": 5210,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-fix-report.md",
+      "bytes": 4423,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-policy-options.md",
+      "bytes": 9194,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C5-report.md",
+      "bytes": 13458,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-acceptance-notes.md",
+      "bytes": 4165,
+      "category": "artifact"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-final-review.md",
+      "bytes": 3096,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-fix-report.md",
+      "bytes": 5216,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-extra-C6-report.md",
+      "bytes": 8138,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G19-report.md",
+      "bytes": 4830,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G27-model-review.md",
+      "bytes": 3164,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G27-report.md",
+      "bytes": 11499,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G27-source-review.md",
+      "bytes": 3739,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G28-report.md",
+      "bytes": 7263,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G32-report.md",
+      "bytes": 7868,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G33-report.md",
+      "bytes": 2552,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G39-report.md",
+      "bytes": 6071,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G39-review.md",
+      "bytes": 1963,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G40-report.md",
+      "bytes": 16508,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G6-final-review.md",
+      "bytes": 1495,
+      "category": "review"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G6-fix-report.md",
+      "bytes": 4278,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-08-state-machine-followup/task-sync-G6-report.md",
+      "bytes": 8158,
+      "category": "report"
+    },
+    {
+      "path": ".superpowers/sdd/2026-12-17-agent-text-audit/progress.md",
+      "bytes": 859,
+      "category": "ledger"
+    }
+  ]
+}

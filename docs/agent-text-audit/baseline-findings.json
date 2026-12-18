@@ -1,0 +1,152 @@
+{
+  "generatedFrom": "f3fe2f8576e5d1ec4cdd804deffe057b8759127b",
+  "findings": [
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 28,
+      "message": "missing local target .perf/synthetic-baseline-repeat.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 69,
+      "message": "missing local target .perf/report-publication-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 73,
+      "message": "missing local target .perf/bootstrap-missing-input.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 73,
+      "message": "missing local target .perf/bootstrap-duplicate.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 74,
+      "message": "missing local target .perf/full-suite-report-staging-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 75,
+      "message": "missing local target .perf/build-report-staging-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 77,
+      "message": "missing local target .perf/report-token-validation.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 80,
+      "message": "missing local target .perf/input-report-token-validation.json",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 84,
+      "message": "missing local target .perf/measure-ledger-perf.patch",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-10-performance-measurement.md",
+      "line": 84,
+      "message": "missing local target .perf/candidate-delivery.json",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 14,
+      "message": "missing local target .perf/algorithm-after-single-product-stress-v1.json",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 69,
+      "message": "missing local target .perf/perf-algorithm-tests-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 70,
+      "message": "missing local target .perf/fifo-complete-regression.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 71,
+      "message": "missing local target .perf/repo-optimized-green-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 72,
+      "message": "missing local target .perf/full-suite-algorithm-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 73,
+      "message": "missing local target .perf/build-algorithm-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 73,
+      "message": "missing local target .perf/lint-algorithm-final.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 74,
+      "message": "missing local target .perf/algorithm-after-single-product-stress-v1.log",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 74,
+      "message": "missing local target .perf/algorithm-after-single-product-stress-v1.json",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/superpowers/reports/2026-12-11-algorithm-performance.md",
+      "line": 80,
+      "message": "missing local target .perf/candidate-delivery.json",
+      "severity": "error"
+    },
+    {
+      "rule": "markdown-link",
+      "path": "docs/ux-audit-report-20261112.md",
+      "line": 3,
+      "message": "missing anchor #十八合并后自检跨设备提示--报表细节2026-11-12",
+      "severity": "error"
+    }
+  ]
+}

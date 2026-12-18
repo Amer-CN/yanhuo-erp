@@ -14,6 +14,12 @@
     "perf:algorithm": "vitest run --config vitest.perf.algorithm.config.ts",
     "test:perf-algorithm": "vitest run tests/perf-workloads.test.ts tests/fifo-performance.test.ts tests/repo-performance.test.ts",
     "test:perf-input-launcher": "node --test scripts/perf-input-launcher.test.mjs",
+    "audit:text": "node scripts/agent-text-audit.mjs --root . --baseline docs/agent-text-audit/baseline-findings.json --out docs/agent-text-audit/inventory.json",
+    "test:audit:text": "node --test scripts/agent-text-audit.test.mjs",
+    "audit:ablation": "node scripts/agent-text-ablation.mjs",
+    "test:audit:ablation": "node --test scripts/agent-text-ablation.test.mjs",
+    "test:audit:confirm": "node --test scripts/agent-text-confirm.test.mjs",
+    "test:audit": "pnpm test:audit:text && pnpm test:audit:ablation && pnpm test:audit:confirm",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },

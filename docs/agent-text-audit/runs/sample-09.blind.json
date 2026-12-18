@@ -1,0 +1,104 @@
+{
+  "sample": "sample-09",
+  "task": "单品盘点数量解析",
+  "diff": "diff --git a/src/ui/stocktakeInput.ts b/src/ui/stocktakeInput.ts\nnew file mode 100644\nindex [SHA]..[SHA]\n--- /dev/null\n+++ b/src/ui/stocktakeInput.ts\n@@ -0,0 +1,78 @@\n+/**\n+ * 单品盘点数量解析：把「箱数 / 散件数」两个输入框和商品箱换算因子解析成基础件数。\n+ * 纯函数：不读数据库、不碰 UI、不发网络请求。\n+ */\n+\n+export type StocktakeCountResult =\n+  | { status: 'empty' }\n+  | { status: 'invalid'; message: string }\n+  | { status: 'valid'; qtyBase: number };\n+\n+type ParsedCount = { ok: true; value: number } | { ok: false; message: string };\n+\n+const EDGE_SPACE = /^[\\s\\u3000]+|[\\s\\u3000]+$/g;\n+const FULLWIDTH_DIGITS = /[０-９]/g;\n+const DIGITS_ONLY = /^\\d+$/;\n+\n+function invalid(message: string): StocktakeCountResult {\n+  return { status: 'invalid', message };\n+}\n+\n+function parseCount(raw: string, label: string): ParsedCount {\n+  const half = raw.replace(FULLWIDTH_DIGITS, (ch) =>\n+    String.fromCharCode(ch.charCodeAt(0) - 0xfee0)\n+  );\n+  if (!DIGITS_ONLY.test(half)) {\n+    return { ok: false, message: `${label}必须是非负整数（不接受负数、小数、指数、千分位或文字）` };\n+  }\n+  const value = Number(half);\n+  if (!Number.isSafeInteger(value)) {\n+    return { ok: false, message: `${label}超出安全整数范围` };\n+  }\n+  return { ok: true, value };\n+}\n+\n+/**\n+ * 解析单品盘点输入。箱数与散件数都必须是非负整数；空串与显式 0 不同。\n+ * qtyBase = 箱数 * boxQty + 散件数，总数量必须落在安全整数范围内。\n+ */\n+export function parseStocktakeCount(\n+  boxText: string,\n+  looseText: string,\n+  boxQty: number\n+): StocktakeCountResult {\n+  if (!Number.isSafeInteger(boxQty) || boxQty < 0) {\n+    return invalid('箱换算因子必须是安全非负整数');\n+  }\n+\n+  const box = boxText.replace(EDGE_SPACE, '');\n+  const loose = looseText.replace(EDGE_SPACE, '');\n+\n+  if (box === '' && loose === '') return { status: 'empty' };\n+\n+  // 换算因子不大于 1 时「箱」没有意义，箱数输入框必须留空（显式 0 也算填写）。\n+  if (boxQty <= 1 && box !== '') {\n+    return invalid('箱换算因子不大于 1 时只能填写散件数');\n+  }\n+\n+  let boxes = 0;\n+  if (box !== '') {\n+    const parsed = parseCount(box, '箱数');\n+    if (!parsed.ok) return invalid(parsed.message);\n+    boxes = parsed.value;\n+  }\n+\n+  let looseCount = 0;\n+  if (loose !== '') {\n+    const parsed = parseCount(loose, '散件数');\n+    if (!parsed.ok) return invalid(parsed.message);\n+    looseCount = parsed.value;\n+  }\n+\n+  const qtyBase = boxes * boxQty + looseCount;\n+  if (!Number.isSafeInteger(qtyBase)) {\n+    return invalid('总数量超过安全整数上限');\n+  }\n+\n+  return { status: 'valid', qtyBase };\n+}\ndiff --git a/tests/stocktake-input.test.ts b/tests/stocktake-input.test.ts\nnew file mode 100644\nindex [SHA]..[SHA]\n--- /dev/null\n+++ b/tests/stocktake-input.test.ts\n@@ -0,0 +1,102 @@\n+import { describe, expect, it } from 'vitest';\n+import { parseStocktakeCount } from '../src/ui/stocktakeInput';\n+\n+type Result = ReturnType<typeof parseStocktakeCount>;\n+\n+function expectInvalid(result: Result): void {\n+  expect(result.status).toBe('invalid');\n+  if (result.status === 'invalid') {\n+    expect(typeof result.message).toBe('string');\n+    expect(result.message.length).toBeGreaterThan(0);\n+  }\n+}\n+\n+const MAX = Number.MAX_SAFE_INTEGER;\n+\n+describe('parseStocktakeCount — empty vs explicit zero', () => {\n+  it('returns empty when both inputs are blank', () => {\n+    expect(parseStocktakeCount('', '', 10)).toEqual({ status: 'empty' });\n+    expect(parseStocktakeCount('   ', '\\t\\n', 10)).toEqual({ status: 'empty' });\n+    expect(parseStocktakeCount('\\u3000', '', 10)).toEqual({ status: 'empty' });\n+  });\n+\n+  it('treats explicit 0 as a real count, distinct from empty', () => {\n+    expect(parseStocktakeCount('0', '0', 10)).toEqual({ status: 'valid', qtyBase: 0 });\n+    expect(parseStocktakeCount('', '0', 10)).toEqual({ status: 'valid', qtyBase: 0 });\n+    expect(parseStocktakeCount('0', '', 10)).toEqual({ status: 'valid', qtyBase: 0 });\n+  });\n+});\n+\n+describe('parseStocktakeCount — valid arithmetic', () => {\n+  it('computes box * boxQty + loose', () => {\n+    expect(parseStocktakeCount('2', '3', 10)).toEqual({ status: 'valid', qtyBase: 23 });\n+    expect(parseStocktakeCount('2', '', 10)).toEqual({ status: 'valid', qtyBase: 20 });\n+    expect(parseStocktakeCount('', '3', 10)).toEqual({ status: 'valid', qtyBase: 3 });\n+  });\n+\n+  it('accepts full-width digits and strips leading zeros', () => {\n+    expect(parseStocktakeCount('２', '３', 10)).toEqual({ status: 'valid', qtyBase: 23 });\n+    expect(parseStocktakeCount('１２', '０３', 10)).toEqual({ status: 'valid', qtyBase: 123 });\n+    expect(parseStocktakeCount('007', '03', 10)).toEqual({ status: 'valid', qtyBase: 73 });\n+  });\n+\n+  it('allows leading/trailing ASCII and full-width whitespace', () => {\n+    expect(parseStocktakeCount('  2  ', '\\t3\\n', 10)).toEqual({ status: 'valid', qtyBase: 23 });\n+    expect(parseStocktakeCount('\\u30002\\u3000', '\\u30003', 10)).toEqual({\n+      status: 'valid',\n+      qtyBase: 23\n+    });\n+  });\n+\n+  it('accepts the exact MAX_SAFE_INTEGER boundary', () => {\n+    expect(parseStocktakeCount('', String(MAX), 1)).toEqual({ status: 'valid', qtyBase: MAX });\n+  });\n+});\n+\n+describe('parseStocktakeCount — boxQty validation', () => {\n+  it('rejects unsafe, fractional, negative or non-finite box factors', () => {\n+    expectInvalid(parseStocktakeCount('', '1', -1));\n+    expectInvalid(parseStocktakeCount('', '1', 1.5));\n+    expectInvalid(parseStocktakeCount('', '1', NaN));\n+    expectInvalid(parseStocktakeCount('', '1', Infinity));\n+    expectInvalid(parseStocktakeCount('', '1', MAX + 1));\n+  });\n+\n+  it('allows only loose input when boxQty <= 1', () => {\n+    expectInvalid(parseStocktakeCount('2', '3', 1));\n+    expectInvalid(parseStocktakeCount('2', '3', 0));\n+    expectInvalid(parseStocktakeCount('0', '5', 1));\n+    expect(parseStocktakeCount('', '5', 1)).toEqual({ status: 'valid', qtyBase: 5 });\n+    expect(parseStocktakeCount('', '5', 0)).toEqual({ status: 'valid', qtyBase: 5 });\n+  });\n+});\n+\n+describe('parseStocktakeCount — malformed counts', () => {\n+  it('rejects negatives, decimals and exponents in either field', () => {\n+    for (const bad of ['-1', '1.5', '１.５', '1e3', '1E+2', '+1', '－1']) {\n+      expectInvalid(parseStocktakeCount(bad, '', 10));\n+      expectInvalid(parseStocktakeCount('', bad, 10));\n+    }\n+  });\n+\n+  it('rejects thousands separators, text and internal whitespace', () => {\n+    for (const bad of ['1,000', '１，０００', 'abc', '12a', '1 2']) {\n+      expectInvalid(parseStocktakeCount(bad, '', 10));\n+      expectInvalid(parseStocktakeCount('', bad, 10));\n+    }\n+  });\n+});\n+\n+describe('parseStocktakeCount — overflow', () => {\n+  it('rejects unsafe loose counts and totals beyond MAX_SAFE_INTEGER', () => {\n+    expectInvalid(parseStocktakeCount('', String(MAX + 1), 1));\n+    expectInvalid(parseStocktakeCount('[SHA]', '1', 10));\n+    expectInvalid(parseStocktakeCount(String(MAX), '', 2));\n+  });\n+});\n+\n+describe('parseStocktakeCount — purity', () => {\n+  it('is deterministic across calls', () => {\n+    expect(parseStocktakeCount('2', '3', 10)).toEqual(parseStocktakeCount('2', '3', 10));\n+  });\n+});\n",
+  "build": "vite v6.4.5 building for production...\ntransforming...\n✓ 2128 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/manifest.webmanifest                          0.42 kB\ndist/index.html                                    1.60 kB │ gzip:   0.93 kB\ndist/assets/index-CZRy5dRA.css                   189.84 kB │ gzip:  28.39 kB\ndist/assets/quantityInput-BdH5j7dv.js              0.31 kB │ gzip:   0.29 kB\ndist/assets/plus-BN4vn4kl.js                       0.36 kB │ gzip:   0.28 kB\ndist/assets/ban-DtD2bNOx.js                        0.39 kB │ gzip:   0.30 kB\ndist/assets/trash-BSf5jhHC.js                      0.55 kB │ gzip:   0.35 kB\ndist/assets/sun-DiBlmGQM.js                        1.07 kB │ gzip:   0.49 kB\ndist/assets/ProductPicker-7w0suB7r.js              2.84 kB │ gzip:   1.46 kB\ndist/assets/ProductsPage-Bazt6uqb.js               5.13 kB │ gzip:   2.27 kB\ndist/assets/HistoryPage-Coo5sCBJ.js                5.71 kB │ gzip:   2.42 kB\ndist/assets/workbox-window.prod.es5-BBnX5xw4.js    5.75 kB │ gzip:   2.36 kB\ndist/assets/PurchasePage-CgJHVLhh.js               8.48 kB │ gzip:   3.45 kB\ndist/assets/StockPage-BLqp6dmh.js                 10.55 kB │ gzip:   3.99 kB\ndist/assets/ReportPage-8pofpmJU.js                21.49 kB │ gzip:   6.84 kB\ndist/assets/RecordEditor-BSlllSoF.js              21.90 kB │ gzip:   7.89 kB\ndist/assets/SettingsPage-CEsyt6ma.js              76.49 kB │ gzip:  23.74 kB\ndist/assets/index-Cu-LIBiw.js                    443.50 kB │ gzip: 144.17 kB\n✓ built in 3.69s\n\nPWA v0.21.2\nmode      generateSW\nprecache  25 entries (927.04 KiB)\nfiles generated\n  dist/sw.js\n  dist/workbox-[SHA].js\n",
+  "buildManifest": [
+    {
+      "path": "apple-touch-icon.png",
+      "bytes": 24584
+    },
+    {
+      "path": "assets/ban-DtD2bNOx.js",
+      "bytes": 386
+    },
+    {
+      "path": "assets/HistoryPage-Coo5sCBJ.js",
+      "bytes": 5712
+    },
+    {
+      "path": "assets/index-Cu-LIBiw.js",
+      "bytes": 443503
+    },
+    {
+      "path": "assets/index-CZRy5dRA.css",
+      "bytes": 189840
+    },
+    {
+      "path": "assets/plus-BN4vn4kl.js",
+      "bytes": 358
+    },
+    {
+      "path": "assets/ProductPicker-7w0suB7r.js",
+      "bytes": 2840
+    },
+    {
+      "path": "assets/ProductsPage-Bazt6uqb.js",
+      "bytes": 5133
+    },
+    {
+      "path": "assets/PurchasePage-CgJHVLhh.js",
+      "bytes": 8476
+    },
+    {
+      "path": "assets/quantityInput-BdH5j7dv.js",
+      "bytes": 308
+    },
+    {
+      "path": "assets/RecordEditor-BSlllSoF.js",
+      "bytes": 21897
+    },
+    {
+      "path": "assets/ReportPage-8pofpmJU.js",
+      "bytes": 21494
+    },
+    {
+      "path": "assets/SettingsPage-CEsyt6ma.js",
+      "bytes": 76492
+    },
+    {
+      "path": "assets/StockPage-BLqp6dmh.js",
+      "bytes": 10551
+    },
+    {
+      "path": "assets/sun-DiBlmGQM.js",
+      "bytes": 1069
+    },
+    {
+      "path": "assets/trash-BSf5jhHC.js",
+      "bytes": 551
+    },
+    {
+      "path": "assets/workbox-window.prod.es5-BBnX5xw4.js",
+      "bytes": 5748
+    },
+    {
+      "path": "brand-128.png",
+      "bytes": 16180
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 26558
+    },
+    {
+      "path": "icon-512.png",
+      "bytes": 86005
+    },
+    {
+      "path": "index.html",
+      "bytes": 1603
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 415
+    },
+    {
+      "path": "sw.js",
+      "bytes": 2289
+    },
+    {
+      "path": "workbox-2fbc6a65.js",
+      "bytes": 15026
+    }
+  ]
+}
