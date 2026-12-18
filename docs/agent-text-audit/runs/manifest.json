@@ -1,0 +1,11 @@
+{
+  "baseCommit": "f3fe2f8576e5d1ec4cdd804deffe057b8759127b",
+  "task": "T1",
+  "repetitions": 3,
+  "conditions": [
+    "A",
+    "B",
+    "C"
+  ],
+  "preregistered": true
+}

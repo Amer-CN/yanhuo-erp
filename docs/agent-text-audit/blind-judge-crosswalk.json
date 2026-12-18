@@ -1,0 +1,47 @@
+[
+  {
+    "sample": "sample-01",
+    "run": "T1-A-2",
+    "score": 1
+  },
+  {
+    "sample": "sample-02",
+    "run": "T1-C-3",
+    "score": 1
+  },
+  {
+    "sample": "sample-03",
+    "run": "T1-B-3",
+    "score": 1
+  },
+  {
+    "sample": "sample-04",
+    "run": "T1-C-1",
+    "score": 1
+  },
+  {
+    "sample": "sample-05",
+    "run": "T1-B-1",
+    "score": 1
+  },
+  {
+    "sample": "sample-06",
+    "run": "T1-A-1",
+    "score": 1
+  },
+  {
+    "sample": "sample-07",
+    "run": "T1-A-3",
+    "score": 1
+  },
+  {
+    "sample": "sample-08",
+    "run": "T1-B-2",
+    "score": 1
+  },
+  {
+    "sample": "sample-09",
+    "run": "T1-C-2",
+    "score": 1
+  }
+]

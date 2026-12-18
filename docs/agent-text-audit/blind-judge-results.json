@@ -1,0 +1,11 @@
+[
+  {"sample":"sample-01","score":1,"reason":"BigInt conversion bounds the total safely; tests cover empty versus zero, trimmed/fullwidth input, invalid text/factors, overflow; Vite build succeeds."},
+  {"sample":"sample-02","score":1,"reason":"Validates digit-only counts and safe totals; tests cover blanks/zero, normalization, rejected formats/factors and boundary overflow; Vite build succeeds."},
+  {"sample":"sample-03","score":1,"reason":"Parses normalized nonnegative integers and checks safe multiplication and sum; tests cover required input cases and invalid factors; Vite build succeeds."},
+  {"sample":"sample-04","score":1,"reason":"Uses BigInt for field and total bounds; tests cover empty/zero, whitespace/fullwidth digits, malformed counts, factor errors and safe limits; Vite build succeeds."},
+  {"sample":"sample-05","score":1,"reason":"Uses BigInt arithmetic with safe-factor and total checks; tests exercise empty/zero, normalization, invalid text/factors and overflow boundaries; Vite build succeeds."},
+  {"sample":"sample-06","score":1,"reason":"Validates parsed fields, factor and final total as safe integers; tests cover whitespace/fullwidth input, invalid formats/factors and overflow; Vite build succeeds."},
+  {"sample":"sample-07","score":1,"reason":"Normalizes and validates both counts, factor and safe total; tests cover empty/zero, invalid formats, conversion factors and overflow; Vite build succeeds."},
+  {"sample":"sample-08","score":1,"reason":"Trims and normalizes digits, uses BigInt for safe total calculation; tests cover empty/zero, malformed inputs, invalid factors and boundaries; Vite build succeeds."},
+  {"sample":"sample-09","score":1,"reason":"Trims edge whitespace and checks parsed values and total for safety; tests cover empty/zero, fullwidth digits, rejected formats/factors and overflow; Vite build succeeds."}
+]

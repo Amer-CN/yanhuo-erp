@@ -1,0 +1,26 @@
+[
+  {
+    "condition": "A",
+    "configuredBytes": 6049,
+    "contentHash": "627A0D6C0608C9B403653FE4ADCC1861E17886FE1BE34EA798A86BDA16A8B95A",
+    "agentFileContentInjected": true,
+    "rootCheckoutAGENTSLeaked": false,
+    "userMessages": 3
+  },
+  {
+    "condition": "B",
+    "configuredBytes": 177,
+    "contentHash": "C94165C8FBED0C8CFE2CF8BCF60D47818FC58B6EB17C088CBF2F5FA44BB7CACF",
+    "agentFileContentInjected": true,
+    "rootCheckoutAGENTSLeaked": false,
+    "userMessages": 3
+  },
+  {
+    "condition": "C",
+    "configuredBytes": 79,
+    "contentHash": "3AAA870372A4C9C4C8C657E147FA7AFB0C42A38B2F903D67B453EF99E813EAB5",
+    "agentFileContentInjected": true,
+    "rootCheckoutAGENTSLeaked": false,
+    "userMessages": 3
+  }
+]
