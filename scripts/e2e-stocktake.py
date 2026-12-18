@@ -139,8 +139,8 @@ def bump_recovery_generation(page) -> None:
     }""")
 
 
-def update_product_box_in_ui(context, base: str, product_name: str, old_unit: str, new_box_qty: str) -> None:
-    editor = context.new_page()
+def update_product_box_in_ui(page, base: str, product_name: str, old_unit: str, new_box_qty: str) -> None:
+    editor = page.context.new_page()
     try:
         editor.goto(base, wait_until="networkidle")
         editor.get_by_role("button", name="更多", exact=True).click()
@@ -153,8 +153,8 @@ def update_product_box_in_ui(context, base: str, product_name: str, old_unit: st
         editor.close()
 
 
-def update_product_price_in_ui(context, base: str, product_name: str, unit: str, price: str) -> None:
-    editor = context.new_page()
+def update_product_price_in_ui(page, base: str, product_name: str, unit: str, price: str) -> None:
+    editor = page.context.new_page()
     try:
         editor.goto(base, wait_until="networkidle")
         editor.get_by_role("button", name="更多", exact=True).click()
@@ -167,8 +167,8 @@ def update_product_price_in_ui(context, base: str, product_name: str, unit: str,
         editor.close()
 
 
-def delete_product_in_ui(context, base: str, product_name: str) -> None:
-    editor = context.new_page()
+def delete_product_in_ui(page, base: str, product_name: str) -> None:
+    editor = page.context.new_page()
     try:
         editor.goto(base, wait_until="networkidle")
         editor.get_by_role("button", name="更多", exact=True).click()
@@ -181,8 +181,8 @@ def delete_product_in_ui(context, base: str, product_name: str) -> None:
         editor.close()
 
 
-def archive_product_in_ui(context, base: str, product_name: str) -> None:
-    editor = context.new_page()
+def archive_product_in_ui(page, base: str, product_name: str) -> None:
+    editor = page.context.new_page()
     try:
         editor.goto(base, wait_until="networkidle")
         editor.get_by_role("button", name="更多", exact=True).click()
@@ -274,7 +274,7 @@ def main() -> int:
             expect(dialog.get_by_label("散件（个）", exact=True)).to_have_value("")
             dialog.get_by_label("整箱（箱）", exact=True).fill("1")
             dialog.get_by_label("散件（个）", exact=True).fill("0")
-            update_product_box_in_ui(context, args.base, "二踢脚", "个", "0")
+            update_product_box_in_ui(page, args.base, "二踢脚", "个", "0")
             expect(dialog).to_contain_text("账面库存已变化，请重新核对")
             dialog.get_by_role("button", name="重新核对", exact=True).click()
             expect(dialog.get_by_label("实际数量（个）", exact=True)).to_have_value("0")
@@ -301,7 +301,7 @@ def main() -> int:
             fill_count(page, "1", "2")
             bump_recovery_generation(page)
             # A normal Dexie product write wakes the live query after the simulated data-generation change.
-            update_product_price_in_ui(context, args.base, PRODUCT, "挂", "25.01")
+            update_product_price_in_ui(page, args.base, PRODUCT, "挂", "25.01")
             expect(dialog).to_contain_text("账本已恢复或更换")
             expect(dialog.get_by_label("整箱（箱）", exact=True)).to_have_value("1")
             expect(dialog.get_by_label("散件（挂）", exact=True)).to_have_value("2")
@@ -312,7 +312,7 @@ def main() -> int:
             page.locator(".stock-page li").filter(has_text="二踢脚").click()
             dialog = page.get_by_role("dialog", name="二踢脚", exact=True)
             dialog.get_by_label("实际数量（个）", exact=True).fill("0")
-            delete_product_in_ui(context, args.base, "二踢脚")
+            delete_product_in_ui(page, args.base, "二踢脚")
             expect(dialog).to_contain_text("这个商品已删除或停用")
             expect(dialog.get_by_label("实际数量（个）", exact=True)).to_have_value("0")
             expect(dialog.get_by_role("button", name="商品不可用", exact=True)).to_be_disabled()
@@ -325,7 +325,7 @@ def main() -> int:
             page.locator(".stock-page li").filter(has_text="加特林").click()
             dialog = page.get_by_role("dialog", name="加特林", exact=True)
             dialog.get_by_label("整箱（箱）", exact=True).fill("0")
-            archive_product_in_ui(context, args.base, "加特林")
+            archive_product_in_ui(page, args.base, "加特林")
             expect(dialog).to_contain_text("这个商品已删除或停用")
             expect(dialog.get_by_label("整箱（箱）", exact=True)).to_have_value("0")
             operations_toggle = dialog.locator("details").filter(has_text="更多操作")

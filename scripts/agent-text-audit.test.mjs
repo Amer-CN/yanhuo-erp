@@ -180,6 +180,21 @@ describe('auditText', () => {
     assert.match(result.safetyAnalysis.e2e, /runtime/i);
   });
 
+  it('recognizes stocktake helper pages as children of the guarded page context', async () => {
+    const root = await fixture();
+    await writeFile(path.join(root, 'README.md'), '# test\n', 'utf8');
+    const scriptPath = fileURLToPath(new URL('./e2e-stocktake.py', import.meta.url));
+    const source = await readFile(scriptPath, 'utf8');
+    await writeFile(path.join(root, 'scripts', 'e2e-stocktake.py'), source, 'utf8');
+
+    const result = await auditText(root);
+
+    assert.deepEqual(result.findings.filter((finding) => finding.rule === 'e2e-sync-disabled')
+      .map((finding) => finding.path), []);
+    assert.ok(result.findings.some((finding) => finding.rule === 'e2e-sync-unverified' &&
+      finding.path === 'scripts/e2e-stocktake.py' && finding.severity === 'warning'));
+  });
+
   it('reports explicit fake-sync E2E exceptions as warnings rather than baselineable safety errors', async () => {
     const root = await fixture();
     await writeFile(path.join(root, 'scripts', 'e2e-sync-help.py'), [
