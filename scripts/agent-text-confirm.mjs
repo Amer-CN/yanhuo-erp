@@ -202,6 +202,17 @@ export function assertConfirmatoryIsolation() {
 }
 
 export function relativePath(root,file) {
+  const fileIsRelative=!path.isAbsolute(file)&&!path.win32.isAbsolute(file)&&!path.posix.isAbsolute(file);
+  if(fileIsRelative) {
+    const rel=normal(file).replace(/^\.\//,'');
+    return rel==='..'||rel.startsWith('../')||rel.startsWith('..\\')?'[outside-workspace]':rel;
+  }
+  const windowsStyle=/^[A-Za-z]:[\\/]/.test(root)||/^[A-Za-z]:[\\/]/.test(file);
+  if(windowsStyle) {
+    const relative=path.win32.relative(root,file);
+    if(path.win32.isAbsolute(relative)||relative==='..'||relative.startsWith('..\\')||/^[A-Za-z]:[\\/]/.test(relative)) return '[outside-workspace]';
+    return relative.replaceAll('\\','/');
+  }
   if(!path.isAbsolute(file)&&!path.win32.isAbsolute(file)&&!path.posix.isAbsolute(file)) {
     const rel=normal(file).replace(/^\.\//,'');
     return rel==='..'||rel.startsWith('../')||rel.startsWith('..\\')?'[outside-workspace]':rel;
