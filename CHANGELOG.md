@@ -5,7 +5,13 @@
 
 ## [Unreleased]
 
-**2026-11-15 交付状态：本地整合、门禁与独立真实协议验收通过，生产/目标真机待人工执行。** 候选未部署，未执行生产迁移或真实账本操作；本机真实 PostgreSQL/PostgREST HTTP 与多连接已留证。最终用例数、覆盖率、命令输出和边界以[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md#最终验收记录2026-11-15)为准，发布顺序见[人工检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)。
+**2026-11-15 稳定性候选历史状态：**当时本地整合、门禁及隔离真实协议验收通过；该批生产迁移/目标真机事项未执行。此句不是当前 Pages 状态；核实过的当前 UI/HIG 前端发布见[README 发布状态](README.md#状态)。本机 PostgreSQL/PostgREST HTTP 与多连接结果仍只适用于隔离环境；稳定性记录及人工迁移顺序见[稳定性修复总方案](docs/superpowers/plans/2026-11-13-stability-repair.md)和[发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)。
+
+### UI / HIG 主分支发布（2026-12-22）
+
+- `bdf655e1309dcbc098faf7c890accb6040df4730` 已经 GitHub Pages 发布。CI 的 E2E、lint、覆盖率测试、build 与 deploy jobs 均成功；细项见 [deploy run 50860297859](https://github.com/Amer-CN/yanhuo-erp/actions/runs/50860297859)。
+- 改动收敛视觉表面与导航，并加入系统/手动外观、大字号与响应式、未保存商品表单确认、关键 Toast 持久反馈、报表双向排序和相应 HIG 回归。`package.json` 版本仍是 `0.4.0`，这次是 Pages 主分支前端部署，不对应新 semver/tag。
+- 未执行生产 SQL、未写真实账本；两台安装态 PWA 与目标真机仍待人工验证。
 
 ### 交付收尾（2026-11-15）
 

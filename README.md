@@ -11,7 +11,7 @@
 
 ## 状态
 
-**发布状态：**GitHub Pages 由 `main` 上成功的 [`deploy.yml`](.github/workflows/deploy.yml) 运行发布。当前部署提交和公开页面构建标识应以最新成功工作流及现场只读核验为准，不在此复制历史 SHA 或测试数量。
+**最近一次发布核验（2026-12-22）**：GitHub Pages 已部署 UI/HIG 提交 `bdf655e1309dcbc098faf7c890accb6040df4730`；[`deploy.yml` run 50860297859](https://github.com/Amer-CN/yanhuo-erp/actions/runs/50860297859) 的 e2e/build/deploy 均成功，`github-pages` deployment 指向相同 SHA，公开地址返回 HTTP 200。后续发布应重新核对最新成功 workflow 和 Pages deployment；该记录不代替两台 PWA/真实账本验收。
 
 公开静态前端部署、CI build、本地 mock 或有限模型都不能证明生产 Supabase 已执行迁移、两台安装态 PWA 已更新、真实 PostgREST/RLS/多连接并发已验收或目标设备可用。生产迁移、设备构建、营业日核对、恢复/清空演练按[人工发布检查表](docs/stability-closeout/RELEASE-CHECKLIST.md)逐项留证；环境缺失时标“未验证”。
 
@@ -68,12 +68,13 @@ PAGE_RECOVERY_BASE=http://127.0.0.1:4173/ python scripts/e2e-page-recovery.py
 python scripts/e2e-ui-edge.py --base http://127.0.0.1:4173/
 STABILITY_BASE=http://127.0.0.1:4173/ python scripts/e2e-sync-help.py
 python scripts/e2e-update.py --dist dist  # 自建 4184 fixture；需要现有 build
+python scripts/e2e-hig.py http://127.0.0.1:5173/ # 200% 字号、响应式、主题、Toast、表单关闭保护
 python scripts/a11y-check.py
 ```
 
 以上环境变量写法用于 Bash/CI；PowerShell 写法及证据目录注意事项见[运维手册](docs/08-运维手册.md#12-本轮候选的本地门禁与交付边界)。
 
-PR 与 main 部署共用 [E2E action](.github/actions/e2e/action.yml)：保留 build、dev/preview、smoke/sync/offline 和零配置拦截；新增稳定性、恢复、合并、键盘、页面恢复、UI 边界、SQL 帮助与 PWA 更新为阻塞步骤；a11y 仍处观察期。实际 SQL/RLS、PostgREST HTTP 和多连接并发需要独立环境，按运维手册另行执行；普通 CI 不把缺环境跑成失败或 skip，也不将其记作已验收。
+PR 与 main 部署共用 [E2E action](.github/actions/e2e/action.yml)：除 build/dev/preview、smoke/sync/offline 外，稳定性、恢复、合并、键盘、页面恢复、UI 边界、SQL 帮助、PWA 更新、结转库存、直接盘点和 HIG 响应式/无障碍回归均为阻塞步骤；`a11y-check.py` 另保留观察期。实际 SQL/RLS、PostgREST HTTP 和多连接并发需要独立环境，按运维手册另行执行；普通 CI 不把缺环境跑成失败或 skip，也不将其记作已验收。
 
 [`docs/screenshots/ui/`](docs/screenshots/ui/) 保存 2026-11-08 的 v1 历史截图（含购物车、结算和找零），不代表当前「记一笔」界面；当前操作以[使用说明](docs/02-使用说明.md)为准。
 
@@ -81,8 +82,9 @@ PR 与 main 部署共用 [E2E action](.github/actions/e2e/action.yml)：保留 b
 
 - 设计系统：[GlassKit](https://github.com/JUNGHERZ/GlassKit) v1.40（iOS 26 Liquid Glass，纯 CSS，MIT）
 - 图标：[lucide-react](https://github.com/lucide-icons/lucide)
-- 深色背景、半透明玻璃卡片和胶囊底栏；底栏占独立网格行，不挡住滚动内容。
-- 右上角 🌙/☀️ 一键切换深色 / 浅色
+- 烟花橙用于主要操作和金额强调；卡片与列表改用安静的平面中性色。
+- 手机使用底部主导航，常规宽度切换为侧栏；编辑页保留显式返回与未保存修改保护。
+- 外观支持跟随系统，也可按摊位强光或夜间环境固定深色 / 浅色。
 
 ## 红线
 

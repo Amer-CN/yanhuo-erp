@@ -6,6 +6,7 @@
 
 - 云同步、恢复、撤销合并、清云与重连：[`docs/03-云同步设置.md`](docs/03-云同步设置.md) 是合同正本；不要从旧计划或审计报告推导协议。
 - 架构入口：[`docs/09-架构概览.md`](docs/09-架构概览.md)。故障操作：[`docs/08-运维手册.md`](docs/08-运维手册.md)。发布与外部验收：[`docs/stability-closeout/RELEASE-CHECKLIST.md`](docs/stability-closeout/RELEASE-CHECKLIST.md)。
+- UI 设计说明：[`docs/04-设计系统.md`](docs/04-设计系统.md) 顶部的 2026-12-22 当前实现速查；下方 v1 数值表为历史，不覆盖现行 `src/tokens.css` / CSS / JSX。HIG browser 回归入口为 `python scripts/e2e-hig.py http://127.0.0.1:5173/`（测试上下文默认禁同步）。
 - 当前命令、依赖、目录以代码和 `package.json` 为准；旧计划、审查、自检和handoff只是有日期的历史证据，不是默认待办或现行规格。
 
 ## 不可仅由CI代替的人类判断
