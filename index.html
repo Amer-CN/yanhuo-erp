@@ -11,7 +11,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#070a10" />
+    <meta name="theme-color" content="#111312" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="烟花账" />
@@ -19,13 +19,24 @@
     <link rel="icon" type="image/png" href="./icon-192.png" />
     <title>烟花进销存</title>
     <script>
-      // 打开前先定主题，避免深色闪一下
-      try {
-        if (localStorage.getItem('yh-theme') === 'light') {
-          document.documentElement.setAttribute('data-theme', 'light');
-          document.documentElement.style.background = '#eef2f6';
-        }
-      } catch (e) {}
+      // 打开前先解析 preference，避免系统主题或手动主题闪一下。
+      (function () {
+        var root = document.documentElement;
+        var dark = '#111312';
+        var light = '#f4f3f0';
+        var preference = 'system';
+        try {
+          var saved = localStorage.getItem('yh-theme');
+          if (saved === 'light' || saved === 'dark' || saved === 'system') preference = saved;
+        } catch (e) {}
+        var media = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        var theme = preference === 'system' ? (media && media.matches ? 'dark' : 'light') : preference;
+        root.setAttribute('data-theme', theme);
+        // 始终覆盖当前值，避免从浅色切回深色后留下旧 inline background。
+        root.style.background = theme === 'dark' ? dark : light;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? dark : light);
+      })();
     </script>
   </head>
   <body>

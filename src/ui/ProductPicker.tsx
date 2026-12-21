@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, Package, Sparkles } from 'lucide-react';
+import { Search, Package } from 'lucide-react';
 import type { Category, Product } from '../db/types';
 import { CATEGORIES } from '../db/types';
 import { fenToStr, qtyToStr } from '../db/util';
@@ -203,7 +203,7 @@ export default function ProductPicker({
 
           {products.length === 0 ? (
             <div className="glass-status">
-              <Sparkles size={18} aria-hidden="true" />
+              <Package size={18} aria-hidden="true" />
               <p>先在「更多 → 商品管理」建几个货，再回来记账。</p>
             </div>
           ) : null}

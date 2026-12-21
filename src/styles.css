@@ -9,7 +9,7 @@
   --gl-color-primary: var(--yh-orange-500);
 
   /* 中文标签比苹果英文略大一点 */
-  --gl-tab-bar-label-size: var(--yh-text-2xs);
+  --gl-tab-bar-label-size: var(--yh-text-xs);
   --gl-tab-bar-active-weight: var(--yh-weight-semibold);
 
   --gl-list-title-white-space: normal;
@@ -28,6 +28,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  line-break: strict;
 }
 
 *,
@@ -118,9 +119,7 @@ body {
   gap: var(--yh-gap-card);
   padding: calc(var(--yh-space-2) + 2px + env(safe-area-inset-top, 0px)) var(--yh-page-pad)
     calc(var(--yh-space-2) + 2px);
-  background: linear-gradient(to bottom, rgba(247, 249, 252, 0.88), rgba(247, 249, 252, 0));
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  background: var(--yh-canvas);
 }
 
 .app-nav .glass-title {
@@ -149,6 +148,7 @@ body {
   max-width: var(--yh-page-max);
   margin: 0 auto;
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -324,11 +324,9 @@ body {
   border-radius: var(--gl-radius-btn); /* 必须与 .glass-list 的令牌同源，别写死 px */
   border: 1px solid var(--gl-border-subtle);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.08),
-    var(--gl-inset-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 /* 里层列表：圆角/背景/描边/投影全部由上面的滚动容器负责，自己归零 */
@@ -341,33 +339,22 @@ body {
   box-shadow: none;
 }
 
-/* ------------------------------------------------- 库存列表行（等高、单行） */
-/*
- * 2026-11-11 实测：34 个商品里有 3 行高的、也有 2 行高的，同一个列表像两种组件。
- * 两个成因叠在一起：
- * 1) GlassKit 的 .glass-list__title-row 默认 flex-wrap: wrap，且 :root 把
- *    --gl-list-title-white-space 设成了 normal（别页多行副标题要用，不能全局改）；
- * 2) 右侧 trailing 还挂着「负库存 / 没货」badge，与左侧抢宽度，把名字挤成换行。
- * 修法：标题单行省略 + title-row 不换行 + badge 不参与伸缩；状态词搬进副标题
- * （StockPage 已改 JSX，trailing 只剩 chevron）；再给行一个统一的 min-height。
- * 这几条都只作用在 .stock-page，不动别的页面的列表。
- */
+/* 库存行保留最小行高，但文字放大时允许自然长高，不以省略号隐藏商品名。 */
 .stock-page .glass-list__item {
   min-height: 72px;
   padding-block: var(--yh-space-2); /* 16→8：多出来的高度交给 min-height，行高才可预测 */
 }
 
 .stock-page .glass-list__title-row {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .stock-page .glass-list__title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-/* badge 先保证不换行、不被压缩：要让出宽度的是名字（省略号），不是 badge */
+/* 装箱提示保持独立，空间不足时整体换行。 */
 .stock-page .glass-list__title-row > .glass-badge {
   flex: none;
 }
@@ -557,6 +544,19 @@ body {
 /* 卡片内边距收紧（GlassKit 默认偏大） */
 .glass-card.card-pad {
   padding: var(--yh-card-pad-y) var(--yh-card-pad-x);
+  background: var(--gl-surface-2);
+  border: 1px solid var(--gl-border-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.glass-list {
+  background: var(--gl-surface-1);
+  border: 1px solid var(--gl-border-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .card-tight {
@@ -595,12 +595,58 @@ body {
 
 /* ------------------------------------------------------------ 表单 */
 
-/* 轻玻璃：次要操作与内嵌容器退后一层，橙色主操作保持清晰。 */
+/* 橙色只留给主要操作；按钮、导航以平面表面和轻量反馈为主。 */
+.glass-btn--primary {
+  background: var(--yh-accent);
+  color: var(--yh-on-accent);
+  border: 1px solid var(--yh-accent);
+  box-shadow: none;
+}
+
+.glass-btn--primary:hover {
+  background: var(--yh-accent-hover);
+  border-color: var(--yh-accent-hover);
+  transform: none;
+}
+
+.glass-btn--primary:active {
+  transform: scale(0.98);
+}
+
 .glass-btn--secondary {
   background: var(--gl-surface-2);
-  border-color: var(--yh-border-medium);
+  border: 1px solid var(--yh-border-medium);
   color: var(--yh-ink-1);
-  box-shadow: var(--gl-inset-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.glass-btn--secondary:hover {
+  background: var(--gl-surface-3);
+  transform: none;
+}
+
+.glass-btn--secondary:active,
+.glass-pill:active,
+.glass-tab-bar__item:active {
+  transform: scale(0.98);
+}
+
+.glass-pill:hover {
+  background: var(--gl-surface-4);
+  box-shadow: none;
+  transform: none;
+}
+
+.glass-btn,
+.glass-pill,
+.glass-tab-bar__item {
+  transition:
+    color var(--yh-dur-fast) var(--yh-ease-standard),
+    background-color var(--yh-dur-fast) var(--yh-ease-standard),
+    border-color var(--yh-dur-fast) var(--yh-ease-standard),
+    transform var(--yh-dur-fast) var(--yh-ease-standard);
 }
 
 .glass-btn--secondary svg {
@@ -631,8 +677,28 @@ body {
   -webkit-backdrop-filter: none;
 }
 
-.glass-tab-bar--floating {
+.glass-tab-bar.glass-tab-bar--floating {
+  --gl-tab-bar-floating-radius: var(--yh-radius-md);
+  --gl-tab-bar-item-radius: var(--yh-radius-xs);
+  --gl-tab-bar-active-bg: var(--gl-surface-4);
+  --gl-tab-bar-active-shadow: none;
   --gl-tab-bar-active-glow: none;
+  --gl-tab-bar-spotlight-opacity: 0;
+  background: var(--gl-surface-3);
+  border: 1px solid var(--gl-border-subtle);
+  box-shadow: var(--yh-shadow-1);
+}
+
+.glass-tab-bar__label {
+  letter-spacing: 0;
+}
+
+.glass-tab-bar--floating .glass-tab-bar__item.is-active::before {
+  content: none;
+}
+
+.glass-tab-bar__item.is-active .glass-tab-bar__icon::after {
+  box-shadow: none;
 }
 
 .glass-btn,
@@ -697,11 +763,11 @@ select {
 .stat {
   border-radius: var(--yh-radius-lg);
   padding: var(--yh-space-3) calc(var(--yh-space-3) + 2px);
-  background: var(--gl-surface-2);
-  border: var(--yh-border-width) solid var(--gl-border-medium);
-  backdrop-filter: blur(var(--gl-blur-light));
-  -webkit-backdrop-filter: blur(var(--gl-blur-light));
-  box-shadow: var(--yh-shadow-2);
+  background: var(--gl-surface-1);
+  border: 1px solid var(--gl-border-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .stat .k {
@@ -940,10 +1006,8 @@ select {
   font-weight: var(--yh-weight-semibold);
   line-height: var(--yh-leading-snug);
   color: var(--gl-color-text-heading);
-  /* 单行省略：列表行不该被长商品名撑高（与 .glass-list__title 同一策略） */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 价格贴右，与库存同列右对齐，形成一列可纵向扫视的数字。
@@ -965,9 +1029,8 @@ select {
   min-width: 0;
   font-size: var(--yh-text-xs);
   color: var(--gl-color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .prod-btn__stock {
@@ -986,7 +1049,7 @@ select {
 /* 本单已加过的行：淡淡一层选中底（对应 .glass-list__item.is-selected），
    具体加了几件由元信息行里的「已加 N」胶囊说明，不再靠 44px 的左侧角标位。 */
 .prod-btn.is-added {
-  background: color-mix(in srgb, var(--yh-accent) 10%, transparent);
+  background: var(--gl-surface-3);
 }
 
 /* 已删除（作废）的销售记录行：透明度 + 删除线同时给，
@@ -1062,12 +1125,12 @@ select {
   align-items: center;
   gap: var(--yh-gap-card);
   padding: var(--yh-space-2) var(--yh-space-2) var(--yh-space-2) var(--yh-space-4);
-  border-radius: var(--yh-radius-pill);
-  background: linear-gradient(to bottom, var(--gl-surface-4), var(--gl-surface-3));
-  border: var(--yh-border-width) solid var(--gl-border-strong);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
-  box-shadow: var(--yh-shadow-dock);
+  border-radius: var(--yh-radius-md);
+  background: var(--gl-surface-2);
+  border: 1px solid var(--gl-border-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--yh-shadow-1);
   animation: dock-in var(--yh-dur-base) var(--yh-ease-standard);
 }
 
@@ -1208,15 +1271,26 @@ select {
   background: var(--gl-surface-4);
 }
 
-/*
- * 按钮文案一律单行（2026-11-12）。
- * .glass-btn 是 flex 容器，按钮文字是匿名 flex 项，white-space 默认是 normal：
- * 窄屏（390）上被相邻内容一挤，「收摊结账」就折成「收摊结 / 账」。
- * 这些按钮的文案都是固定短语，折行只会更难读，所以统一 nowrap；
- * 真需要超长文案时应在调用处收字号或缩短文案，而不是让它折行。
- */
+/* 控件只限定最小高度：大字号可以换行、长高，不缩小文字来迁就固定盒子。 */
 .glass-btn {
-  white-space: nowrap;
+  height: auto;
+  min-height: var(--yh-btn-height);
+  padding-block: var(--yh-space-3);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--yh-leading-normal);
+  min-width: 0;
+}
+
+.glass-btn.glass-btn--sm {
+  height: auto;
+  min-height: var(--yh-btn-height-sm);
+  padding-block: var(--yh-space-2);
+}
+
+.glass-btn.glass-btn--lg {
+  height: auto;
+  min-height: var(--yh-btn-height-lg);
 }
 
 /* 弹层：内容超长时只滚 body，底部按钮始终可见 */
@@ -1224,9 +1298,12 @@ select {
   display: flex;
   flex-direction: column;
   max-height: var(--yh-sheet-max-height);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .glass-sheet__body {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1316,9 +1393,8 @@ select {
 
 .picker-trigger__text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .picker-trigger.is-placeholder {
@@ -1438,15 +1514,6 @@ select {
 /* 卡片内小标题的左右留白：原来 RecordPage/ReportPage 三处各写一遍内联 margin */
 .form-head--inset {
   margin: var(--yh-space-1) var(--yh-space-1) var(--yh-space-2);
-}
-
-/* 顶栏和底部玻璃在深色下更沉稳 */
-[data-theme='dark'] .app-nav {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--yh-canvas) 90%, transparent),
-    color-mix(in srgb, var(--yh-canvas) 0%, transparent)
-  );
 }
 
 /* =====================================================================
@@ -1840,9 +1907,6 @@ select {
     gap: var(--yh-gap-tight);
   }
 
-  .glass-tab-bar__label {
-    font-size: 10px; /* 极窄屏专用，唯一允许低于 11px 的文本 */
-  }
 }
 
 /* ------------------------------------------------------ Toast 触控目标（44） */
@@ -2029,8 +2093,218 @@ select {
   pointer-events: none;
 }
 
+/* 可访问布局：窄视口与大字号共用自然换行，而非靠截断维持固定行高。 */
+.row-between,
+.form-head,
+.first-run-card,
+.sync-line,
+.pay-recap__line {
+  flex-wrap: wrap;
+}
+
+.row-between > *,
+.form-head > *,
+.glass-list__content,
+.glass-input-group {
+  min-width: 0;
+}
+
+.form-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.glass-input,
+.glass-select {
+  height: auto;
+  min-height: max(var(--yh-control-height), 3em);
+  max-width: 100%;
+  font-size: max(1rem, 16px);
+}
+
+.glass-label,
+.glass-hint,
+.glass-list__title,
+.glass-list__subtitle,
+.glass-sheet__title,
+.glass-sheet__subtitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.glass-sheet__head,
+.glass-sheet__actions {
+  flex: none;
+}
+
+.glass-sheet__actions {
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+
+.glass-segmented {
+  flex-wrap: wrap;
+  height: auto;
+}
+
+.glass-segmented__item {
+  height: auto;
+  white-space: normal;
+  line-height: var(--yh-leading-normal);
+}
+
+.stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.stat .v,
+.checkout-dock__total,
+.checkout-dock__total .v {
+  overflow-wrap: anywhere;
+}
+
+.checkout-dock {
+  flex-wrap: wrap;
+}
+
+.glass-tab-bar.glass-tab-bar--floating {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.glass-tab-bar--floating .glass-tab-bar__item {
+  min-width: var(--yh-touch-min);
+  min-height: var(--yh-touch-min);
+  flex: 1 1 0;
+  padding-inline: var(--yh-space-2);
+}
+
+.products-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--yh-canvas);
+  padding-block: var(--yh-space-2);
+}
+
+.products-toolbar .glass-search {
+  flex-basis: 12rem;
+}
+
+.link-btn:active,
+.record-add-link:active,
+.stock-filter-chip:active,
+.stat-badge:active,
+.th-btn:active {
+  background-color: var(--gl-surface-4);
+  color: var(--yh-ink-1);
+}
+
+/* regular width 用侧边导航，释放报表横向空间；功能与 compact tabs 完全一致。 */
+@media (min-width: 896px) {
+  :root {
+    --yh-page-max: 960px;
+    --yh-dock-max: 928px;
+  }
+
+  .app-shell:has(> .glass-tab-bar-dock) {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+
+  .app-shell:has(> .glass-tab-bar-dock) > :not(.glass-tab-bar-dock) {
+    grid-column: 2;
+  }
+
+  .app-shell > .glass-tab-bar-dock {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-items: flex-start;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 12px 24px;
+    border-inline-end: 1px solid var(--gl-border-subtle);
+  }
+
+  .glass-tab-bar.glass-tab-bar--floating {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+    box-shadow: none;
+    background: var(--gl-surface-1);
+  }
+
+  .glass-tab-bar--floating .glass-tab-bar__item {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px;
+  }
+
+  .glass-tab-bar__label {
+    font-size: var(--yh-text-base);
+  }
+}
+
+/* 横屏手机与 200% 页面缩放下优先保留工作区高度。 */
+@media (max-height: 32rem) {
+  .glass-tab-bar-dock {
+    padding-block: var(--yh-space-1);
+  }
+
+  .glass-tab-bar--floating .glass-tab-bar__item {
+    flex-direction: row;
+  }
+
+  .app-actionbar {
+    padding-block: var(--yh-space-1);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme='dark'] {
+    --gl-border-subtle: #92978d;
+    --gl-border-medium: #b0b4ab;
+    --gl-border-strong: #d2d4d1;
+    --gl-color-text-muted: #e2e4df;
+    --gl-placeholder: #c5c7c4;
+  }
+
+  [data-theme='light'] {
+    --gl-border-subtle: #6a6e67;
+    --gl-border-medium: #50534e;
+    --gl-border-strong: #1b1c1a;
+    --gl-color-text-muted: #343731;
+    --gl-placeholder: #50534e;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-bg *,
+  .glass-bg *::before,
+  .glass-bg *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .glass-sheet,
+  .glass-toast,
+  .record-top,
+  .app-shell--editor .record-actions {
+    background: var(--gl-surface-2);
+  }
+}
+
 /* 减动效：保留颜色/透明度反馈，去掉位移与弹层动画 */
 @media (prefers-reduced-motion: reduce) {
+  .glass-bg *,
+  .glass-bg *::before,
+  .glass-bg *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   /* 新增的滚动容器不能自带平滑滚动；scroll-snap 也不加（列表吸附在
      慢设备上会明显掉帧）。这条只是兜底：项目里没有人用 scroll-behavior。 */
   .app-main,

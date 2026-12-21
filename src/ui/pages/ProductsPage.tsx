@@ -122,7 +122,7 @@ export default function ProductsPage({
           ) : null}
         </div>
       ) : null}
-      <div className="row-between">
+      <div className="row-between products-toolbar">
         <SearchField
           className="grow"
           value={q}

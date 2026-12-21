@@ -36,7 +36,7 @@ export default function App() {
   const [recovery, setRecovery] = useState<RecoveryDraft | null>(loadRecoveryDraft);
 
   const toastCtl = useToast();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, preference: themePreference, setPreference: setThemePreference } = useTheme();
   /**
    * 只有「从开单页点去建商品」才记录原编辑目标，返回时恢复同一张单/同一场。
    * 生命周期（写成 ref 是因为它只影响一次跳转，不该触发重渲染）：
@@ -424,7 +424,8 @@ export default function App() {
               editor={editor}
               pendingProductId={pendingProductId}
               theme={theme}
-              onToggleTheme={toggleTheme}
+              themePreference={themePreference}
+              onSetThemePreference={setThemePreference}
             />
           </AppDataProvider>
         ) : null}

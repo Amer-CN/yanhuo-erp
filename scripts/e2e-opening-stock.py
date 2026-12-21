@@ -135,7 +135,7 @@ def main() -> int:
         expect_text(page, "最多 4 位（9999）")
         if quantity.input_value() != "1000":
             raise AssertionError("超长数量应保留归一化输入并明确提示")
-        page.get_by_role("button", name="关闭").evaluate("(el) => el.click()")
+        page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).evaluate("(el) => el.click()")
         expect(page.locator(".stocktake-book strong")).to_have_text("0 挂")
         open_stock_details(page, "更多操作")
         physical_count = page.get_by_label("散件（挂）", exact=True)
@@ -154,7 +154,7 @@ def main() -> int:
         page.get_by_role("button", name="重新核对", exact=True).evaluate("button => button.click()")
         expect(page.locator(".stocktake-book strong")).to_have_text("5 挂")
         expect(page.get_by_label("散件（挂）", exact=True)).to_have_value("7")
-        page.get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
+        page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
         page.locator(".stock-page li").filter(has_text="大地红 1000 响").click()
         open_stock_details(page, "查看批次")
         expect_text(page, "上年结转 · 零成本")
@@ -172,7 +172,7 @@ def main() -> int:
         expect(page.get_by_role("dialog")).to_contain_text("库存已变化，请重新核对")
         page.get_by_role("button", name="重新核对", exact=True).evaluate("button => button.click()")
         expect(page.locator(".stocktake-book strong")).to_have_text("1 箱 + 5 挂")
-        page.get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
+        page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
         page.locator(".stock-page li").filter(has_text="大地红 1000 响").click()
         open_stock_details(page, "查看批次")
         expect_text(page, "剩 1 箱")
@@ -182,7 +182,7 @@ def main() -> int:
             raise AssertionError("整箱数量未换算成基本单位库存")
 
         # Opening batches are excluded from today's purchase count/details.
-        page.get_by_role("button", name="关闭").evaluate("button => button.click()")
+        page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).evaluate("button => button.click()")
         page.get_by_role("button", name="进货").click()
         expect_text(page, "今天已录 0 条")
         page.get_by_role("button", name="今天已录 0 条").click()

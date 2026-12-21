@@ -50,7 +50,10 @@ def main() -> int:
             timezone_id="Asia/Shanghai",
         )
         page = ctx.new_page()
-        ctx.add_init_script("localStorage.setItem('yh-sync-disabled','1')")
+        ctx.add_init_script(
+            "localStorage.setItem('yh-sync-disabled','1');"
+            "sessionStorage.setItem('yh-sample-toast-shown','1')"
+        )
         page.on(
             "console",
             lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None,
@@ -96,10 +99,7 @@ def main() -> int:
         shot(page, "03-已记一单.png")
 
         print("[3] 进货")
-        # 上一条「已记 1 单」的撤销提示受 M-16 保护 6 秒，期间普通回执会被丢弃；
-        # 先把鼠标移开（避免 hover 暂停计时）并等它退场，再进货。
-        page.mouse.move(4, 4)
-        page.wait_for_selector(".toast", state="detached", timeout=12000)
+        # 连续开单结果在编辑页底栏内联；首屏一次性示例提示已由测试上下文标记为已看过。
         page.get_by_role("button", name="进货").click()
         # 2026-11-12：进货页的 1×1 隐藏 <select> 兼容通道已删除（技术债）。
         # 选商品改走真实交互路径：点「选择商品…」触发按钮 → 在弹出的

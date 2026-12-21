@@ -33,15 +33,15 @@
   --yh-yellow-700: #8a5a00;
 
   --yh-ink-dark-1: #ffffff;
-  --yh-ink-dark-2: #d6e0e2;
-  --yh-ink-dark-3: #a8b6ba;
-  --yh-ink-dark-4: #7f8f94;
-  --yh-ink-light-1: #0f1f2a;
-  --yh-ink-light-2: #4a575c;
-  --yh-ink-light-3: #5f6d73;
-  --yh-ink-light-4: #7b878c;
+  --yh-ink-dark-2: #d2d4d1;
+  --yh-ink-dark-3: #a4a7a3;
+  --yh-ink-dark-4: #858a83;
+  --yh-ink-light-1: #1b1c1a;
+  --yh-ink-light-2: #50534e;
+  --yh-ink-light-3: #646761;
+  --yh-ink-light-4: #6a6e67;
 
-  /* 发光档：只用于暗色背景上的金额/状态文字（已按 AA 校验） */
+  /* 暗色专用：用于金额与状态文字，避免把橙色语义借给装饰 */
   --yh-dark-price: #ffb15c;
   --yh-dark-ok: #7ee2a8;
   --yh-dark-bad: #ff9b9b;
@@ -57,16 +57,16 @@
     'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
   --yh-font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
-  --yh-text-2xs: 11px; /* 角标、最小注记 */
-  --yh-text-xs: 12px; /* 辅助文字、表格次要列 */
-  --yh-text-sm: 13px; /* 说明文字、表单提示 */
-  --yh-text-md: 14px; /* 紧凑正文、表单标签 */
-  --yh-text-base: 15px; /* 正文、列表标题、商品名 */
-  --yh-text-lg: 18px; /* 小标题 */
-  --yh-text-xl: 20px; /* 副标题、金额中号 */
-  --yh-text-2xl: 24px; /* 页面主数字、弹层金额 */
-  --yh-text-3xl: 30px; /* 报表主数字 */
-  --yh-text-4xl: 40px; /* 收款结果 */
+  --yh-text-2xs: 0.6875rem; /* 角标、最小注记；随浏览器文字偏好缩放 */
+  --yh-text-xs: 0.75rem;
+  --yh-text-sm: 0.8125rem;
+  --yh-text-md: 0.875rem;
+  --yh-text-base: 1.0625rem;
+  --yh-text-lg: 1.125rem;
+  --yh-text-xl: 1.25rem;
+  --yh-text-2xl: 1.5rem;
+  --yh-text-3xl: 1.875rem;
+  --yh-text-4xl: 2.5rem;
 
   --yh-weight-regular: 400;
   --yh-weight-medium: 500;
@@ -74,7 +74,7 @@
 
   --yh-leading-tight: 1.15;
   --yh-leading-snug: 1.28;
-  --yh-leading-normal: 1.45;
+  --yh-leading-normal: 1.5;
   --yh-leading-relaxed: 1.6;
 
   --yh-tracking-tight: -0.02em;
@@ -103,7 +103,7 @@
   --yh-radius-xs: 8px;
   --yh-radius-sm: 12px;
   --yh-radius-md: 16px;
-  --yh-radius-lg: 18px;
+  --yh-radius-lg: 16px;
   --yh-radius-xl: 24px;
   --yh-radius-pill: 999px;
 
@@ -132,13 +132,13 @@
      ================================================================ */
   --yh-page-max: 560px;
   --yh-page-pad: var(--yh-space-4);
-  --yh-page-gap: 14px; /* 3.5 档：玻璃边框 1.5px + 阴影在视觉上补足到 16px */
-  --yh-card-pad-y: 18px;
+  --yh-page-gap: 16px;
+  --yh-card-pad-y: 16px;
   --yh-card-pad-x: var(--yh-space-4);
-  --yh-card-tight-pad: 14px;
-  --yh-gap-card: 10px; /* 2.5 档：同上，感知约 12px */
+  --yh-card-tight-pad: 16px;
+  --yh-gap-card: 12px;
   --yh-gap-inline: var(--yh-space-2);
-  --yh-gap-tight: 6px;
+  --yh-gap-tight: 8px;
 
   --yh-touch-min: 44px; /* WCAG 2.5.5 / Apple HIG 下限 */
   --yh-btn-height: 56px;
@@ -147,7 +147,7 @@
   --yh-control-height: 52px;
   --yh-icon-btn: 44px;
 
-  --yh-nav-title-size: 22px; /* 顶栏专用，不进入字号阶梯 */
+  --yh-nav-title-size: 1.25rem;
   --yh-section-title-size: var(--yh-text-xl);
   --yh-card-title-size: var(--yh-text-lg);
   --yh-dock-bottom-gap: 74px;
@@ -156,7 +156,7 @@
   --yh-code-radius: var(--yh-radius-sm);
 
   /* 业务组件尺寸（块级，不进全局间距阶梯） */
-  --yh-border-width: 1.5px; /* 玻璃描边统一 1.5px，占位感来自半透明而非加粗 */
+  --yh-border-width: 1px;
   --yh-product-card-min: 108px;
   --yh-product-grid-gap: var(--yh-gap-card);
   --yh-dock-max: 528px;
@@ -178,18 +178,18 @@
    ===================================================================== */
 :root,
 [data-theme='dark'] {
-  --yh-canvas: #070a10;
-  --yh-canvas-mid: #0e2530;
+  --yh-canvas: #111312;
+  --yh-canvas-mid: #171918;
 
   --yh-ink-1: var(--yh-ink-dark-1);
   --yh-ink-2: var(--yh-ink-dark-2);
   --yh-ink-3: var(--yh-ink-dark-3);
   --yh-ink-4: var(--yh-ink-dark-4);
 
-  --yh-ink-price: var(--yh-dark-price); /* 11.03:1 on canvas */
-  --yh-ink-ok: var(--yh-dark-ok); /* 10.05:1 on canvas-mid */
-  --yh-ink-bad: var(--yh-dark-bad); /* 7.85:1 on canvas-mid */
-  --yh-ink-warn: var(--yh-dark-warn); /* 11.13:1 on canvas-mid */
+  --yh-ink-price: var(--yh-dark-price); /* 10.39:1 on canvas */
+  --yh-ink-ok: var(--yh-dark-ok); /* 11.22:1 on canvas-mid */
+  --yh-ink-bad: var(--yh-dark-bad); /* 8.76:1 on canvas-mid */
+  --yh-ink-warn: var(--yh-dark-warn); /* 12.41:1 on canvas-mid */
   --yh-ink-accent: var(--yh-dark-accent-text);
 
   --yh-accent: var(--yh-orange-500);
@@ -219,16 +219,16 @@
 
   --yh-scrim: rgba(0, 0, 0, 0.5);
 
-  /* 品牌极光：夜间余烬，不随主题变成青绿 */
-  --yh-aurora-1: rgba(255, 138, 0, 0.055);
-  --yh-aurora-2: rgba(196, 72, 24, 0.04);
-  --yh-aurora-3: rgba(255, 196, 120, 0.035);
+  /* 关闭通用光晕；品牌色只用于动作与有含义的状态 */
+  --yh-aurora-1: transparent;
+  --yh-aurora-2: transparent;
+  --yh-aurora-3: transparent;
   --gl-color-bg-dark: var(--yh-canvas);
   --gl-color-bg-mid: var(--yh-canvas-mid);
-  --gl-color-bg-light: #142d38;
-  --gl-bg-light-streak-1: rgba(90, 160, 170, 0.035);
-  --gl-bg-light-streak-2: rgba(110, 170, 180, 0.025);
-  --gl-bg-warm-glow: rgba(220, 160, 70, 0.035);
+  --gl-color-bg-light: #1c1e1d;
+  --gl-bg-light-streak-1: transparent;
+  --gl-bg-light-streak-2: transparent;
+  --gl-bg-warm-glow: transparent;
 
   /* GlassKit 桥接：组件库内部一律走这些语义值 */
   --gl-color-text-muted: var(--yh-ink-2);
@@ -240,21 +240,21 @@
   --gl-color-primary-on-glass: var(--yh-ink-accent);
   --gl-focus-ring: var(--yh-focus-ring);
   --gl-color-text-heading: var(--yh-ink-1);
-  --gl-tab-bar-color: #c3d0d2;
+  --gl-tab-bar-color: #c5c7c4;
   --gl-tab-bar-active-color: var(--yh-ink-accent);
-  --gl-tab-bar-spotlight-opacity: 0.55;
-  --gl-surface-1: rgba(255, 255, 255, 0.055);
-  --gl-surface-2: rgba(255, 255, 255, 0.075);
-  --gl-surface-3: rgba(255, 255, 255, 0.105);
-  --gl-surface-4: rgba(255, 255, 255, 0.13);
-  --gl-surface-5: rgba(255, 255, 255, 0.17);
-  --gl-border-subtle: rgba(255, 255, 255, 0.13);
-  --gl-border-medium: rgba(255, 255, 255, 0.22);
-  --gl-border-strong: rgba(255, 255, 255, 0.3);
-  --gl-inset-subtle: inset 0 1px 1px rgba(255, 255, 255, 0.06);
-  --gl-inset-medium: inset 0 1px 1px rgba(255, 255, 255, 0.09);
-  --gl-inset-strong: inset 0 1px 2px rgba(255, 255, 255, 0.12);
-  --gl-shadow-card: 0 6px 24px rgba(0, 0, 0, 0.16);
+  --gl-tab-bar-spotlight-opacity: 0;
+  --gl-surface-1: #191b1a;
+  --gl-surface-2: #202221;
+  --gl-surface-3: #272928;
+  --gl-surface-4: #2d302e;
+  --gl-surface-5: #353836;
+  --gl-border-subtle: rgba(255, 255, 255, 0.09);
+  --gl-border-medium: rgba(255, 255, 255, 0.14);
+  --gl-border-strong: rgba(255, 255, 255, 0.2);
+  --gl-inset-subtle: none;
+  --gl-inset-medium: none;
+  --gl-inset-strong: none;
+  --gl-shadow-card: none;
   --gl-shadow-btn: 0 3px 12px rgba(0, 0, 0, 0.1);
   --gl-shadow-btn-primary: 0 5px 18px color-mix(in srgb, var(--yh-orange-700) 22%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
   --gl-bg-aurora-1: var(--yh-aurora-1);
@@ -266,18 +266,18 @@
    语义层 · 亮色
    ===================================================================== */
 [data-theme='light'] {
-  --yh-canvas: #eef2f6;
-  --yh-canvas-mid: #f5f7fa;
+  --yh-canvas: #f4f3f0;
+  --yh-canvas-mid: #f8f7f4;
 
   --yh-ink-1: var(--yh-ink-light-1);
-  --yh-ink-2: var(--yh-ink-light-2); /* 6.65:1 on canvas */
-  --yh-ink-3: var(--yh-ink-light-3); /* 4.76:1 on canvas */
+  --yh-ink-2: var(--yh-ink-light-2); /* 7.04:1 on canvas */
+  --yh-ink-3: var(--yh-ink-light-3); /* 5.18:1 on canvas */
   --yh-ink-4: var(--yh-ink-light-4);
 
-  --yh-ink-price: var(--yh-orange-800); /* 6.69:1 on canvas */
-  --yh-ink-ok: var(--yh-green-600); /* 4.82:1 */
-  --yh-ink-bad: var(--yh-red-600); /* 5.81:1 */
-  --yh-ink-warn: var(--yh-yellow-700); /* 5.27:1 */
+  --yh-ink-price: var(--yh-orange-800); /* 6.78:1 on canvas */
+  --yh-ink-ok: var(--yh-green-600); /* 4.89:1 on canvas */
+  --yh-ink-bad: var(--yh-red-600); /* 5.89:1 on canvas */
+  --yh-ink-warn: var(--yh-yellow-700); /* 5.34:1 on canvas */
   --yh-ink-accent: var(--yh-orange-800);
 
   --yh-accent: var(--yh-orange-500);
@@ -307,36 +307,36 @@
 
   --yh-scrim: rgba(15, 31, 42, 0.32);
 
-  --yh-aurora-1: rgba(255, 176, 84, 0.09);
-  --yh-aurora-2: rgba(255, 138, 60, 0.055);
-  --yh-aurora-3: rgba(255, 220, 170, 0.08);
+  --yh-aurora-1: transparent;
+  --yh-aurora-2: transparent;
+  --yh-aurora-3: transparent;
   --gl-color-bg-dark: var(--yh-canvas);
   --gl-color-bg-mid: var(--yh-canvas-mid);
-  --gl-color-bg-light: #f8fafc;
-  --gl-bg-light-streak-1: rgba(90, 160, 170, 0.025);
-  --gl-bg-light-streak-2: rgba(110, 170, 180, 0.02);
-  --gl-bg-warm-glow: rgba(220, 160, 70, 0.025);
+  --gl-color-bg-light: #fbfaf7;
+  --gl-bg-light-streak-1: transparent;
+  --gl-bg-light-streak-2: transparent;
+  --gl-bg-warm-glow: transparent;
 
   --gl-color-text-muted: var(--yh-ink-2);
   --gl-placeholder: var(--yh-ink-3);
   --gl-color-on-primary: var(--yh-on-accent);
   --gl-focus-ring: var(--yh-focus-ring);
   --gl-color-text-heading: var(--yh-ink-1);
-  --gl-tab-bar-color: #5b6669;
+  --gl-tab-bar-color: #62645f;
   --gl-tab-bar-active-color: var(--yh-orange-800);
   --gl-color-primary-on-glass: var(--yh-ink-accent);
-  --gl-surface-1: rgba(255, 255, 255, 0.62);
-  --gl-surface-2: rgba(255, 255, 255, 0.76);
-  --gl-surface-3: rgba(255, 255, 255, 0.84);
-  --gl-surface-4: rgba(255, 255, 255, 0.9);
-  --gl-surface-5: rgba(255, 255, 255, 0.96);
-  --gl-border-subtle: rgba(15, 31, 42, 0.1);
-  --gl-border-medium: rgba(15, 31, 42, 0.15);
-  --gl-border-strong: rgba(15, 31, 42, 0.22);
-  --gl-inset-subtle: inset 0 1px 1px rgba(255, 255, 255, 0.4);
-  --gl-inset-medium: inset 0 1px 1px rgba(255, 255, 255, 0.5);
-  --gl-inset-strong: inset 0 1px 2px rgba(255, 255, 255, 0.6);
-  --gl-shadow-card: 0 5px 20px rgba(15, 31, 42, 0.045);
+  --gl-surface-1: #ffffff;
+  --gl-surface-2: #faf9f6;
+  --gl-surface-3: #f2f0eb;
+  --gl-surface-4: #eae7df;
+  --gl-surface-5: #e2ded4;
+  --gl-border-subtle: rgba(27, 28, 26, 0.09);
+  --gl-border-medium: rgba(27, 28, 26, 0.14);
+  --gl-border-strong: rgba(27, 28, 26, 0.2);
+  --gl-inset-subtle: none;
+  --gl-inset-medium: none;
+  --gl-inset-strong: none;
+  --gl-shadow-card: none;
   --gl-shadow-btn: 0 2px 8px rgba(15, 31, 42, 0.06);
   --gl-shadow-btn-primary: 0 4px 14px color-mix(in srgb, var(--yh-orange-700) 14%, transparent), 0 1px 4px rgba(15, 31, 42, 0.08);
   --gl-bg-aurora-1: var(--yh-aurora-1);
@@ -347,9 +347,17 @@
 /* 字体和尺寸桥接：让组件库与业务列表使用同一套中文排版。 */
 :root {
   --gl-font-family: var(--yh-font-sans);
-  --gl-font-size-base: 16px;
-  --gl-font-size-btn: 16px;
-  --gl-radius-card: var(--yh-radius-xl);
+  --gl-font-size-xs: var(--yh-text-sm);
+  --gl-font-size-sm: var(--yh-text-md);
+  --gl-font-size-base: 1rem;
+  --gl-font-size-btn: 1rem;
+  --gl-font-size-lg: var(--yh-text-lg);
+  --gl-font-size-title: var(--yh-text-2xl);
+  --gl-font-size-modal: var(--yh-text-xl);
+  --gl-radius-card: var(--yh-radius-md);
+  --gl-tab-bar-label-size: var(--yh-text-xs);
+  --gl-tab-bar-icon-size: 1.125rem;
+  --gl-tab-bar-active-glow: none;
   --gl-control-height: var(--yh-control-height);
   --gl-btn-height: var(--yh-btn-height);
   --gl-btn-height-sm: var(--yh-btn-height-sm);

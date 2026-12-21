@@ -35,8 +35,15 @@ import {
 } from '../../db/util';
 import { pickOpenSession } from '../../db/sessionLogic';
 import { Btn, Card, Empty, Sheet, Stat, type Done } from '../kit';
-
-type SortKey = 'gross' | 'revenue' | 'qty';
+import {
+  marginTableTitle,
+  nextSortState,
+  sortAriaSort,
+  sortArrow,
+  sortMargins,
+  type MarginSortState,
+  type SortKey
+} from '../reportSort';
 
 function sessionRange(s: Session): string {
   const d = new Date(s.startedAt);
@@ -564,34 +571,23 @@ function MarginTable({
   /** 本场被删除的单数：只有删除单的场次不能说成「还没卖东西」（M1） */
   voidedCount: number;
 }) {
-  const [sort, setSort] = useState<SortKey>('gross');
+  const [sort, setSort] = useState<MarginSortState>({ key: 'gross', direction: 'descending' });
 
-  const sortedMargins = useMemo(() => {
-    const arr = [...margins];
-    arr.sort((a, b) => {
-      // H3：缺成本的行排最前。它们的毛利是**估**出来的，藏在一堆正常行里
-      // 会被当成「真赚了」，排在最前 + 徽标才是安全的默认。
-      if (Boolean(a.costIncomplete) !== Boolean(b.costIncomplete)) return a.costIncomplete ? -1 : 1;
-      if (sort === 'revenue') return b.revenueFen - a.revenueFen;
-      if (sort === 'qty') return b.qtyBase - a.qtyBase;
-      return b.grossFen - a.grossFen;
-    });
-    return arr;
-  }, [margins, sort]);
+  const sortedMargins = useMemo(() => sortMargins(margins, sort), [margins, sort]);
 
   const sortHeader = (key: SortKey, label: string, extra = '') => (
     <th
       className={`glass-table__num ${extra}`.trim()}
-      aria-sort={sort === key ? 'descending' : 'none'}
+      aria-sort={sortAriaSort(sort, key)}
     >
       <button
         type="button"
         className="th-btn"
-        onClick={() => setSort(key)}
-        title={`按${label}排序`}
+        onClick={() => setSort((current) => nextSortState(current, key))}
+        title={`按${label}${sort.key === key ? (sort.direction === 'ascending' ? '升序' : '降序') : '降序'}排序`}
       >
         {label}
-        {sort === key ? ' ↓' : ''}
+        {sortArrow(sort, key)}
       </button>
     </th>
   );
@@ -604,7 +600,7 @@ function MarginTable({
           aria-sort 仍只表达点击列的方向，不受这句补充说明影响。
         */}
         <h2>
-          {`单品（按${sort === 'gross' ? '毛利' : sort === 'revenue' ? '销售额' : '数量'}降序，成本待补置顶）`}
+          {marginTableTitle(sort)}
         </h2>
         {selected ? <span className="tiny-text">{sessionLabel(selected)}</span> : null}
       </div>
@@ -638,11 +634,7 @@ function MarginTable({
             <thead>
               <tr>
                 <th>商品</th>
-                <th className="glass-table__num">
-                  <button type="button" className="th-btn" onClick={() => setSort('qty')}>
-                    数量{sort === 'qty' ? ' ↓' : ''}
-                  </button>
-                </th>
+                {sortHeader('qty', '数量')}
                 {sortHeader('revenue', '销售额')}
                 {/*
                   窄屏（≤520）只留「商品 / 数量 / 销售额 / 成本 / 毛利」五列：

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, Upload, Smartphone, Trash2, TriangleAlert, RotateCcw, Save, Moon, Sun } from 'lucide-react';
+import { Download, Upload, Smartphone, Trash2, TriangleAlert, RotateCcw, Save, Moon, Sun, Monitor } from 'lucide-react';
 import { db } from '../../db/db';
 import { loadAll, setSetting } from '../../db/repo';
 import { clearLocalSafely } from '../../db/dataRecovery';
@@ -37,7 +37,7 @@ import {
 } from '../../db/sync';
 import SyncPanel from '../SyncPanel';
 import type { SyncApi } from '../useSync';
-import type { Theme } from '../AppShell';
+import type { Theme, ThemePreference } from '../AppShell';
 import { fenToStr } from '../../db/util';
 import { Btn, Card, ConfirmSheet, Field, Sheet, type Done } from '../kit';
 import { useAppUpdate } from '../useAppUpdate';
@@ -174,13 +174,15 @@ function MachineSection({
   settings,
   deviceId,
   theme,
-  onToggleTheme,
+  themePreference,
+  onSetThemePreference,
   onDone
 }: {
   settings: Record<string, string>;
   deviceId: string;
   theme: Theme;
-  onToggleTheme: () => void;
+  themePreference: ThemePreference;
+  onSetThemePreference: (preference: ThemePreference) => void;
   onDone: Done;
 }) {
   const [deviceName, setDeviceName] = useState(settings[SETTING_KEYS.deviceName] ?? '');
@@ -255,11 +257,7 @@ function MachineSection({
         </p>
       </div>
 
-      {/*
-       * 外观单独成段（M-13）：原来它夹在「临期预警」输入框正下方，
-       * 正是失焦后手指的自然落点，一按整屏变色又没有任何反馈。
-       * 现在用分隔线隔开、挪到卡片末尾，并在切换后给一条 Toast 说明切到了哪一档。
-       */}
+      {/* 外观单独成段，提供系统跟随与现场手动固定两种需要。 */}
       <div
         style={{
           marginTop: 14,
@@ -270,23 +268,31 @@ function MachineSection({
         <div className="tiny-text" style={{ marginBottom: 6 }}>
           外观
         </div>
-        <Btn
-          block
-          variant="secondary"
-          onClick={() => {
-            onToggleTheme();
-            // 切换后立刻说明结果：整屏变色如果没有文字确认，用户会怀疑自己点错了
-            onDone(`已切到${theme === 'dark' ? '浅色' : '深色'}外观`);
-          }}
-          aria-label={`切换外观，当前${theme === 'dark' ? '深色' : '浅色'}`}
-        >
-          <span className="icon-text">
-            {theme === 'dark' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
-            外观：{theme === 'dark' ? '深色' : '浅色'}
-          </span>
-        </Btn>
+        <div role="group" aria-label="外观选择" className="stack-sm">
+          {[
+            { value: 'system' as const, label: '跟随系统', icon: <Monitor size={18} aria-hidden="true" /> },
+            { value: 'light' as const, label: '浅色', icon: <Sun size={18} aria-hidden="true" /> },
+            { value: 'dark' as const, label: '深色', icon: <Moon size={18} aria-hidden="true" /> }
+          ].map((option) => (
+            <Btn
+              key={option.value}
+              block
+              variant={themePreference === option.value ? 'primary' : 'secondary'}
+              aria-pressed={themePreference === option.value}
+              onClick={() => {
+                onSetThemePreference(option.value);
+                onDone(`外观已设为${option.label}`);
+              }}
+            >
+              <span className="icon-text">
+                {option.icon}
+                {option.label}
+              </span>
+            </Btn>
+          ))}
+        </div>
         <p className="tiny-text" style={{ margin: '8px 0 0' }}>
-          点一下在深色 / 浅色之间切换。摊位强光下用浅色，晚上收摊用深色。
+          当前生效：{theme === 'dark' ? '深色' : '浅色'}。跟随系统会随手机的深浅色设置变化；摊位强光下可固定浅色，晚上收摊可固定深色。
         </p>
       </div>
     </Card>
@@ -1163,14 +1169,16 @@ export default function SettingsPage({
   deviceId,
   sync,
   theme,
-  onToggleTheme,
+  themePreference,
+  onSetThemePreference,
   onDone
 }: {
   settings: Record<string, string>;
   deviceId: string;
   sync: SyncApi;
   theme: Theme;
-  onToggleTheme: () => void;
+  themePreference: ThemePreference;
+  onSetThemePreference: (preference: ThemePreference) => void;
   onDone: Done;
 }) {
   const [pending, setPending] = useState<PendingMerge | null>(null);
@@ -1246,7 +1254,8 @@ export default function SettingsPage({
         settings={settings}
         deviceId={deviceId}
         theme={theme}
-        onToggleTheme={onToggleTheme}
+        themePreference={themePreference}
+        onSetThemePreference={onSetThemePreference}
         onDone={onDone}
       />
 

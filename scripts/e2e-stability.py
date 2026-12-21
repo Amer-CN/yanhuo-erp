@@ -122,6 +122,16 @@ def create_product(page: Page, name: str, price: str = "3.25") -> None:
     expect(page.get_by_role("dialog")).to_have_count(0)
 
 
+def discard_dirty_product_form(page: Page) -> None:
+    form = page.get_by_role("dialog").filter(
+        has=page.get_by_role("heading", name="新建商品", exact=True)
+    )
+    form.get_by_role("button", name="关闭", exact=True).click()
+    expect(page.get_by_role("heading", name="放弃商品编辑？", exact=True)).to_be_visible()
+    page.get_by_role("button", name="放弃", exact=True).click()
+    expect(page.get_by_role("heading", name="放弃商品编辑？", exact=True)).to_have_count(0)
+
+
 def close_session(page: Page) -> None:
     page.get_by_role("button", name="收摊结账", exact=True).click()
     page.get_by_role("button", name="确认收摊结账", exact=True).click()
@@ -288,7 +298,7 @@ def case_cancel_intent(page: Page, out: Path) -> None:
     enter_products(page)
     page.get_by_role("button", name="新建", exact=True).click()
     page.get_by_label("商品名", exact=True).fill("F01-取消商品")
-    page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).click()
+    discard_dirty_product_form(page)
     expect(page.get_by_role("dialog")).to_have_count(0)
     page.get_by_role("button", name="返回", exact=True).click()
     home(page)
@@ -365,7 +375,7 @@ def case_cancel_sheet_intent(page: Page, out: Path) -> None:
     enter_products(page)
     page.get_by_role("button", name="新建", exact=True).click()
     page.get_by_label("商品名", exact=True).fill("F01-本次取消")
-    page.get_by_role("dialog").get_by_role("button", name="关闭", exact=True).click()
+    discard_dirty_product_form(page)
     expect(page.get_by_role("dialog")).to_have_count(0)
     create_product(page, "F01-取消后普通建商品")
     evidence(page, out, "cancel-sheet-ordinary-create")

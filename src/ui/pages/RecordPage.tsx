@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, Clock, Receipt, Sparkles, WifiOff } from 'lucide-react';
+import { ChevronRight, Clock, PenLine, Receipt, WifiOff } from 'lucide-react';
 import type { Product, SaleLine, SalesOrder, Session, SessionSummary } from '../../db/types';
 import { PAY_LABEL } from '../../db/types';
 import { fenToStr, isoToLocalDate, isoToTime, localDate } from '../../db/util';
@@ -139,13 +139,6 @@ export default function RecordPage({
     setCrossDayHint('昨天那场还没结账，点标题旁的标记处理');
   }, [crossDay, crossDayDismissed]);
 
-  // Toast 自己退场：6 秒够读完一行，又不至于长时间压在流水和弹层上方
-  useEffect(() => {
-    if (!crossDayHint) return;
-    const timer = window.setTimeout(() => setCrossDayHint(null), 6000);
-    return () => window.clearTimeout(timer);
-  }, [crossDayHint]);
-
   /*
    * 有场次但 0 单：进页面首次提醒「可能漏记进货」。
    * 去重键带场次 id —— 提醒针对的是「这一场」，同一场反复切 tab 不再啰嗦，
@@ -162,12 +155,6 @@ export default function RecordPage({
     }
     setStockHint('这一场还空着。如果账面没货，可能是漏记进货了');
   }, [sessionId, empty]);
-
-  useEffect(() => {
-    if (!stockHint) return;
-    const timer = window.setTimeout(() => setStockHint(null), 6000);
-    return () => window.clearTimeout(timer);
-  }, [stockHint]);
 
   /* 关掉面板 = 「这次我知道了」：auto 提醒不再弹，但徽标照旧常驻 */
   const dismissCrossDay = () => {
@@ -258,7 +245,7 @@ export default function RecordPage({
                */
               <Empty
                 compact
-                icon={<Clock size={24} aria-hidden="true" />}
+                icon={<Clock size={18} aria-hidden="true" />}
                 text="这一场还没记单"
                 action={
                   <button type="button" className="link-btn link-btn--xs" onClick={onGoStock}>
@@ -287,7 +274,7 @@ export default function RecordPage({
           /* 还没开场：与上面那条（已开场但 0 单）用同一个 Empty，只是文案不同 */
           <Empty
             compact
-            icon={<Clock size={24} aria-hidden="true" />}
+            icon={<Clock size={18} aria-hidden="true" />}
             text="还没开张"
             hint="记一笔就开始这一场；第一单会自动开场"
           />
@@ -333,7 +320,7 @@ export default function RecordPage({
 
         {recent.length === 0 ? (
           <Empty
-            icon={<Receipt size={24} />}
+            icon={<Receipt size={18} aria-hidden="true" />}
             /* 与顶部汇总卡同一句话改成「还没记单」会两处重复，这里只描述列表 */
             text="这一场还没有单据"
             action={
@@ -387,7 +374,7 @@ export default function RecordPage({
           </div>
           <Btn block={false} onClick={onNewRecord}>
             <span className="icon-text">
-              <Sparkles size={18} aria-hidden="true" /> 记一笔
+              <PenLine size={18} aria-hidden="true" /> 记一笔
             </span>
           </Btn>
         </div>

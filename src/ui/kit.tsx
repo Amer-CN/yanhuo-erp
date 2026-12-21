@@ -16,6 +16,7 @@ import type { Category, Product } from '../db/types';
 import { CATEGORIES } from '../db/types';
 import { fenToStr, strToFen } from '../db/util';
 import type { ProductInput } from '../db/repo';
+import { isProductFormDirty, type ProductFormValues } from './productFormState';
 
 /* ---------------------------------------------------------------- 基础组件 */
 
@@ -498,6 +499,7 @@ export function Sheet({
   title,
   subtitle,
   onClose,
+  onCloseRequest,
   children,
   footer,
   dismissible = true,
@@ -507,6 +509,8 @@ export function Sheet({
   title: string;
   subtitle?: string;
   onClose: () => void;
+  /** Return false to stop this close attempt while an in-sheet guard is shown. */
+  onCloseRequest?: () => boolean;
   children: ReactNode;
   footer?: ReactNode;
   /** false = 结账中/保存中，禁止遮罩、Esc 与关闭按钮 */
@@ -543,6 +547,8 @@ export function Sheet({
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const onCloseRequestRef = useRef(onCloseRequest);
+  onCloseRequestRef.current = onCloseRequest;
   const dismissibleRef = useRef(dismissible);
   dismissibleRef.current = dismissible;
   // 本实例在弹层栈里的身份；跨渲染保持不变（Symbol 只创建一次）
@@ -655,6 +661,7 @@ export function Sheet({
   }, [dismissible]);
 
   const close = () => {
+    if (!dismissibleRef.current || onCloseRequestRef.current?.() === false) return;
     setActive(false);
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => {
@@ -702,7 +709,6 @@ export function Sheet({
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="glass-sheet__grip" aria-hidden="true" />
         <div className="glass-sheet__head">
           <div className="glass-sheet__heading">
             <h2 className="glass-sheet__title" id={titleId}>
@@ -784,16 +790,36 @@ export function ProductFormModal({
   onSave: (input: ProductInput) => void | Promise<void>;
   extraActions?: ReactNode;
 }) {
-  const [name, setName] = useState(initial?.name ?? '');
-  const [category, setCategory] = useState<Category>(initial?.category ?? '炮');
-  const [unitBase, setUnitBase] = useState(initial?.unitBase ?? '个');
-  const [boxQty, setBoxQty] = useState(String(initial?.boxQty ?? 0));
-  const [price, setPrice] = useState(initial ? fenToStr(initial.priceList) : '');
-  const [negotiable, setNegotiable] = useState(initial?.negotiable ?? true);
+  const [initialValues] = useState<ProductFormValues>(() => ({
+    name: initial?.name ?? '',
+    category: initial?.category ?? '炮',
+    unitBase: initial?.unitBase ?? '个',
+    boxQty: String(initial?.boxQty ?? 0),
+    price: initial ? fenToStr(initial.priceList) : '',
+    negotiable: initial?.negotiable ?? true
+  }));
+  const [name, setName] = useState(initialValues.name);
+  const [category, setCategory] = useState<Category>(initialValues.category);
+  const [unitBase, setUnitBase] = useState(initialValues.unitBase);
+  const [boxQty, setBoxQty] = useState(initialValues.boxQty);
+  const [price, setPrice] = useState(initialValues.price);
+  const [negotiable, setNegotiable] = useState(initialValues.negotiable);
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const values: ProductFormValues = { name, category, unitBase, boxQty, price, negotiable };
+  const dirty = isProductFormDirty(values, initialValues);
   // 分类是「一组按钮」而不是表单控件，不能用 Field 的 label for
   const catLabelId = useId();
+
+  const requestCancel = () => {
+    if (busy || saving) return;
+    if (dirty) {
+      setShowDiscardConfirm(true);
+      return;
+    }
+    onClose();
+  };
 
   const submit = async () => {
     if (saving) return;
@@ -831,110 +857,132 @@ export function ProductFormModal({
   };
 
   return (
-    <Sheet
-      title={initial ? '编辑商品' : '新建商品'}
-      /* 全仓唯一显式要 'first' 的弹层：新建/编辑商品就是「进来先填商品名」，
-         焦点直接落在第一个输入框，省一次点击（其它弹层一律用默认 'panel'）。 */
-      initialFocus="first"
-      onClose={onClose}
-      dismissible={!busy && !saving}
-      footer={
-        <div className="stack-sm">
-          <Btn block onClick={submit} disabled={busy || saving}>
-            {saving ? '保存中…' : '保存'}
-          </Btn>
-          {extraActions}
-        </div>
-      }
-    >
-      <div className="page-stack">
-        <Field label="商品名">
-          <input
-            className="glass-input"
-            value={name}
-            disabled={busy || saving}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="比如：大地红 1000 响"
-          />
-        </Field>
-
-        <div role="group" aria-labelledby={catLabelId} className="glass-input-group">
-          <div className="glass-label" id={catLabelId}>
-            分类
+    <>
+      <Sheet
+        title={initial ? '编辑商品' : '新建商品'}
+        /* 全仓唯一显式要 'first' 的弹层：新建/编辑商品就是「进来先填商品名」，
+           焦点直接落在第一个输入框，省一次点击（其它弹层一律用默认 'panel'）。 */
+        initialFocus="first"
+        onClose={onClose}
+        onCloseRequest={() => {
+          if (!dirty) return true;
+          setShowDiscardConfirm(true);
+          return false;
+        }}
+        dismissible={!busy && !saving}
+        footer={
+          <div className="stack-sm">
+            <Btn block onClick={submit} disabled={busy || saving}>
+              {saving ? '保存中…' : '保存'}
+            </Btn>
+            <Btn variant="secondary" block onClick={requestCancel} disabled={busy || saving}>
+              取消
+            </Btn>
+            {extraActions}
           </div>
-          <div className="chip-row">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`glass-badge glass-badge--md glass-badge--interactive ${
-                  category === c ? 'glass-badge--selected' : ''
-                }`}
-                aria-pressed={category === c}
+        }
+      >
+        <div className="page-stack">
+          <Field label="商品名">
+            <input
+              className="glass-input"
+              value={name}
+              disabled={busy || saving}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="比如：大地红 1000 响"
+            />
+          </Field>
+
+          <div role="group" aria-labelledby={catLabelId} className="glass-input-group">
+            <div className="glass-label" id={catLabelId}>
+              分类
+            </div>
+            <div className="chip-row">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`glass-badge glass-badge--md glass-badge--interactive ${
+                    category === c ? 'glass-badge--selected' : ''
+                  }`}
+                  aria-pressed={category === c}
+                  disabled={busy || saving}
+                  onClick={() => setCategory(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="form-row">
+            <Field label="基本单位">
+              <input
+                className="glass-input"
+                value={unitBase}
                 disabled={busy || saving}
-                onClick={() => setCategory(c)}
-              >
-                {c}
-              </button>
-            ))}
+                onChange={(e) => setUnitBase(e.target.value)}
+                placeholder="个 / 挂 / 支"
+              />
+            </Field>
+            <Field label={`1 箱 = ? ${unitBase || '个'}`}>
+              <input
+                className="glass-input"
+                inputMode="numeric"
+                value={boxQty}
+                disabled={busy || saving}
+                onChange={(e) => setBoxQty(e.target.value.replace(/[^\d]/g, ''))}
+                placeholder="不拆零填 0"
+              />
+            </Field>
           </div>
-        </div>
 
-        <div className="form-row">
-          <Field label="基本单位">
+          <Field label={`零售标价（元 / ${unitBase || '个'}）`}>
             <input
               className="glass-input"
-              value={unitBase}
+              inputMode="decimal"
+              value={price}
               disabled={busy || saving}
-              onChange={(e) => setUnitBase(e.target.value)}
-              placeholder="个 / 挂 / 支"
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="12.50"
             />
           </Field>
-          <Field label={`1 箱 = ? ${unitBase || '个'}`}>
+
+          <label className="check-row">
             <input
-              className="glass-input"
-              inputMode="numeric"
-              value={boxQty}
+              type="checkbox"
+              className="glass-checkbox"
+              checked={negotiable}
               disabled={busy || saving}
-              onChange={(e) => setBoxQty(e.target.value.replace(/[^\d]/g, ''))}
-              placeholder="不拆零填 0"
+              onChange={(e) => setNegotiable(e.target.checked)}
             />
-          </Field>
+            允许现场砍价改价
+          </label>
+
+          {/*
+            * 校验失败统一走 glass-hint--error（与 Field 的错误提示同一套视觉）：
+            原来装进 .glass-status 的玻璃卡片里，和表单里 13px 的小红字是两种语气。
+            这里用 role="alert" 是因为它是提交后新出现的文本，读屏要念出来。
+          */}
+          {err ? (
+            <div className="glass-hint glass-hint--error" role="alert">
+              {err}
+            </div>
+          ) : null}
         </div>
-
-        <Field label={`零售标价（元 / ${unitBase || '个'}）`}>
-          <input
-            className="glass-input"
-            inputMode="decimal"
-            value={price}
-            disabled={busy || saving}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder="12.50"
-          />
-        </Field>
-
-        <label className="check-row">
-          <input
-            type="checkbox"
-            className="glass-checkbox"
-            checked={negotiable}
-            disabled={busy || saving}
-            onChange={(e) => setNegotiable(e.target.checked)}
-          />
-          允许现场砍价改价
-        </label>
-
-        {/*
-          * 校验失败统一走 glass-hint--error（与 Field 的错误提示同一套视觉）：
-          原来装进 .glass-status 的玻璃卡片里，和表单里 13px 的小红字是两种语气。
-          这里用 role="alert" 是因为它是提交后新出现的文本，读屏要念出来。
-        */}
-        {err ? (
-          <div className="glass-hint glass-hint--error" role="alert">
-            {err}
-          </div>
-        ) : null}
-      </div>
-    </Sheet>
+      </Sheet>
+      {showDiscardConfirm ? (
+        <ConfirmSheet
+          title="放弃商品编辑？"
+          description="尚未保存的修改将丢失。"
+          confirmText="放弃"
+          cancelText="继续编辑"
+          danger
+          busy={busy || saving}
+          onConfirm={onClose}
+          onCancel={() => setShowDiscardConfirm(false)}
+        />
+      ) : null}
+    </>
   );
 }

@@ -13,24 +13,9 @@ import {
   type ReactNode,
   type SetStateAction
 } from 'react';
-import {
-  Boxes,
-  ChartColumn,
-  ChevronLeft,
-  MoreHorizontal,
-  PackagePlus,
-  PenLine,
-  Sparkles,
-  TriangleAlert
-} from 'lucide-react';
+import { Boxes, ChartColumn, ChevronLeft, MoreHorizontal, PackagePlus, PenLine, TriangleAlert } from 'lucide-react';
 import { setSetting } from '../db/repo';
-import {
-  SETTING_KEYS,
-  type AppData,
-  type SalesOrder,
-  type Session,
-  type SessionSummary
-} from '../db/types';
+import { SETTING_KEYS, type AppData, type SalesOrder, type Session, type SessionSummary } from '../db/types';
 import type { FifoResult } from '../db/calc';
 import { Btn, Card, Empty, Toast, type Done, type ToastTone } from './kit';
 import { ErrorBoundary, PageErrorFallback } from './ErrorBoundary';
@@ -41,10 +26,20 @@ import RecordPage from './pages/RecordPage';
 import type { RecordDraft, RecoveryDraft } from './recordDraft';
 import type { SyncApi } from './useSync';
 import { describeRemoteChanges } from './useSync';
+import { getToastPolicy, shouldSuppressToast } from './toastPolicy';
+import {
+  DARK_BACKGROUND,
+  LIGHT_BACKGROUND,
+  SYSTEM_THEME_QUERY,
+  initialThemePreference,
+  resolveTheme,
+  type Theme,
+  type ThemePreference
+} from './theme';
+export type { Theme, ThemePreference } from './theme';
 
 export type Tab = 'record' | 'purchase' | 'stock' | 'report' | 'more';
 export type SubPage = 'products' | 'history' | 'settings' | null;
-export type Theme = 'dark' | 'light';
 
 export interface EditorState {
   mode: 'new' | 'edit' | 'patch';
@@ -56,7 +51,7 @@ export interface EditorState {
   saveBlockedReason?: string;
 }
 
-const TABS: { key: Tab; label: string; icon: typeof Sparkles }[] = [
+const TABS: { key: Tab; label: string; icon: typeof PenLine }[] = [
   { key: 'record', label: '记账', icon: PenLine },
   { key: 'purchase', label: '进货', icon: PackagePlus },
   { key: 'stock', label: '库存', icon: Boxes },
@@ -81,37 +76,58 @@ const SUB_TITLE: Record<Exclude<SubPage, null>, string> = {
 /** 示例商品 Toast 的「本次会话已提醒过」标记（L-10，sessionStorage） */
 const SAMPLE_TOAST_KEY = 'yh-sample-toast-shown';
 
-function initialTheme(): Theme {
+function readThemePreference(): ThemePreference {
   try {
-    const saved = localStorage.getItem('yh-theme');
-    return saved === 'light' ? 'light' : 'dark';
+    return initialThemePreference(localStorage.getItem('yh-theme'));
   } catch {
-    return 'dark';
+    return 'system';
   }
 }
 
-/** 主题：dataset + theme-color + localStorage，与原 App 内逻辑一致 */
+function readSystemTheme(): Theme {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light';
+  return window.matchMedia(SYSTEM_THEME_QUERY).matches ? 'dark' : 'light';
+}
+
+/** 主题：保存 preference，resolved theme 跟随 system 变化。 */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [preference, setPreference] = useState<ThemePreference>(readThemePreference);
+  const [systemTheme, setSystemTheme] = useState<Theme>(readSystemTheme);
+  const theme = resolveTheme(preference, systemTheme);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia(SYSTEM_THEME_QUERY);
+    const syncSystemTheme = () => setSystemTheme(media.matches ? 'dark' : 'light');
+    syncSystemTheme();
+    media.addEventListener?.('change', syncSystemTheme);
+    // Safari < 14 exposes the legacy listener API only.
+    media.addListener?.(syncSystemTheme);
+    return () => {
+      media.removeEventListener?.('change', syncSystemTheme);
+      media.removeListener?.(syncSystemTheme);
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.background = theme === 'dark' ? DARK_BACKGROUND : LIGHT_BACKGROUND;
     /*
      * L-06：Safari 隐私模式下 localStorage.setItem 会抛错，不 catch 的话
      * 整个 effect 从这里中断，下面的 theme-color 永远停在旧值
      * —— 状态栏与实际主题对不上，而且不会自愈。写法与 recordDraft 的存草稿一致。
      */
     try {
-      localStorage.setItem('yh-theme', theme);
+      localStorage.setItem('yh-theme', preference);
     } catch {
       /* 存不下就只作用于本次会话 */
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#070a10' : '#eef2f6');
-  }, [theme]);
+    if (meta) meta.setAttribute('content', theme === 'dark' ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+  }, [preference, theme]);
 
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
-  return { theme, toggleTheme };
+  return { theme, preference, setPreference };
 }
 
 /**
@@ -171,8 +187,7 @@ function SyncDot({ sync, showToast }: { sync: SyncApi; showToast: Done }) {
    * 但 aria-label 与数字角标会说明「刚刚被动过什么」——不能只靠颜色区分。
    */
   const changeCount = sync.remoteChanges.length;
-  const label =
-    changeCount > 0 ? `${baseLabel}，最近有 ${changeCount} 条对方改动` : baseLabel;
+  const label = changeCount > 0 ? `${baseLabel}，最近有 ${changeCount} 条对方改动` : baseLabel;
   const color =
     state === 'error'
       ? 'var(--yh-ink-bad)'
@@ -217,14 +232,14 @@ function SyncDot({ sync, showToast }: { sync: SyncApi; showToast: Done }) {
       showToast(`同步出错：${sync.error}。数据还在本机，联网后会自动重试`, 'error');
     } else if (state === 'downloading') {
       // B3：别在这个节骨眼说「已同步」——历史还在路上，说清了用户才不会以为账本空了
-      showToast(sync.pulledCount > 0 ? `正在下载历史…（已拉 ${sync.pulledCount} 条），稍等一下` : '正在下载历史…，稍等一下', 'warning');
+      showToast(
+        sync.pulledCount > 0 ? `正在下载历史…（已拉 ${sync.pulledCount} 条），稍等一下` : '正在下载历史…，稍等一下',
+        'warning'
+      );
     } else if (state === 'off') {
       showToast('没开启云同步，账本只在这台手机上。到「设置与同步」可以开启', 'warning');
     } else if (state === 'offline') {
-      showToast(
-        `离线，联网后自动补发${sync.pending > 0 ? `（待推送 ${sync.pending} 条）` : ''}`,
-        'warning'
-      );
+      showToast(`离线，联网后自动补发${sync.pending > 0 ? `（待推送 ${sync.pending} 条）` : ''}`, 'warning');
     } else if (state === 'pending') {
       showToast(`待推送 ${sync.pending} 条，联网 / 回到前台时自动同步`, 'warning');
     } else {
@@ -233,13 +248,7 @@ function SyncDot({ sync, showToast }: { sync: SyncApi; showToast: Done }) {
   };
 
   return (
-    <button
-      type="button"
-      className="glass-pill sync-pill"
-      onClick={showDetail}
-      aria-label={label}
-      title={label}
-    >
+    <button type="button" className="glass-pill sync-pill" onClick={showDetail} aria-label={label} title={label}>
       {changeCount > 0 ? (
         /* H3 角标：橙色数字（不只靠颜色；真实条数在 aria-label / 详情里给全） */
         <span className="sync-pill__count" aria-hidden="true">
@@ -268,9 +277,7 @@ function SyncDot({ sync, showToast }: { sync: SyncApi; showToast: Done }) {
  * 两处各拼一遍迟早会漂（例如只在一边加了 editor.orderId）。
  */
 function routeKeyOf(tab: Tab, sub: SubPage, editor: EditorState | null): string {
-  return `${tab}|${sub ?? ''}|${
-    editor ? `${editor.mode}:${editor.orderId ?? editor.sessionId ?? ''}` : ''
-  }`;
+  return `${tab}|${sub ?? ''}|${editor ? `${editor.mode}:${editor.orderId ?? editor.sessionId ?? ''}` : ''}`;
 }
 
 /** 顶栏与底部导航独立成组件：数据未就绪时也能先渲染外壳，缩短首屏等待 */
@@ -313,10 +320,7 @@ function AppHeader({
 function TabBar({ tab, onSelect }: { tab: Tab; onSelect: (t: Tab) => void }) {
   return (
     <div className="glass-tab-bar-dock">
-      <nav
-        className="glass-tab-bar glass-tab-bar--floating glass-tab-bar--droplet"
-        aria-label="主导航"
-      >
+      <nav className="glass-tab-bar glass-tab-bar--floating glass-tab-bar--droplet" aria-label="主导航">
         {TABS.map((t) => {
           const Icon = t.icon;
           const on = tab === t.key;
@@ -329,7 +333,7 @@ function TabBar({ tab, onSelect }: { tab: Tab; onSelect: (t: Tab) => void }) {
               onClick={() => onSelect(t.key)}
             >
               <span className="glass-tab-bar__icon">
-                <Icon size={24} aria-hidden="true" />
+                <Icon size={18} aria-hidden="true" />
               </span>
               <span className="glass-tab-bar__label">{t.label}</span>
             </button>
@@ -351,10 +355,7 @@ function PageLoading() {
     <div className="page-stack" aria-busy="true">
       <Card>
         <div className="glass-skeleton" aria-hidden="true">
-          <div
-            className="glass-skeleton__line glass-skeleton__line--title"
-            style={{ width: '40%' }}
-          />
+          <div className="glass-skeleton__line glass-skeleton__line--title" style={{ width: '40%' }} />
           <div className="glass-skeleton__line" style={{ width: '88%' }} />
           <div className="glass-skeleton__line" style={{ width: '64%' }} />
         </div>
@@ -365,10 +366,7 @@ function PageLoading() {
       {/* 第二张代表「下面还有内容」：切 tab 时骨架与内容区同宽，观感连续 */}
       <Card>
         <div className="glass-skeleton" aria-hidden="true">
-          <div
-            className="glass-skeleton__line glass-skeleton__line--title"
-            style={{ width: '52%' }}
-          />
+          <div className="glass-skeleton__line glass-skeleton__line--title" style={{ width: '52%' }} />
           <div className="glass-skeleton__line" style={{ width: '76%' }} />
         </div>
       </Card>
@@ -405,26 +403,49 @@ export function useToast(): ToastApi {
 
   const clear = useCallback(() => {
     toastRef.current = null;
+    toastRemaining.current = 0;
+    toastEnd.current = 0;
     setToast(null);
   }, []);
 
-  const armToast = useCallback((ms: number) => {
+  const armToast = useCallback((ms: number | null) => {
     if (timer.current) window.clearTimeout(timer.current);
+    timer.current = undefined;
+    if (ms === null) {
+      toastRemaining.current = 0;
+      toastEnd.current = 0;
+      return;
+    }
     toastRemaining.current = ms;
     toastEnd.current = Date.now() + ms;
     timer.current = window.setTimeout(() => {
+      timer.current = undefined;
+      toastRemaining.current = 0;
+      toastEnd.current = 0;
       toastRef.current = null;
       setToast(null);
     }, ms);
   }, []);
 
   const pauseToast = () => {
+    if (
+      toastRef.current &&
+      getToastPolicy(toastRef.current.tone, Boolean(toastRef.current.action)).autoDismissMs === null
+    ) {
+      return;
+    }
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = undefined;
     toastRemaining.current = Math.max(0, toastEnd.current - Date.now());
   };
 
   const resumeToast = () => {
+    if (
+      toastRef.current &&
+      getToastPolicy(toastRef.current.tone, Boolean(toastRef.current.action)).autoDismissMs === null
+    ) {
+      return;
+    }
     if (toastRemaining.current <= 0) {
       clear();
       return;
@@ -434,33 +455,25 @@ export function useToast(): ToastApi {
 
   const showToast = useCallback<Done>(
     (msg, tone = 'success', action) => {
-      /*
-       * M-16：带「撤销」的提示有 6 秒生命期，绝不能被后面一条普通提示顶掉。
-       * 场景：连开两单 —— 第二单的「已记 1 单」会把第一单的「撤销」挤走，
-       * 用户想反悔时入口已经没了（这时只能去销售记录里翻）。
-       * 规则：当前挂着未过期的可撤销提示时，普通提示直接丢弃（不排队，避免积压刷屏）；
-       * 新提示也带 action 才替换 —— 两个撤销入口不可能同时有用。
-       */
-      const now = Date.now();
+      /* 保留当前可撤销入口；更重要的警告/错误和新的带动作提示可以替换。 */
       const current = toastRef.current;
       /*
        * 只保护「撤销」类提示：示例商品的「知道了」同样带 action，但它只是确认按钮，
        * 不该把随后弹出的「已记 1 单」这类普通提示吞掉——吞掉会让摊主以为没记上，
        * e2e-smoke.py 也正是按「已记 1 单」断言保存成功。
        */
-      const currentIsUndo = Boolean(current?.action && current.action.label.includes('撤销'));
-      const currentUndoAlive = currentIsUndo && toastEnd.current > now;
+      const currentDescriptor = current ? { tone: current.tone, actionLabel: current.action?.label } : null;
+      const nextDescriptor = { tone, actionLabel: action?.label };
       /*
-       * 错误提示是例外：宁可让撤销入口少活几秒，也不能把「没记上 / 没存上」吞掉
+       * 警告与错误提示是例外：宁可让撤销入口暂时让位，也不能把重要反馈吞掉
        * （吞掉就等于让用户以为已经记成功了）。同步类错误另有顶栏状态灯兜底。
        */
-      if (currentUndoAlive && !action && tone !== 'error') return;
+      if (shouldSuppressToast(currentDescriptor, nextDescriptor)) return;
 
       const next: ToastItem = { msg, tone, action };
       toastRef.current = next;
       setToast(next);
-      const duration = action ? 6000 : tone === 'error' ? 5200 : tone === 'warning' ? 4000 : 2600;
-      armToast(duration);
+      armToast(getToastPolicy(tone, Boolean(action)).autoDismissMs);
     },
     [armToast]
   );
@@ -490,7 +503,7 @@ export function ToastHost({ api, hidden }: { api: ToastApi; hidden: boolean }) {
             }
           : undefined
       }
-      onClose={api.toast.tone === 'error' ? api.clearToast : undefined}
+      onClose={getToastPolicy(api.toast.tone, Boolean(api.toast.action)).closeable ? api.clearToast : undefined}
       onPause={api.pauseToast}
       onResume={api.resumeToast}
     />
@@ -629,24 +642,22 @@ export interface AppMainProps {
    */
   pendingProductId: string | null;
   theme: Theme;
-  onToggleTheme: () => void;
+  themePreference: ThemePreference;
+  onSetThemePreference: (preference: ThemePreference) => void;
 }
 
 /** 主内容区：按 tab / sub / editor 原样路由到各页面 */
-export function AppMain({ tab, sub, editor, pendingProductId, theme, onToggleTheme }: AppMainProps) {
-  const {
-    data,
-    inv,
-    avgCost,
-    operators,
-    deviceId,
-    openSummary,
-    editorInitial,
-    sync,
-    showToast
-  } = useAppData();
-  const { setEditor, setSub, setTab, onSaved, onCreateProductForEditor, onPendingProductConsumed } =
-    useAppActions();
+export function AppMain({
+  tab,
+  sub,
+  editor,
+  pendingProductId,
+  theme,
+  themePreference,
+  onSetThemePreference
+}: AppMainProps) {
+  const { data, inv, avgCost, operators, deviceId, openSummary, editorInitial, sync, showToast } = useAppData();
+  const { setEditor, setSub, setTab, onSaved, onCreateProductForEditor, onPendingProductConsumed } = useAppActions();
   // 首屏渲染完成后再空闲预取其余页面，切 tab / 开单时不等待下载。
   useEffect(() => {
     /*
@@ -669,8 +680,7 @@ export function AppMain({ tab, sub, editor, pendingProductId, theme, onToggleThe
 
   const TabPage = TAB_PAGES[tab];
   // settings 要传主题开关，走下面的单独分支；其余子页查表
-  const SubPageView =
-    sub === 'products' || sub === 'history' ? SUB_PAGES[sub] : null;
+  const SubPageView = sub === 'products' || sub === 'history' ? SUB_PAGES[sub] : null;
 
   // 页面级错误边界：单个 chunk 加载失败只坏这一页，开单页不被连坐
   // resetKey 跟着路由变，切页时自动清掉错误态，别让坏掉的一页拖住整壳
@@ -680,10 +690,7 @@ export function AppMain({ tab, sub, editor, pendingProductId, theme, onToggleThe
    */
   const routeKey = routeKeyOf(tab, sub, editor);
   return (
-    <ErrorBoundary
-      resetKey={routeKey}
-      fallback={(error) => <PageErrorFallback error={error} />}
-    >
+    <ErrorBoundary resetKey={routeKey} fallback={(error) => <PageErrorFallback error={error} />}>
       <Suspense fallback={<PageLoading />}>
         {editor ? (
           <RecordEditor
@@ -727,7 +734,11 @@ export function AppMain({ tab, sub, editor, pendingProductId, theme, onToggleThe
             onDone={showToast}
           />
         ) : sub === 'settings' ? (
-          <SettingsSubPage theme={theme} onToggleTheme={onToggleTheme} />
+          <SettingsSubPage
+            theme={theme}
+            themePreference={themePreference}
+            onSetThemePreference={onSetThemePreference}
+          />
         ) : SubPageView ? (
           <SubPageView />
         ) : (
@@ -770,14 +781,7 @@ function RecordTabPage() {
 
 function PurchaseTabPage() {
   const { data, deviceId, showToast } = useAppData();
-  return (
-    <PurchasePage
-      products={data.products}
-      batches={data.batches}
-      deviceId={deviceId}
-      onDone={showToast}
-    />
-  );
+  return <PurchasePage products={data.products} batches={data.batches} deviceId={deviceId} onDone={showToast} />;
 }
 
 function StockTabPage() {
@@ -834,7 +838,8 @@ function MoreTabPage() {
 
 function ProductsSubPage() {
   const { data, inv, showToast, recovery } = useAppData();
-  const { onProductCreated, onCreateProductCancelled, onReviewRecovery, onDiscardRecovery, onExportRecovery } = useAppActions();
+  const { onProductCreated, onCreateProductCancelled, onReviewRecovery, onDiscardRecovery, onExportRecovery } =
+    useAppActions();
   return (
     <ProductsPage
       products={data.products}
@@ -853,18 +858,19 @@ function ProductsSubPage() {
 
 function HistorySubPage() {
   const { data, showToast } = useAppData();
-  return (
-    <HistoryPage
-      products={data.products}
-      orders={data.orders}
-      lines={data.lines}
-      onDone={showToast}
-    />
-  );
+  return <HistoryPage products={data.products} orders={data.orders} lines={data.lines} onDone={showToast} />;
 }
 
-/** 设置页需要主题开关（诉求 6），所以单独接 props；其余子页依旧无 props */
-function SettingsSubPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
+/** 设置页需要主题 preference（诉求 6），所以单独接 props；其余子页依旧无 props */
+function SettingsSubPage({
+  theme,
+  themePreference,
+  onSetThemePreference
+}: {
+  theme: Theme;
+  themePreference: ThemePreference;
+  onSetThemePreference: (preference: ThemePreference) => void;
+}) {
   const { settings, deviceId, sync, showToast } = useAppData();
   return (
     <SettingsPage
@@ -872,7 +878,8 @@ function SettingsSubPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme
       deviceId={deviceId}
       sync={sync}
       theme={theme}
-      onToggleTheme={onToggleTheme}
+      themePreference={themePreference}
+      onSetThemePreference={onSetThemePreference}
       onDone={showToast}
     />
   );
@@ -1031,17 +1038,11 @@ export function AppShell({
     return (
       <div className="glass-bg glass-bg--has-tab-bar-floating">
         <div className="app-shell">
-          <AppHeader
-            title="记账"
-            sub={null}
-            sync={sync}
-            showToast={showToast}
-            onBack={() => undefined}
-          />
+          <AppHeader title="记账" sub={null} sync={sync} showToast={showToast} onBack={() => undefined} />
           <main className="app-main">
             {/* 去掉垂直位置的硬编码：开账本失败才出错误卡，否则出骨架屏 */}
             {bootError ? (
-              <Empty icon={<Sparkles size={24} />} text={`账本打不开：${bootError}`} />
+              <Empty icon={<TriangleAlert size={18} />} text={`账本打不开：${bootError}`} />
             ) : (
               <PageLoading />
             )}
@@ -1084,19 +1085,12 @@ export function AppShell({
   return (
     <div className={`glass-bg ${editor ? '' : 'glass-bg--has-tab-bar-floating'}`}>
       <div className={shellClass}>
-        {!editor ? (
-          <AppHeader
-            title={title}
-            sub={sub}
-            sync={sync}
-            showToast={showToast}
-            onBack={onBack}
-          />
-        ) : null}
+        {!editor ? <AppHeader title={title} sub={sub} sync={sync} showToast={showToast} onBack={onBack} /> : null}
 
         <UpdateBar />
 
         <main className={mainClass} ref={mainRef}>
+          <ToastHost api={toastApi} hidden={toastHidden} />
           {migrateError && !editor ? (
             <div className="glass-status" style={{ marginBottom: 'var(--yh-page-gap)' }}>
               <TriangleAlert size={20} aria-hidden="true" />
@@ -1149,7 +1143,6 @@ export function AppShell({
         {!sub && !editor ? <TabBar tab={tab} onSelect={onSelectTab} /> : null}
       </div>
 
-      <ToastHost api={toastApi} hidden={toastHidden} />
     </div>
   );
 }

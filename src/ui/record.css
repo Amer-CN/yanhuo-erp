@@ -85,7 +85,7 @@
   flex: 0 0 auto;
   width: auto;
   min-width: fit-content;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .session-summary__revenue {
@@ -239,9 +239,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--yh-page-gap);
-  /* 底栏现在合计 + 按钮两行（实测 97px），留白从 96 提到 130，
-     否则滚到底时「备注」那一栏会被底栏压住 */
-  padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  /* rem 随文字一起放大，为更高的操作条预留空间。 */
+  padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px));
 }
 
 .record-top {
@@ -259,11 +258,7 @@
    */
   padding: calc(var(--yh-space-2) + env(safe-area-inset-top, 0px)) var(--yh-page-pad)
     var(--yh-space-2);
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--yh-canvas) 94%, transparent),
-    color-mix(in srgb, var(--yh-canvas) 70%, transparent)
-  );
+  background: color-mix(in srgb, var(--yh-canvas) 94%, transparent);
   backdrop-filter: blur(var(--gl-blur));
   -webkit-backdrop-filter: blur(var(--gl-blur));
 }
@@ -504,25 +499,20 @@
   max-width: var(--yh-page-max);
   padding: var(--yh-space-3) var(--yh-page-pad)
     calc(var(--yh-space-3) + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--yh-canvas) 96%, transparent),
-    color-mix(in srgb, var(--yh-canvas) 78%, transparent)
-  );
+  background: color-mix(in srgb, var(--yh-canvas) 94%, transparent);
   backdrop-filter: blur(var(--gl-blur));
   -webkit-backdrop-filter: blur(var(--gl-blur));
   border-top: 1px solid var(--gl-border-subtle);
 }
 
 .record-actions .glass-btn {
-  flex: 1 1 0;
+  flex: 1 1 11rem;
   /* 竖排 / 换行时 flex:1 的 basis 是 0，高度会被压到文字高度（实测只剩 25px），
      补这条保证任何时候都够 44px 触控目标 */
   min-height: var(--yh-touch-min);
-  /* 「保存并记下一单」7 个字 + 24px 内边距在 360 宽的手机上放不进半个底栏，
-     所以左右内边距收到 12px，并禁止换行（换行会让底栏忽然长高一截）*/
+  /* 大字号时可换行或各占一行，不压缩字或裁掉文案。 */
   padding-inline: var(--yh-space-3);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /*
@@ -540,7 +530,7 @@
   gap: var(--yh-space-1);
   line-height: var(--yh-leading-tight);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 
 .record-actions__total .k {
@@ -552,8 +542,7 @@
   font-size: var(--yh-text-lg);
   font-weight: var(--yh-weight-semibold);
   color: var(--yh-ink-price);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* ----------------------------------------------- 开单页的「添加商品」入口 */
@@ -612,7 +601,7 @@
   line-height: var(--yh-leading-tight);
   color: var(--gl-color-text);
   font-variant-numeric: tabular-nums;
-  /* 6 秒到期前 260ms 由 .is-leaving 淡出，与弹层关闭时长同值 */
+  /* 关闭按钮会立即移除；不再用定时器把可操作回执赶走 */
   transition: opacity var(--yh-dur-sheet) ease;
 }
 
@@ -622,9 +611,8 @@
 
 .record-receipt__text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .record-receipt__dot {
@@ -734,34 +722,26 @@
   flex: 0 0 auto;
 }
 
-/*
- * Toast 统一停在顶部（导航栏下方），不再按页面分位置。
- * 2026-11-11 的问题：底部版会压住设置页的按钮 / Tab Bar / 结算浮条 —— 而「设置 → 外观」
- * 这类操作正好在底部，提示条就盖在刚点的按钮上。
- * 位置只取 styles.css 的 --gl-toast-top（= safe-area + 顶栏 66px + 8px），
- * 开单页（.app-shell--editor）与列表页因此是同一个 top，不再有 per-page 覆盖。
- */
+/* Toast 放在内容流头部，而不是固定覆盖在下方控件上。可操作的常驻反馈与表单共享滚动区，
+   点到原控件时不会先命中 Toast 的关闭按钮。 */
 .glass-toast.toast {
-  top: var(--gl-toast-top);
-  bottom: auto;
-  width: calc(100vw - var(--yh-space-8));
-  max-width: var(--yh-page-max);
-  /*
-   * 提示条再大也不许挡住下面的按钮：本体完全透传指针，只有两个按钮恢复可点。
-   * GlassKit 的 .glass-toast.is-visible 会把 pointer-events 设回 auto，所以要连
-   * .is-visible 一起压（否则提示条显示期间仍然吃点击）。
-   * 代价：hover 不再触发 Toast 的「悬停暂停」，提示条按 6 秒自走 —— 可接受。
-   */
-  pointer-events: none;
+  position: static;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0 auto var(--yh-space-2);
+  z-index: auto;
 }
 
 .glass-toast.toast.is-visible {
-  pointer-events: none;
-}
-
-.glass-toast .glass-toast__action,
-.glass-toast .glass-toast__close {
+  position: static;
+  inset: auto;
+  transform: none;
+  opacity: 1;
   pointer-events: auto;
+  z-index: auto;
 }
 
 /*
