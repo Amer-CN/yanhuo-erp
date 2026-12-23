@@ -118,7 +118,9 @@ def main() -> int:
         ctx.set_offline(False)
         page.wait_for_timeout(1000)
         page.wait_for_selector("text=¥25.00", timeout=5000)
-        page.wait_for_selector("text=本场已记 1 单", timeout=5000)
+        page.locator(".form-head--inset").get_by_role("button", name="记一笔", exact=True).wait_for(timeout=5000)
+        if page.locator(".record-dock, .app-actionbar").count() != 0:
+            errors.append("记账首页仍渲染了已移除的底部动作栏")
         page.screenshot(path=os.path.join(OUT, "11-离线恢复网络.png"))
 
         browser.close()

@@ -150,21 +150,6 @@
   min-height: var(--yh-touch-min, 44px);
 }
 
-/*
- * 记账页结算浮条（.checkout-dock record-dock）的补充样式。
- * 2026-11-12 第二批起它由 RecordPage portal 到 `.app-actionbar`（shell 网格
- * 第 4 行），是那一行的唯一子节点 —— 不再需要 `margin-top:auto` 把它压到
- * 页面根底部（那是 sticky 时代「内容短于一屏时也要贴底」的手法，现在整行
- * 本来就是独立轨道，与内容长短无关）。
- */
-.record-dock {
-  gap: var(--yh-space-3);
-}
-
-.record-dock .glass-btn {
-  flex: 0 0 auto;
-}
-
 .link-btn {
   align-self: flex-start;
   min-height: var(--yh-touch-min);
@@ -459,28 +444,7 @@
   color: var(--gl-color-text-muted);
 }
 
-/*
- * 底部动作栏（合计 + 只保存 / 保存并记下一单）。**同一个类，两种定位**，
- * 2026-11-12 第二批拆开写，改一种不会带走另一种：
- *
- * 1) 页面动作条（进货页的保存栏）：`<ActionBar>` portal 到 `.app-actionbar`
- *    （shell 网格第 4 行，底栏顺延第 5 行），所以这里只是普通块 ——
- *    不定位、不画背景、不加 safe-area；左右留白与上下的间距全由槽那一层给。
- *    为什么不是 sticky/fixed：浮层本质就是「盖在内容上」，padding 只能护住
- *    滚到底那一帧（改前实测盖住「今天已录 N 条」卡 0% 处 1 处 11269.1px²、
- *    25% 处 6 处 8649.8px²）。真实占位才是结构上恒 0 的解。
- *
- * 2) 整页编辑视图（RecordEditor 的「记一笔 / 改这一单 / 补这一场」）：
- *    见下面 `.app-shell--editor .record-actions`，那边保持 fixed 亮片。
- *    为什么编辑态不改：该视图的 shell 是 `.app-shell--editor`，AppShell 里
- *    `{!sub && !editor ? <TabBar/> : null}` —— DOM 里底栏数量是 0（不是被盖住，
- *    是没渲染），不存在可叠的胶囊；它又是**文档滚动**，改成 sticky/流内要依赖
- *    「内容短于一屏时靠 flex 生长链把栏顶到底边」一串假设，回归面比收益大。
- *    用 `.app-shell--editor` 作用域而不是改 RecordEditor 的 className：
- *    编辑态的唯一入口就是这个 shell，作用域等价，且不用动组件。
- *    弹层（Sheet）里没有任何 `.record-actions`（2026-11-12 实测计数为 0），
- *    不存在「弹层内被 fixed 栏盖住」的情况。
- */
+/* 单据编辑页的动作按钮组；独立编辑视图没有 Tab Bar，与普通记账/进货页分开定位。 */
 .record-actions {
   width: 100%;
   display: flex;
@@ -675,10 +639,8 @@
 }
 
 /*
- * 进货页保存栏的历史变体 `.record-actions--above-dock` 与 `.page-stack--fixed-bar`
- * 已在 2026-11-12 第二批删除：保存栏改成 portal 到 shell 的 `.app-actionbar`
- * （网格第 4 行），占位由轨道提供，不再需要 sticky / order / 负外边距 /
- * flex-grow 这一整套「让它看起来贴底」的手法。
+ * 进货页保存按钮已放回表单内容流；`.record-actions` 只用于单据编辑视图，
+ * 由 `.app-shell--editor` 单独定位，不再与进货页共享底部动作栏样式。
  */
 
 /*

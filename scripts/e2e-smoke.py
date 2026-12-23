@@ -96,6 +96,11 @@ def main() -> int:
         page.get_by_role("button", name="返回").click()
         page.wait_for_timeout(400)
         expect_text(page, "¥26.50")
+        expect(page.locator(".record-dock")).to_have_count(0)
+        expect(page.locator(".app-actionbar")).to_have_count(0)
+        expect(
+            page.locator(".form-head--inset").get_by_role("button", name="记一笔", exact=True)
+        ).to_be_visible()
         shot(page, "03-已记一单.png")
 
         print("[3] 进货")
@@ -118,8 +123,24 @@ def main() -> int:
         expect(qty_input).to_have_value("3")
         cost_input.fill("12")
         expect(cost_input).to_have_value("12")
+        save_button = page.get_by_role("button", name="保存这一条", exact=True)
+        save_layout = save_button.evaluate(
+            """button => {
+                const note = [...document.querySelectorAll('.tiny-text')].find(el => el.textContent.includes('照着纸质送货单一条条录'));
+                const today = [...document.querySelectorAll('.glass-list__title')].find(el => el.textContent.includes('今天已录'));
+                return {
+                    inFormCard: !!button.closest('.glass-card.card-pad'),
+                    followsFormNote: !!note && !!(note.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING),
+                    precedesTodayList: !!today && !!(button.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING),
+                    minHeight: parseFloat(getComputedStyle(button).minHeight),
+                    shellActionRows: document.querySelectorAll('.app-actionbar').length,
+                };
+            }"""
+        )
+        assert save_layout["inFormCard"] and save_layout["followsFormNote"] and save_layout["precedesTodayList"], save_layout
+        assert save_layout["minHeight"] >= 44 and save_layout["shellActionRows"] == 0, save_layout
         shot(page, "04-进货.png")
-        page.get_by_role("button", name="保存这一条").click()
+        save_button.click()
         # 上一条「已记 1 单」的撤销 toast 会先被读到；等目标文案出现再断言
         ptoast = wait_for_toast(page, "已进货")
         if ptoast is None:

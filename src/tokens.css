@@ -219,16 +219,16 @@
 
   --yh-scrim: rgba(0, 0, 0, 0.5);
 
-  /* 关闭通用光晕；品牌色只用于动作与有含义的状态 */
-  --yh-aurora-1: transparent;
-  --yh-aurora-2: transparent;
-  --yh-aurora-3: transparent;
+  /* 夜间余烬的低强度环境光：让半透明表面有变化，但不做发光边框。 */
+  --yh-aurora-1: rgba(255, 138, 0, 0.045);
+  --yh-aurora-2: rgba(196, 72, 24, 0.03);
+  --yh-aurora-3: rgba(255, 196, 120, 0.025);
   --gl-color-bg-dark: var(--yh-canvas);
   --gl-color-bg-mid: var(--yh-canvas-mid);
   --gl-color-bg-light: #1c1e1d;
-  --gl-bg-light-streak-1: transparent;
-  --gl-bg-light-streak-2: transparent;
-  --gl-bg-warm-glow: transparent;
+  --gl-bg-light-streak-1: rgba(90, 160, 170, 0.02);
+  --gl-bg-light-streak-2: rgba(110, 170, 180, 0.015);
+  --gl-bg-warm-glow: rgba(220, 160, 70, 0.025);
 
   /* GlassKit 桥接：组件库内部一律走这些语义值 */
   --gl-color-text-muted: var(--yh-ink-2);
@@ -242,19 +242,19 @@
   --gl-color-text-heading: var(--yh-ink-1);
   --gl-tab-bar-color: #c5c7c4;
   --gl-tab-bar-active-color: var(--yh-ink-accent);
-  --gl-tab-bar-spotlight-opacity: 0;
-  --gl-surface-1: #191b1a;
-  --gl-surface-2: #202221;
-  --gl-surface-3: #272928;
-  --gl-surface-4: #2d302e;
-  --gl-surface-5: #353836;
-  --gl-border-subtle: rgba(255, 255, 255, 0.09);
-  --gl-border-medium: rgba(255, 255, 255, 0.14);
-  --gl-border-strong: rgba(255, 255, 255, 0.2);
-  --gl-inset-subtle: none;
-  --gl-inset-medium: none;
-  --gl-inset-strong: none;
-  --gl-shadow-card: none;
+  --gl-tab-bar-spotlight-opacity: 0.24;
+  --gl-surface-1: rgba(255, 255, 255, 0.055);
+  --gl-surface-2: rgba(255, 255, 255, 0.075);
+  --gl-surface-3: rgba(255, 255, 255, 0.105);
+  --gl-surface-4: rgba(255, 255, 255, 0.13);
+  --gl-surface-5: rgba(255, 255, 255, 0.17);
+  --gl-border-subtle: rgba(255, 255, 255, 0.13);
+  --gl-border-medium: rgba(255, 255, 255, 0.22);
+  --gl-border-strong: rgba(255, 255, 255, 0.3);
+  --gl-inset-subtle: inset 0 1px 1px rgba(255, 255, 255, 0.06);
+  --gl-inset-medium: inset 0 1px 1px rgba(255, 255, 255, 0.09);
+  --gl-inset-strong: inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  --gl-shadow-card: 0 6px 24px rgba(0, 0, 0, 0.16);
   --gl-shadow-btn: 0 3px 12px rgba(0, 0, 0, 0.1);
   --gl-shadow-btn-primary: 0 5px 18px color-mix(in srgb, var(--yh-orange-700) 22%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
   --gl-bg-aurora-1: var(--yh-aurora-1);
@@ -307,15 +307,15 @@
 
   --yh-scrim: rgba(15, 31, 42, 0.32);
 
-  --yh-aurora-1: transparent;
-  --yh-aurora-2: transparent;
-  --yh-aurora-3: transparent;
+  --yh-aurora-1: rgba(255, 176, 84, 0.065);
+  --yh-aurora-2: rgba(255, 138, 60, 0.035);
+  --yh-aurora-3: rgba(255, 220, 170, 0.055);
   --gl-color-bg-dark: var(--yh-canvas);
   --gl-color-bg-mid: var(--yh-canvas-mid);
   --gl-color-bg-light: #fbfaf7;
-  --gl-bg-light-streak-1: transparent;
-  --gl-bg-light-streak-2: transparent;
-  --gl-bg-warm-glow: transparent;
+  --gl-bg-light-streak-1: rgba(90, 160, 170, 0.02);
+  --gl-bg-light-streak-2: rgba(110, 170, 180, 0.015);
+  --gl-bg-warm-glow: rgba(220, 160, 70, 0.02);
 
   --gl-color-text-muted: var(--yh-ink-2);
   --gl-placeholder: var(--yh-ink-3);
@@ -325,18 +325,19 @@
   --gl-tab-bar-color: #62645f;
   --gl-tab-bar-active-color: var(--yh-orange-800);
   --gl-color-primary-on-glass: var(--yh-ink-accent);
-  --gl-surface-1: #ffffff;
-  --gl-surface-2: #faf9f6;
-  --gl-surface-3: #f2f0eb;
-  --gl-surface-4: #eae7df;
-  --gl-surface-5: #e2ded4;
-  --gl-border-subtle: rgba(27, 28, 26, 0.09);
-  --gl-border-medium: rgba(27, 28, 26, 0.14);
-  --gl-border-strong: rgba(27, 28, 26, 0.2);
-  --gl-inset-subtle: none;
-  --gl-inset-medium: none;
-  --gl-inset-strong: none;
-  --gl-shadow-card: none;
+  --gl-tab-bar-spotlight-opacity: 0.24;
+  --gl-surface-1: rgba(255, 255, 255, 0.62);
+  --gl-surface-2: rgba(255, 255, 255, 0.76);
+  --gl-surface-3: rgba(255, 255, 255, 0.84);
+  --gl-surface-4: rgba(255, 255, 255, 0.9);
+  --gl-surface-5: rgba(255, 255, 255, 0.96);
+  --gl-border-subtle: rgba(27, 28, 26, 0.1);
+  --gl-border-medium: rgba(27, 28, 26, 0.15);
+  --gl-border-strong: rgba(27, 28, 26, 0.22);
+  --gl-inset-subtle: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  --gl-inset-medium: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  --gl-inset-strong: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  --gl-shadow-card: 0 5px 20px rgba(15, 31, 42, 0.045);
   --gl-shadow-btn: 0 2px 8px rgba(15, 31, 42, 0.06);
   --gl-shadow-btn-primary: 0 4px 14px color-mix(in srgb, var(--yh-orange-700) 14%, transparent), 0 1px 4px rgba(15, 31, 42, 0.08);
   --gl-bg-aurora-1: var(--yh-aurora-1);

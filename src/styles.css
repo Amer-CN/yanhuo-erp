@@ -92,16 +92,13 @@ body {
  * 占位：内容区的滚动视口到第 4 行上沿为止，**结构上不可能相交**，也不再有
  * 「留白够不够」这种要靠 padding 猜的事。
  *
- * 第 4 行现在是「动作行」（2026-11-12 第二批）：进货页保存栏 / 记账页结算
- * 浮条从 sticky 改成 portal 进这一行，底栏顺延为第 5 行。同理 —— 浮条与
- * 内容也不可能相交（改前实测 0% 处 11269.1 / 7846.4px²）。
- * 五条轨道的顺序固定：nav / updatebar / main / actionbar / tabbar。
+ * 顶栏、更新条、内容、底栏四条轨道顺序固定为：nav / updatebar / main / tabbar。
  */
 .app-shell {
   height: 100vh; /* 老浏览器兜底 */
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden; /* 整页不再跟着内容长，滚动只发生在 .app-main 里 */
 }
 
@@ -119,7 +116,10 @@ body {
   gap: var(--yh-gap-card);
   padding: calc(var(--yh-space-2) + 2px + env(safe-area-inset-top, 0px)) var(--yh-page-pad)
     calc(var(--yh-space-2) + 2px);
-  background: var(--yh-canvas);
+  background: color-mix(in srgb, var(--yh-canvas-mid) 78%, transparent);
+  backdrop-filter: blur(var(--gl-blur-light));
+  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  box-shadow: var(--gl-inset-subtle);
 }
 
 .app-nav .glass-title {
@@ -158,41 +158,7 @@ body {
   gap: var(--yh-page-gap);
 }
 
-/*
- * 动作行（网格第 4 行）：进货页的保存栏、记账页的结算浮条 portal 到这里。
- * 为什么是真实占位而不是 sticky + padding：sticky 仍然浮在内容上，padding
- * 只能护住「滚到底」那一帧；这一行是轨道，内容区的滚动视口到它的上沿为止。
- *
- * 间距的来源（390×844 口径，与改前对齐）：
- *   - 上 8px：与内容区隔开（.app-main 自己还有 --yh-page-gap 的 padding-bottom，
- *     所以滚到底时最后一张卡离动作条是 14 + 8 = 22px，和改前 sticky 的手感一致）；
- *   - 下 14px（--yh-page-gap）：改前浮条底 741、底栏带顶 755，正好 14px；
- *     底栏带自己再有 8px 上内边距，所以浮条到胶囊的视觉间距仍是 22px。
- * safe-area 全站只在底栏那一层记一次，这里不重复加。
- *
- * 宽度/居中跟 .app-main 同一套栅格：max-width + margin auto + 左右 --yh-page-pad，
- * 所以动作条左右边缘与卡片对齐。
- */
-.app-actionbar {
-  grid-row: 4;
-  width: 100%;
-  max-width: var(--yh-page-max);
-  margin: 0 auto;
-  padding: var(--yh-space-2) var(--yh-page-pad) var(--yh-page-gap);
-  background: none;
-}
-
-/*
- * 没有动作条的页面（记账页之外的 5 个 tab、sub 页、编辑态）这一行没有任何
- * 子元素。若保留 padding，第 4 行会白占 22px（内容区变矮、底栏上移）；
- * :empty 让轨道高度真正为 0。portal 进来之后它就有子节点，不再命中。
- * （:empty 允许注释节点，React 不会往这里插占位文本。）
- */
-.app-actionbar:empty {
-  display: none;
-}
-
-/* --------------------------------------------- 底部导航带（网格第 5 行） */
+/* --------------------------------------------- 底部导航带（网格第 4 行） */
 /*
  * 覆盖 GlassKit 的 .glass-tab-bar-dock（glasskit.css 18b 节实测值：
  *   position: fixed; left: 50%; bottom: calc(16px + safe-area);
@@ -200,16 +166,15 @@ body {
  *   gap: --gl-tab-bar-floating-gap; z-index: 900;
  *   max-width: calc(100vw - 2 * --gl-space-md)
  * ）
- * 这里只换「定位」，不碰外观：胶囊本身（278×65、--gl-radius-full、渐变背板、
- * backdrop-filter、双层投影、active 光斑）都还由 .glass-tab-bar--floating 画，
- * 所以改完必须和改前逐像素对得上。
+ * 这里把浮动胶囊的定位改成 shell 网格中的实际占位；外观由下面的
+ * `.glass-tab-bar.glass-tab-bar--floating` 与 GlassKit 材质令牌控制。
  *
  * 为什么必须是网格行而不是「fixed + 更大的 padding-bottom」：padding 只保证
  * 滚到底那一帧不被盖，滚动中间内容照样从胶囊底下穿过 —— 这正是本次要消掉的
  * 相交（报表页 50% / 75% 处 1623.2 / 10798px²）。真实占位才是恒 0 的解。
  */
 .glass-tab-bar-dock {
-  grid-row: 5;
+  grid-row: 4;
   position: static;
   left: auto;
   bottom: auto;
@@ -220,11 +185,10 @@ body {
   /* 胶囊仍是 278 宽居中：靠 flex 居中对齐，不再靠 left:50% + translateX */
   justify-content: center;
   /*
-   * 上 8px 与内容区隔开，左右 16px 与页面栅格同宽（胶囊因此仍在 x=56–334）。
+   * 上 8px 与内容区隔开，左右 16px 与页面栅格同宽。
    * 下 16px 直接沿用 GlassKit 的 --gl-tab-bar-floating-bottom：fixed 时代胶囊
    * 离底就是 16px，改网格行后必须保持同一个数，否则外观会「往下沉」16px。
-   * safe-area 只在这一层记一次（全站唯一）：.app-main 与结算浮条都已去掉它，
-   * 刘海机上才不会出现「底栏下面再空一截」的双倍留白。
+   * safe-area 只在这一层记一次（全站唯一）：.app-main 不重复计算它。
    */
   padding: var(--yh-space-2) var(--yh-page-pad)
     calc(var(--gl-tab-bar-floating-bottom) + env(safe-area-inset-bottom, 0px));
@@ -324,9 +288,9 @@ body {
   border-radius: var(--gl-radius-btn); /* 必须与 .glass-list 的令牌同源，别写死 px */
   border: 1px solid var(--gl-border-subtle);
   background: var(--gl-surface-1);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  backdrop-filter: blur(var(--gl-blur-light));
+  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  box-shadow: var(--yh-shadow-1), var(--gl-inset-subtle);
 }
 
 /* 里层列表：圆角/背景/描边/投影全部由上面的滚动容器负责，自己归零 */
@@ -545,18 +509,18 @@ body {
 .glass-card.card-pad {
   padding: var(--yh-card-pad-y) var(--yh-card-pad-x);
   background: var(--gl-surface-2);
-  border: 1px solid var(--gl-border-subtle);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  border: 1px solid var(--gl-border-medium);
+  backdrop-filter: blur(var(--gl-blur));
+  -webkit-backdrop-filter: blur(var(--gl-blur));
+  box-shadow: var(--gl-shadow-card), var(--gl-inset-strong);
 }
 
 .glass-list {
   background: var(--gl-surface-1);
   border: 1px solid var(--gl-border-subtle);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  backdrop-filter: blur(var(--gl-blur-light));
+  -webkit-backdrop-filter: blur(var(--gl-blur-light));
+  box-shadow: var(--yh-shadow-1), var(--gl-inset-subtle);
 }
 
 .card-tight {
@@ -614,12 +578,12 @@ body {
 }
 
 .glass-btn--secondary {
-  background: var(--gl-surface-2);
+  background: linear-gradient(to bottom, var(--gl-surface-3), var(--gl-surface-2));
   border: 1px solid var(--yh-border-medium);
   color: var(--yh-ink-1);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  backdrop-filter: blur(var(--gl-blur));
+  -webkit-backdrop-filter: blur(var(--gl-blur));
+  box-shadow: var(--gl-shadow-btn), var(--gl-inset-subtle);
 }
 
 .glass-btn--secondary:hover {
@@ -635,7 +599,6 @@ body {
 
 .glass-pill:hover {
   background: var(--gl-surface-4);
-  box-shadow: none;
   transform: none;
 }
 
@@ -680,21 +643,19 @@ body {
 .glass-tab-bar.glass-tab-bar--floating {
   --gl-tab-bar-floating-radius: var(--yh-radius-md);
   --gl-tab-bar-item-radius: var(--yh-radius-xs);
-  --gl-tab-bar-active-bg: var(--gl-surface-4);
-  --gl-tab-bar-active-shadow: none;
+  --gl-tab-bar-active-bg: linear-gradient(to bottom, var(--gl-surface-5), var(--gl-surface-3));
+  --gl-tab-bar-active-shadow: var(--yh-shadow-1), var(--gl-inset-subtle);
   --gl-tab-bar-active-glow: none;
-  --gl-tab-bar-spotlight-opacity: 0;
-  background: var(--gl-surface-3);
+  --gl-tab-bar-spotlight-opacity: 0.24;
+  background: linear-gradient(to bottom, var(--gl-surface-4), var(--gl-surface-2));
   border: 1px solid var(--gl-border-subtle);
-  box-shadow: var(--yh-shadow-1);
+  backdrop-filter: blur(var(--gl-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(1.2);
+  box-shadow: var(--yh-shadow-2), var(--gl-inset-subtle);
 }
 
 .glass-tab-bar__label {
   letter-spacing: 0;
-}
-
-.glass-tab-bar--floating .glass-tab-bar__item.is-active::before {
-  content: none;
 }
 
 .glass-tab-bar__item.is-active .glass-tab-bar__icon::after {
@@ -765,9 +726,9 @@ select {
   padding: var(--yh-space-3) calc(var(--yh-space-3) + 2px);
   background: var(--gl-surface-1);
   border: 1px solid var(--gl-border-subtle);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+  backdrop-filter: blur(var(--gl-blur-soft));
+  -webkit-backdrop-filter: blur(var(--gl-blur-soft));
+  box-shadow: var(--yh-shadow-1), var(--gl-inset-subtle);
 }
 
 .stat .k {
@@ -1097,94 +1058,6 @@ select {
 .history-item__undo {
   align-self: center;
   flex-shrink: 0;
-}
-
-/* ------------------------------------------------------------ 结算浮条 */
-/*
- * 2026-11-12 第二批：`sticky; bottom: 0` → 普通块，由 RecordPage 用
- * createPortal 渲染进 `.app-actionbar`（网格第 4 行，底栏第 5 行）。
- *
- * 为什么不继续用 sticky：sticky 的语义是「不许越过滚动视口下沿」，它仍然
- * 浮在内容上 —— 实测盖住页脚说明文字 0% 7846.4 / 25% 8102.4 / 50% 7844.1px²。
- * 加 padding 只是把「滚到底」那一帧保住，滚动中间照盖，与底栏当年
- * 1623 / 10798px² 的问题同源。真实占位（网格轨道）是唯一结构上恒 0 的解。
- *
- * 现在的定位相关的值全部不在这一层：
- *   - 左右 16px 由 .app-actionbar 的 --yh-page-pad 给（这里 width:100% 量的是
- *     那层的内容盒，仍是 358），所以胶囊左右各留 16px，与卡片对齐；
- *   - 与底栏的间距由 .app-actionbar 的 padding-bottom 给；
- *   - safe-area 只在底栏那一层记一次，这里不加（fixed 时代加的是视口底部，
- *     现在它离视口底部还有一整条底栏带）。
- */
-.checkout-dock {
-  /* 之前是 100% - 32px（视口 390 → 358）；现在量的是 .app-actionbar 的内容盒，
-     同样写 100% 才是同一个 358 */
-  width: 100%;
-  max-width: var(--yh-dock-max);
-  display: flex;
-  align-items: center;
-  gap: var(--yh-gap-card);
-  padding: var(--yh-space-2) var(--yh-space-2) var(--yh-space-2) var(--yh-space-4);
-  border-radius: var(--yh-radius-md);
-  background: var(--gl-surface-2);
-  border: 1px solid var(--gl-border-subtle);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: var(--yh-shadow-1);
-  animation: dock-in var(--yh-dur-base) var(--yh-ease-standard);
-}
-
-/* 入场位移：原来带着 translateX(-50%)（fixed + left:50% 的居中手法）。
-   现在不再用 translateX 居中，动画里也不能留，否则会从左侧 179px 处滑进来。 */
-@keyframes dock-in {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-}
-
-.checkout-dock__count {
-  display: flex;
-  align-items: center;
-  gap: var(--yh-gap-tight);
-  color: var(--gl-color-text-heading);
-  font-weight: var(--yh-weight-semibold);
-  font-size: var(--yh-text-md);
-  background: none;
-  border: 0;
-  padding: var(--yh-gap-tight) var(--yh-space-1);
-  cursor: pointer;
-}
-
-.cart-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: var(--yh-radius-pill);
-  background: var(--gl-color-primary);
-  color: var(--yh-on-accent);
-  font-size: var(--yh-text-2xs);
-  font-weight: var(--yh-weight-semibold);
-  display: grid;
-  place-items: center;
-}
-
-.checkout-dock__total {
-  text-align: right;
-  line-height: var(--yh-leading-tight);
-  margin-left: auto;
-}
-
-.checkout-dock__total .k {
-  font-size: var(--yh-text-2xs);
-  color: var(--gl-color-text-muted);
-}
-
-.checkout-dock__total .v {
-  font-size: var(--yh-text-xl);
-  font-weight: var(--yh-weight-semibold);
-  color: var(--yh-ink-price);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------ 购物车行 */
@@ -1580,10 +1453,6 @@ select {
 .glass-sheet__close {
   width: var(--yh-touch-min);
   height: var(--yh-touch-min);
-}
-
-.checkout-dock__count {
-  min-height: var(--yh-touch-min);
 }
 
 /* 购物车行允许换行，320 不再裁掉改价 */
@@ -2156,14 +2025,8 @@ select {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
-.stat .v,
-.checkout-dock__total,
-.checkout-dock__total .v {
+.stat .v {
   overflow-wrap: anywhere;
-}
-
-.checkout-dock {
-  flex-wrap: wrap;
 }
 
 .glass-tab-bar.glass-tab-bar--floating {
@@ -2254,9 +2117,6 @@ select {
     flex-direction: row;
   }
 
-  .app-actionbar {
-    padding-block: var(--yh-space-1);
-  }
 }
 
 @media (prefers-contrast: more) {
@@ -2279,6 +2139,32 @@ select {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-theme='light']) {
+    --gl-surface-1: #191b1a;
+    --gl-surface-2: #202221;
+    --gl-surface-3: #272928;
+    --gl-surface-4: #2d302e;
+    --gl-surface-5: #353836;
+    --gl-surface-milk: #414441;
+    --gl-surface-milk-strong: #555955;
+    --gl-inset-subtle: none;
+    --gl-inset-medium: none;
+    --gl-inset-strong: none;
+  }
+
+  [data-theme='light'] {
+    --gl-surface-1: #ffffff;
+    --gl-surface-2: #f8f7f4;
+    --gl-surface-3: #f1efe9;
+    --gl-surface-4: #e8e5dc;
+    --gl-surface-5: #dfdbd0;
+    --gl-surface-milk: #fbfaf7;
+    --gl-surface-milk-strong: #f8f7f4;
+    --gl-inset-subtle: none;
+    --gl-inset-medium: none;
+    --gl-inset-strong: none;
+  }
+
   .glass-bg *,
   .glass-bg *::before,
   .glass-bg *::after {
@@ -2289,6 +2175,7 @@ select {
   .glass-sheet,
   .glass-toast,
   .record-top,
+  .app-nav,
   .app-shell--editor .record-actions {
     background: var(--gl-surface-2);
   }
@@ -2312,10 +2199,6 @@ select {
   .glass-table-wrap,
   .stock-page__scroll {
     scroll-behavior: auto;
-  }
-
-  .checkout-dock {
-    animation: none;
   }
 
   .prod-btn,
